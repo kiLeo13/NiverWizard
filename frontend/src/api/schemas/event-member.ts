@@ -11,6 +11,12 @@ export const eventMemberResponseSchema = z.object({
   user: userResponseSchema
 })
 
+export const listEventMemberResponseSchema = z.object({
+  members: z.array(eventMemberResponseSchema),
+  owner: userResponseSchema
+})
+
 export type EventRole = z.infer<typeof eventRoleSchema>
 export type RsvpStatus = z.infer<typeof rsvpStatusSchema>
 export type EventMemberResponse = z.infer<typeof eventMemberResponseSchema>
+export type ListEventMemberResponse = z.infer<typeof listEventMemberResponseSchema>
