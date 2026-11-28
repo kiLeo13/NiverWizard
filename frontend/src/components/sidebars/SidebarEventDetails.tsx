@@ -1,5 +1,5 @@
 import type { JSX } from 'react/jsx-runtime'
-import type { ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import type { EventResponse } from '@/api/schemas/event'
 import type { TFunction } from 'i18next'
 
@@ -10,7 +10,14 @@ import { FaCrown } from 'react-icons/fa'
 import { useQuery } from '@tanstack/react-query'
 import { userQueries } from '@/api/services/user'
 import { useTranslation } from 'react-i18next'
-import { fmtDatetime, fmtTime, isDatePast, isDateToday } from '@/utils/datetimeUtils'
+import {
+  fmtDatetime,
+  fmtTime,
+  isDatePast,
+  isDateToday,
+  isDateTomorrow,
+  isDateYesterday
+} from '@/utils/datetimeUtils'
 
 import styles from './SidebarEventDetails.module.css'
 
@@ -31,9 +38,9 @@ export function SidebarEventDetails({ event }: SidebarEventDetailsProps): JSX.El
 
   const isSelfOwner = event?.userRole === 'owner'
   const ownerName = isSelfOwner ? t('common:you') : ownerData?.displayName
-  const isToday = isDateToday(event?.startsAt)
   const isPast = isDatePast(event?.startsAt)
-  const startTime = isToday ? fmtTime(event?.startsAt) : fmtDatetime(event?.startsAt)
+  const startTime = fmtStarTime(t, event?.startsAt)
+  const startDateTime = fmtDatetime(event?.startsAt)
   const fmtStatus = isPast
     ? t('events:sidebar.details.status.gone')
     : t('events:sidebar.details.status.scheduled')
@@ -45,7 +52,11 @@ export function SidebarEventDetails({ event }: SidebarEventDetailsProps): JSX.El
         value={fmtOwnerName(t, isSelfOwner, ownerName)}
       />
 
-      <DetailItem label={toDatetime(t, isToday)} value={startTime} />
+      <DetailItem
+        label={t('events:sidebar.details.date')}
+        value={startTime.value}
+        tooltip={startTime.isShort ? startDateTime : undefined}
+      />
 
       <DetailItem label={t('events:sidebar.details.status.title')} value={event && fmtStatus} />
     </div>
@@ -55,23 +66,68 @@ export function SidebarEventDetails({ event }: SidebarEventDetailsProps): JSX.El
 type DetailItemProps = {
   label: string
   value: ReactNode
+  tooltip?: string
 }
 
-function DetailItem({ label, value }: DetailItemProps): JSX.Element {
+function DetailItem({ label, value, tooltip }: DetailItemProps): JSX.Element {
   return (
     <div className={styles.detailItem}>
       <div className={clsx(styles.detailLabel, !value && styles.noLabel)}>{label}</div>
-      <div className={clsx(styles.detailValue, !value && styles.noValue)}>{value}</div>
+      <div className={clsx(styles.detailValue, !value && styles.noValue)}>
+        <WizardTooltip disabled={!tooltip} label={tooltip}>
+          {/* WizardTooltip requires us to wrap it on a ReactElement */}
+          <div>{value}</div>
+        </WizardTooltip>
+      </div>
     </div>
   )
 }
 
-function toDatetime(t: i18nFunc, isToday: boolean): string {
-  return isToday ? t('events:sidebar.details.time') : t('events:sidebar.details.date')
+type StartTimeRow = {
+  value: string | null
+  isShort: boolean
 }
 
-function fmtOwnerName(t: i18nFunc, isSelfOwner: boolean, name: string | undefined): ReactNode {
-  if (!isSelfOwner) return name
+function fmtStarTime(t: i18nFunc, startsAt: string | undefined): StartTimeRow {
+  if (!startsAt)
+    return {
+      value: null,
+      isShort: false
+    }
+
+  const isToday = isDateToday(startsAt)
+  const isTomorrow = isDateTomorrow(startsAt)
+  const isYesterday = isDateYesterday(startsAt)
+  const startTime = fmtTime(startsAt)
+
+  if (isToday)
+    return {
+      value: `${t('common:date.today')}, ${startTime}`,
+      isShort: true
+    }
+
+  if (isTomorrow)
+    return {
+      value: `${t('common:date.tomorrow')}, ${startTime}`,
+      isShort: true
+    }
+
+  if (isYesterday)
+    return {
+      value: `${t('common:date.yesterday')}, ${startTime}`,
+      isShort: true
+    }
+
+  return {
+    value: fmtDatetime(startTime),
+    isShort: false
+  }
+}
+
+function fmtOwnerName(t: i18nFunc, isSelfOwner: boolean, name: string | undefined): ReactElement {
+  if (!isSelfOwner) {
+    return <span>{name}</span>
+  }
 
   return (
     <>

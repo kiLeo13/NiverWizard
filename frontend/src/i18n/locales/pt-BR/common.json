@@ -5,6 +5,11 @@
       "noResults": "Nenhum resultado"
     }
   },
+  "date": {
+    "today": "Hoje",
+    "tomorrow": "Amanhã",
+    "yesterday": "Ontem"
+  },
   "keys": {
     "tab": "TAB"
   },

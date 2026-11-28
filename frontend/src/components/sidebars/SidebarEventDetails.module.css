@@ -4,7 +4,7 @@
   gap: 5px;
   font-size: var(--details-font-size);
   margin-top: 5px;
-  
+
   --details-font-size: 16px;
   --skeleton-background-color: rgba(230, 230, 255, 0.09);
 }
@@ -21,7 +21,12 @@
   opacity: 0.6;
 }
 
-.detailValue {
+/*
+ * WizardTooltip requires us to wrap these values in a div,
+ * so to stick with the parent style, we apply it to the child div as well.
+ */
+.detailValue,
+.detailValue > div {
   display: flex;
   align-items: center;
   gap: 5px;
