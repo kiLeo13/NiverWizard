@@ -230,5 +230,27 @@ export const mockEvents: EventResponse[] = [
     },
     galleryProvider: 'internal',
     userRole: 'owner'
+  },
+  {
+    id: '9',
+    ownerId: '4',
+    namespace: 'alex',
+    slug: 'noitejogos',
+    name: '🃏 Noite de Truco',
+    overview: 'Vamos jogar Truco, ou Uno, ou... bingo',
+    playlist: null,
+    startsAt: new Date(2026, 10, 29, 14, 0, 0).toISOString(),
+    rsvpDeadline: null,
+    createdAt: new Date(2026, 10, 28, 1, 42, 0).toISOString(),
+    updatedAt: new Date(2026, 10, 28, 1, 42, 0).toISOString(),
+    location: {
+      name: 'Minha Casa',
+      address: null,
+      mapsUrl: null,
+      instructions: null,
+      photos: []
+    },
+    galleryProvider: 'internal',
+    userRole: 'owner'
   }
 ]
