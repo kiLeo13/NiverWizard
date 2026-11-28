@@ -98,28 +98,28 @@ function fmtStarTime(t: i18nFunc, startsAt: string | undefined): StartTimeRow {
   const isToday = isDateToday(startsAt)
   const isTomorrow = isDateTomorrow(startsAt)
   const isYesterday = isDateYesterday(startsAt)
-  const startTime = fmtTime(startsAt)
+  const time = fmtTime(startsAt)
 
   if (isToday)
     return {
-      value: `${t('common:date.today')}, ${startTime}`,
+      value: `${t('common:date.today')}, ${time}`,
       isShort: true
     }
 
   if (isTomorrow)
     return {
-      value: `${t('common:date.tomorrow')}, ${startTime}`,
+      value: `${t('common:date.tomorrow')}, ${time}`,
       isShort: true
     }
 
   if (isYesterday)
     return {
-      value: `${t('common:date.yesterday')}, ${startTime}`,
+      value: `${t('common:date.yesterday')}, ${time}`,
       isShort: true
     }
 
   return {
-    value: fmtDatetime(startTime),
+    value: fmtDatetime(startsAt),
     isShort: false
   }
 }
