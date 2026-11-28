@@ -9,6 +9,12 @@
   "editor": {
     "placeholder": "Escreva os detalhes do evento ou digite ':' para emojis..."
   },
+  "members": {
+    "members": {
+      "add": "Adicionar Convidado",
+      "title": "Convidados ({{count}})"
+    }
+  },
   "sidebar": {
     "ownerCrown": "Você criou esse evento",
     "selection": {
