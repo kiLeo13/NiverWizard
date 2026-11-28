@@ -31,13 +31,11 @@ export function MemberSidebar({ namespace }: MemberListProps): JSX.Element {
 
   return (
     <aside className={styles.container}>
-      <div className={styles.members}>
-        <header className={styles.header}>
-          <h2 className={styles.title}>{t('members.members.title', { count: memberCount })}</h2>
-        </header>
-        <MemberAddButton />
-        <MemberList namespace={namespace} eventSlug={eventData?.slug} members={members} />
-      </div>
+      <header className={styles.header}>
+        <h2 className={styles.title}>{t('members.members.title', { count: memberCount })}</h2>
+      </header>
+      <MemberAddButton />
+      <MemberList members={members} />
     </aside>
   )
 }
