@@ -1,7 +1,7 @@
 .container {
   height: 100%;
-  width: 260px;
-  padding: 15px;
+  width: var(--sidebar-width);
+  padding: var(--sidebar-padding);
   overflow: hidden;
   box-sizing: border-box;
   background-color: var(--background-sidebar-color);

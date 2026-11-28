@@ -6,6 +6,9 @@
   --background-sidebar-color: rgba(0, 0, 0, 0.3);
 
   --scrollbar-width: 4px;
+
+  --sidebar-width: 260px;
+  --sidebar-padding: 15px;
 }
 
 body,
