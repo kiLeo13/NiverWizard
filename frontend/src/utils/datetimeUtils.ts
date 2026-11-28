@@ -1,9 +1,13 @@
 import utc from 'dayjs/plugin/utc'
 import dayjs from 'dayjs'
 import isToday from 'dayjs/plugin/isToday'
+import isTomorrow from 'dayjs/plugin/isTomorrow'
+import isYesterday from 'dayjs/plugin/isYesterday'
 
 dayjs.extend(utc)
 dayjs.extend(isToday)
+dayjs.extend(isTomorrow)
+dayjs.extend(isYesterday)
 
 export function isDateToday(str: string | undefined): boolean {
   if (!str) return false
@@ -16,6 +20,22 @@ export function isDatePast(str: string | undefined): boolean {
   const date = dayjs.utc(str)
 
   return date.isValid() && date.isBefore(dayjs())
+}
+
+export function isDateTomorrow(str: string | undefined): boolean {
+  if (!str) return false
+
+  const date = dayjs.utc(str)
+
+  return date.isValid() && date.isTomorrow()
+}
+
+export function isDateYesterday(str: string | undefined): boolean {
+  if (!str) return false
+
+  const date = dayjs.utc(str)
+
+  return date.isValid() && date.isYesterday()
 }
 
 export function fmtTime(str: string): string
