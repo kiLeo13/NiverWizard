@@ -2,7 +2,7 @@ import type { JSX } from 'react/jsx-runtime'
 import type { ReactNode } from 'react'
 
 import { Sidebar } from '../sidebars/Sidebar'
-import { MemberList } from '../sidebars/MemberList'
+import { MemberSidebar } from '../sidebars/members/MemberSidebar'
 
 import styles from './NamespaceLayout.module.css'
 
@@ -18,7 +18,7 @@ export function NamespaceLayout({ namespace, children }: NamespaceLayoutProps): 
 
       <div className={styles.board}>{children}</div>
 
-      <MemberList />
+      <MemberSidebar namespace={namespace} />
     </main>
   )
 }
