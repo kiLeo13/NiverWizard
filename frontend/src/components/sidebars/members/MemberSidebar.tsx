@@ -4,7 +4,6 @@ import { MemberList } from './MemberList'
 import { MemberAddButton } from './MemberAddButton'
 import { eventMemberQueries } from '@/api/services/event-member'
 import { useTranslation } from 'react-i18next'
-import { eventQueries } from '@/api/services/event'
 import { useParams } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 
@@ -17,11 +16,6 @@ type MemberListProps = {
 export function MemberSidebar({ namespace }: MemberListProps): JSX.Element {
   const { eventSlug } = useParams({ strict: false })
   const { t } = useTranslation('events')
-
-  const { data: eventData } = useQuery({
-    ...eventQueries.detail(namespace, eventSlug!),
-    enabled: !!eventSlug
-  })
 
   const { data: members } = useQuery({
     ...eventMemberQueries.listByEvent(namespace, eventSlug!),
