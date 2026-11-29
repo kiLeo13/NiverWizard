@@ -29,7 +29,7 @@ export const userService = {
   search: async (query: string, limit?: number, after?: string): Promise<ListUsersResponse> => {
     const resp = await apiClient.get('/users/search', {
       params: {
-        query: query,
+        query: query || undefined,
         limit: limit,
         after: after
       }
