@@ -9,4 +9,10 @@ export const userResponseSchema = z.object({
   updatedAt: z.iso.datetime()
 })
 
+export const listUsersResponseSchema = z.object({
+  users: z.array(userResponseSchema),
+  hasMore: z.boolean()
+})
+
 export type UserResponse = z.infer<typeof userResponseSchema>
+export type ListUsersResponse = z.infer<typeof listUsersResponseSchema>
