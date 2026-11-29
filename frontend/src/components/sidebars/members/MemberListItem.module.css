@@ -1,0 +1,44 @@
+.row {
+  display: flex;
+  align-items: center;
+  color: rgb(170, 170, 175);
+  font-size: 16px;
+  gap: 8px;
+  height: 40px;
+  flex-shrink: 0;
+  padding: 5px;
+  border-radius: 5px;
+  margin-right: var(--sidebar-padding);
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.row:hover {
+  background-color: rgba(87, 85, 92, 0.322);
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgb(24, 23, 29);
+  border-radius: 9999px;
+  aspect-ratio: 1;
+  height: 90%;
+}
+
+.body {
+  width: 100%;
+  overflow: hidden;
+}
+
+.name {
+  line-height: 16px;
+}
+
+.bio {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+}

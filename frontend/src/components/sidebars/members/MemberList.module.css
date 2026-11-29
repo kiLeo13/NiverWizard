@@ -1,0 +1,22 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
+  margin-right: calc(var(--sidebar-padding) * -1); /* Push the scrollbar to the corner */
+  margin-bottom: calc(var(--sidebar-padding) * -1);
+  overflow-y: auto;
+}
+
+@media (hover: hover) {
+  .container {
+    scrollbar-width: none;
+  }
+
+  .container:hover,
+  .container:focus-within {
+    scrollbar-width: auto;
+  }
+}
