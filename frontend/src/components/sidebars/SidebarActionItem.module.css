@@ -6,6 +6,7 @@
   color: rgb(198, 196, 207);
   border-radius: 8px;
   padding: 6px 8px;
+  text-decoration: none;
 }
 
 .item:hover:not(.disabled) {

@@ -34,3 +34,8 @@
   flex-direction: column;
   gap: 2px;
 }
+
+.active {
+  background-color: rgb(52, 49, 59);
+  cursor: default !important;
+}

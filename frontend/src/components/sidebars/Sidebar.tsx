@@ -56,27 +56,40 @@ export function Sidebar({ namespace }: SidebarProps): JSX.Element {
         </header>
         <div className={styles.interactions}>
           <SidebarActionItem
-            disabled={!eventData}
+            to="/$namespace/$eventSlug"
+            params={{ namespace, eventSlug: eventSlug! }}
             icon={<FiBox />}
             label={t('sidebar.actions.overview')}
+            activeProps={{ className: styles.active }}
+            activeOptions={{ exact: true }}
+            disabled={!eventData}
           />
 
           <SidebarActionItem
-            disabled={!eventData}
+            to="/$namespace/$eventSlug/location"
+            params={{ namespace, eventSlug: eventSlug! }}
             icon={<FaLocationDot />}
             label={t('sidebar.actions.location')}
+            activeProps={{ className: styles.active }}
+            disabled={!eventData}
           />
 
           <SidebarActionItem
-            disabled={!eventData}
+            to="/$namespace/$eventSlug/gallery"
+            params={{ namespace, eventSlug: eventSlug! }}
             icon={<MdOutlinePhotoLibrary />}
             label={t('sidebar.actions.gallery')}
+            activeProps={{ className: styles.active }}
+            disabled={!eventData}
           />
 
           <SidebarActionItem
-            disabled={!eventData}
+            to="/$namespace/$eventSlug/playlist"
+            params={{ namespace, eventSlug: eventSlug! }}
             icon={getPlaylistProviderIcon(eventData?.playlist)}
             label={t('sidebar.actions.playlist')}
+            activeProps={{ className: styles.active }}
+            disabled={!eventData}
           />
         </div>
       </div>
