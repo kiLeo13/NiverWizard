@@ -6,6 +6,9 @@ services:
 
     image: niverwizard-api:dev
 
+    env_file:
+      - .env
+
     environment:
       GO_ENV: dev
       SQLITE_PATH: /data/niverwizard.db
