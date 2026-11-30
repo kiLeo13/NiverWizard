@@ -1,4 +1,6 @@
 .row {
+  --row-padding: 5px;
+
   display: flex;
   align-items: center;
   color: rgb(170, 170, 175);
@@ -6,11 +8,15 @@
   gap: 8px;
   height: 40px;
   flex-shrink: 0;
-  padding: 5px;
+  padding: var(--row-padding);
   border-radius: 5px;
   margin-right: var(--sidebar-padding);
   box-sizing: border-box;
   cursor: pointer;
+}
+
+.row:last-child {
+  margin-bottom: calc(var(--sidebar-padding) - var(--row-padding));
 }
 
 .row:hover {
