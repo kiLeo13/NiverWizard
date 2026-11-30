@@ -5,6 +5,15 @@
   overflow: hidden;
 }
 
+/* You can question my methods, but you can't argue with my results. */
+.container:hover {
+  box-shadow: inset 0 0 0 2px rgb(90, 83, 110);
+}
+
+.container:focus-within {
+  box-shadow: inset 0 0 0 2px rgb(137, 123, 172);
+}
+
 .editorContent {
   display: flex;
   flex-direction: column;
