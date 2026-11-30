@@ -2,7 +2,9 @@
   "menus": {
     "select": {
       "searchPlaceholder": "Buscar...",
-      "noResults": "Nenhum resultado"
+      "noResults": "Nenhum resultado",
+      "loading": "Carregando...",
+      "error": "Erro ao carregar opções"
     }
   },
   "date": {
