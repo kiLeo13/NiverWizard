@@ -1,0 +1,12 @@
+services:
+  api:
+    image: "${WIZARD_API_IMAGE:-ghcr.io/kileo13/niverwizard-api:latest}"
+
+    environment:
+      GO_ENV: prod
+
+      MYSQL_HOST: ${MYSQL_HOST:?MYSQL_HOST is required}
+      MYSQL_PORT: ${MYSQL_PORT:-3306}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?MYSQL_DATABASE is required}
+      MYSQL_USER: ${MYSQL_USER:?MYSQL_USER is required}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD is required}

@@ -1,0 +1,8 @@
+name: niverwizard
+
+services:
+  api:
+    restart: unless-stopped
+    mem_limit: 600m
+    ports:
+      - "8080:8080"
