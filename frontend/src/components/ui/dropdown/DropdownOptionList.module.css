@@ -1,0 +1,51 @@
+.itemLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.itemIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.checkIcon {
+  color: white;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.noResults {
+  padding: 12px;
+  color: rgb(120, 120, 120);
+  text-align: center;
+  font-size: 13px;
+}
+
+.loadingState {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  color: rgb(160, 160, 160);
+  font-size: 13px;
+}
+
+.errorState {
+  padding: 12px;
+  color: rgb(238, 80, 80);
+  text-align: center;
+  font-size: 13px;
+}
