@@ -23,6 +23,8 @@ type SessionConfig struct {
 	// measured from its creation time. Unlike Expiration, it is never
 	// extended, regardless of session activity.
 	HardExpiration time.Duration
+
+	TokenPepper string
 }
 
 type HTTPConfig struct {
