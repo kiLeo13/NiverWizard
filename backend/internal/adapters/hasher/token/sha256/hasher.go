@@ -1,18 +1,23 @@
 package sha256
 
 import (
+	"bytes"
 	"crypto/hmac"
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/hex"
+	"errors"
 )
 
 type Hasher struct {
 	pepper []byte
 }
 
-func NewHasher(pepper []byte) *Hasher {
-	return &Hasher{pepper: pepper}
+func NewHasher(pepper []byte) (*Hasher, error) {
+	if len(pepper) != 0 && len(pepper) < 32 {
+		return nil, errors.New("pepper must be at least 32 bytes long")
+	}
+	return &Hasher{pepper: bytes.Clone(pepper)}, nil
 }
 
 func (h *Hasher) Hash(rawToken string) string {
