@@ -1,0 +1,17 @@
+{
+  "validation.nospace": "{0} não pode conter espaços",
+  "validation.nodupes": "{0} não pode conter valores duplicados",
+  "validation.hasdigit": "{0} precisa conter pelo menos um dígito",
+  "validation.haslower": "{0} precisa conter pelo menos uma letra minúscula",
+  "validation.hasupper": "{0} precisa conter pelo menos uma letra maiúscula",
+  "validation.hasspecial": "{0} precisa conter pelo menos um caracter especial",
+  "error.invalid_fields": "Campos inválidos",
+  "error.invalid_field_type": "Tipo de campo inválido",
+  "error.expected_type": "Esperado {0}",
+  "error.invalid_postal_code": "CEP inválido",
+  "error.not_found": "Recurso não encontrado",
+  "error.conflict": "O recurso já existe",
+  "error.unauthorized": "Autenticação obrigatória",
+  "error.postal_code_unavailable": "Consulta de CEP indisponível",
+  "error.unexpected": "Erro inesperado"
+}
