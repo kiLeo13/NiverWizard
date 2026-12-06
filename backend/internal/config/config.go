@@ -24,7 +24,8 @@ type SessionConfig struct {
 	// extended, regardless of session activity.
 	HardExpiration time.Duration
 
-	TokenPepper []byte
+	TokenPepper    []byte
+	SlideThreshold time.Duration
 }
 
 type HTTPConfig struct {
