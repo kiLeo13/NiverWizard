@@ -14,7 +14,7 @@ func Load() (*Config, error) {
 		Sess: SessionConfig{
 			Expiration:     time.Duration(mapEnv("SESSION_EXP_MINS", strconv.Atoi)) * time.Minute,
 			HardExpiration: time.Duration(mapEnv("SESSION_HARD_EXP_MINS", strconv.Atoi)) * time.Minute,
-			TokenPepper:    getEnv("SESSION_TOKEN_PEPPER", ""),
+			TokenPepper:    []byte(getEnv("SESSION_TOKEN_PEPPER", "")),
 		},
 
 		HTTP: HTTPConfig{

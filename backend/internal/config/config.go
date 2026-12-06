@@ -24,7 +24,7 @@ type SessionConfig struct {
 	// extended, regardless of session activity.
 	HardExpiration time.Duration
 
-	TokenPepper string
+	TokenPepper []byte
 }
 
 type HTTPConfig struct {
