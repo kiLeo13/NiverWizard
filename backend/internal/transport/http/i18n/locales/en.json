@@ -5,6 +5,7 @@
   "validation.haslower": "{0} must contain at least one lowercase character",
   "validation.hasupper": "{0} must contain at least one uppercase character",
   "validation.hasspecial": "{0} must contain at least one special character",
+  "validation.username_chars": "{0} may only contain a-z characters, 0 to 9 digits, underscores and periods",
   "error.invalid_fields": "Invalid fields",
   "error.invalid_field_type": "Invalid field type",
   "error.expected_type": "Expected {0}",
