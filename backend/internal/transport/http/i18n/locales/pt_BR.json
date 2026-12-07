@@ -8,11 +8,13 @@
   "validation.username_chars": "{0} só pode conter caracteres de a-z, números de 0 a 9, underlines e pontos",
   "error.invalid_fields": "Campos inválidos",
   "error.invalid_field_type": "Tipo de campo inválido",
-  "error.expected_type": "Esperado {0}",
   "error.invalid_postal_code": "CEP inválido",
   "error.not_found": "Recurso não encontrado",
   "error.conflict": "O recurso já existe",
   "error.unauthorized": "Autenticação obrigatória",
   "error.postal_code_unavailable": "Consulta de CEP indisponível",
-  "error.unexpected": "Erro inesperado"
+  "error.unexpected": "Erro inesperado",
+  "error.invalid_parameter": "Parâmetro do pedido inválido",
+  "error.expected_type": "Esperado {0}",
+  "type.integer": "número inteiro"
 }

@@ -8,11 +8,13 @@
   "validation.username_chars": "{0} may only contain a-z characters, 0 to 9 digits, underscores and periods",
   "error.invalid_fields": "Invalid fields",
   "error.invalid_field_type": "Invalid field type",
-  "error.expected_type": "Expected {0}",
   "error.invalid_postal_code": "Invalid postal code",
   "error.not_found": "Resource not found",
   "error.conflict": "Resource already exists",
   "error.unauthorized": "Authentication required",
   "error.postal_code_unavailable": "Postal code lookup unavailable",
-  "error.unexpected": "Unexpected error"
+  "error.unexpected": "Unexpected error",
+  "error.invalid_parameter": "Invalid request parameter",
+  "error.expected_type": "Expected {0}",
+  "type.integer": "integer"
 }
