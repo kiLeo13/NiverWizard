@@ -1,4 +1,5 @@
 {
+  "validation.lowercase": "{0} deve estar em letras minúsculas",
   "validation.nospace": "{0} não pode conter espaços",
   "validation.nodupes": "{0} não pode conter valores duplicados",
   "validation.hasdigit": "{0} precisa conter pelo menos um dígito",
@@ -16,5 +17,7 @@
   "error.unexpected": "Erro inesperado",
   "error.invalid_parameter": "Parâmetro do pedido inválido",
   "error.expected_type": "Esperado {0}",
-  "type.integer": "número inteiro"
+  "error.empty_update": "Nenhum campo para atualizar",
+  "type.int": "número inteiro",
+  "type.bigint": "número inteiro"
 }

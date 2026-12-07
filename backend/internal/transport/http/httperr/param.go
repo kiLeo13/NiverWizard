@@ -5,7 +5,8 @@ import "fmt"
 type ParamType string
 
 const (
-	ParamTypeInt ParamType = "int"
+	ParamTypeInt    ParamType = "int"
+	ParamTypeBigInt ParamType = "bigint"
 )
 
 type InvalidParamError struct {

@@ -12,6 +12,12 @@ type customRule struct {
 	fn  validator.Func
 }
 
+// extraTranslationTags registers builtin go-validator tags
+// that don't have a translation yet. So I had to write them myself...
+var extraTranslationTags = []string{
+	"lowercase",
+}
+
 var customRules = []customRule{
 	{tag: "nospace", fn: noSpace},
 	{tag: "hasdigit", fn: hasDigit},

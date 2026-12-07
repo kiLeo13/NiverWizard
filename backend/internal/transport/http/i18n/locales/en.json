@@ -1,4 +1,5 @@
 {
+  "validation.lowercase": "{0} must be in lowercase",
   "validation.nospace": "{0} cannot contain spaces",
   "validation.nodupes": "{0} cannot contain duplicate values",
   "validation.hasdigit": "{0} must contain at least one digit",
@@ -16,5 +17,7 @@
   "error.unexpected": "Unexpected error",
   "error.invalid_parameter": "Invalid request parameter",
   "error.expected_type": "Expected {0}",
-  "type.integer": "integer"
+  "error.empty_update": "No fields to update",
+  "type.int": "integer",
+  "type.bigint": "big integer"
 }

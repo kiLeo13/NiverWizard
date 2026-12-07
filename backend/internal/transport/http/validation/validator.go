@@ -93,21 +93,27 @@ func (v *Validator) FormatFields(err error, acceptLang string) (map[string]strin
 // registerCustomTranslations verifies that every custom rule has a "validation.<tag>"
 // key in bundle and binds validator/v10 field errors to render those preloaded templates.
 func registerCustomTranslations(v *validator.Validate, bundle *i18n.Bundle) error {
-	requiredKeys := make([]string, len(customRules))
-	for i, r := range customRules {
-		requiredKeys[i] = "validation." + r.tag
+	tags := make([]string, 0, len(customRules)+len(extraTranslationTags))
+	for _, r := range customRules {
+		tags = append(tags, r.tag)
+	}
+	tags = append(tags, extraTranslationTags...)
+
+	requiredKeys := make([]string, len(tags))
+	for i, tag := range tags {
+		requiredKeys[i] = "validation." + tag
 	}
 	if err := bundle.RequireKeys(requiredKeys...); err != nil {
 		return err
 	}
 
 	return bundle.Each(func(_ string, trans ut.Translator) error {
-		for _, r := range customRules {
-			key := "validation." + r.tag
+		for _, tag := range tags {
+			key := "validation." + tag
 			err := v.RegisterTranslation(
-				r.tag,
+				tag,
 				trans,
-				func(ut.Translator) error { return nil }, // Already loaded by i18n.Bundle
+				func(ut.Translator) error { return nil },
 				func(u ut.Translator, fe validator.FieldError) string {
 					msg, err := u.T(key, fe.Field(), fe.Param())
 					if err != nil {
