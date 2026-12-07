@@ -21,12 +21,17 @@ var supportedLocales = []locales.Translator{
 	pt_BR.New(),
 }
 
+// Bundle holds embedded locale message catalogs and resolves localized templates
+// for incoming HTTP Accept-Language headers.
 type Bundle struct {
 	uni     *ut.UniversalTranslator
 	locales []string
 	keys    map[string]map[string]struct{}
 }
 
+// New loads all embedded JSON locale files, registers them with a UniversalTranslator
+// using the first configured locale as fallback, and verifies 1-to-1 file and key
+// parity across every supported locale.
 func New() (*Bundle, error) {
 	uni := ut.New(supportedLocales[0], supportedLocales...)
 
@@ -78,6 +83,9 @@ func New() (*Bundle, error) {
 	}, nil
 }
 
+// TranslatorFor parses an HTTP Accept-Language header in client preference order,
+// normalizes BCP 47 hyphens to locale underscores (e.g., "pt-BR" to "pt_BR"),
+// and returns the best matching translator or the configured fallback.
 func (b *Bundle) TranslatorFor(acceptLang string) ut.Translator {
 	parts := strings.Split(acceptLang, ",")
 	tags := make([]string, 0, len(parts))
@@ -92,6 +100,9 @@ func (b *Bundle) TranslatorFor(acceptLang string) ut.Translator {
 	return trans
 }
 
+// T renders the localized template for key using the best matching locale in acceptLang,
+// substituting positional placeholders ({0}, {1}, ...) with params. It returns key
+// unchanged if placeholder substitution fails.
 func (b *Bundle) T(acceptLang, key string, params ...string) string {
 	trans := b.TranslatorFor(acceptLang)
 	msg, err := trans.T(key, params...)
@@ -101,6 +112,8 @@ func (b *Bundle) T(acceptLang, key string, params ...string) string {
 	return msg
 }
 
+// Each invokes fn sequentially for every configured locale and its initialized
+// translator, aborting on the first error.
 func (b *Bundle) Each(fn func(locale string, trans ut.Translator) error) error {
 	for _, code := range b.locales {
 		trans, _ := b.uni.GetTranslator(code)
@@ -111,6 +124,8 @@ func (b *Bundle) Each(fn func(locale string, trans ut.Translator) error) error {
 	return nil
 }
 
+// RequireKeys verifies that every given translation key exists across all configured
+// locales, failing fast on startup if any key is missing.
 func (b *Bundle) RequireKeys(keys ...string) error {
 	for _, code := range b.locales {
 		loaded := b.keys[code]
@@ -123,6 +138,8 @@ func (b *Bundle) RequireKeys(keys ...string) error {
 	return nil
 }
 
+// loadLocaleFiles reads and unmarshals every embedded locales/*.json file into a
+// map keyed by locale code (derived from the filename without its .json extension).
 func loadLocaleFiles() (map[string]map[string]string, error) {
 	entries, err := fs.ReadDir(localeFS, "locales")
 	if err != nil {
@@ -152,6 +169,8 @@ func loadLocaleFiles() (map[string]map[string]string, error) {
 	return catalogs, nil
 }
 
+// verifyKeyParity ensures every locale defines the exact same set of translation
+// keys as the fallback locale, catching missing or extra keys at startup.
 func verifyKeyParity(fallback string, keySets map[string]map[string]struct{}) error {
 	base := keySets[fallback]
 	for code, target := range keySets {
