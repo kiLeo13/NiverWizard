@@ -41,8 +41,13 @@ type HTTPConfig struct {
 }
 
 type DatabaseConfig struct {
-	Driver string
-	DSN    string
+	Driver     string
+	SQLitePath string
+	Host       string
+	Port       string
+	Name       string
+	User       string
+	Password   string
 }
 
 type BlobStoreConfig struct {

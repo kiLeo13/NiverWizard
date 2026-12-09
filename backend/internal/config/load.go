@@ -1,13 +1,20 @@
 package config
 
 import (
+	"fmt"
 	"log"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 )
 
 func Load() (*Config, error) {
+	dbCfg, err := LoadDatabase()
+	if err != nil {
+		return nil, err
+	}
+
 	return &Config{
 		Environment: reqEnv("GO_ENV"),
 
@@ -34,10 +41,7 @@ func Load() (*Config, error) {
 			IdleTimeout:       60 * time.Second,
 		},
 
-		Database: DatabaseConfig{
-			Driver: getEnv("DB_DRIVER", "sqlite"),
-			DSN:    getEnv("SQLITE_PATH", "./data/niverwizard.db"),
-		},
+		Database: dbCfg,
 
 		BlobStore: BlobStoreConfig{
 			LocalPath: getEnv("BLOBSTORE_LOCAL_PATH", "./data/blobs"),
@@ -54,6 +58,36 @@ func Load() (*Config, error) {
 			Level: getEnv("LOG_LEVEL", "INFO"),
 		},
 	}, nil
+}
+
+// LoadDatabase loads only database-related environment variables.
+func LoadDatabase() (DatabaseConfig, error) {
+	driver := strings.ToLower(getEnv("DB_DRIVER", "sqlite"))
+
+	switch driver {
+	case "sqlite", "sqlite3":
+		return DatabaseConfig{
+			Driver:     "sqlite",
+			SQLitePath: getEnv("SQLITE_PATH", "./data/niverwizard.db"),
+		}, nil
+
+	case "mysql":
+		cfg := DatabaseConfig{
+			Driver:   "mysql",
+			Host:     getEnv("MYSQL_HOST", "127.0.0.1"),
+			Port:     getEnv("MYSQL_PORT", "3306"),
+			Name:     os.Getenv("MYSQL_DATABASE"),
+			User:     os.Getenv("MYSQL_USER"),
+			Password: os.Getenv("MYSQL_PASSWORD"),
+		}
+		if cfg.Name == "" || cfg.User == "" {
+			return DatabaseConfig{}, fmt.Errorf("MYSQL_DATABASE and MYSQL_USER are required when DB_DRIVER=mysql")
+		}
+		return cfg, nil
+
+	default:
+		return DatabaseConfig{}, fmt.Errorf("unsupported DB_DRIVER %q: must be sqlite or mysql", driver)
+	}
 }
 
 func getEnv(key, fallback string) string {
