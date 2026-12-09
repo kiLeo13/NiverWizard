@@ -1,8 +1,16 @@
 name: niverwizard
 
 services:
+  migrate:
+    restart: "no"
+    entrypoint: ["/app/cli"]
+    command: ["up"]
+
   api:
     restart: unless-stopped
     mem_limit: 600m
     ports:
       - "8080:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
