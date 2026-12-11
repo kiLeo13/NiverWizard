@@ -76,9 +76,9 @@ func LoadDatabase() (DatabaseConfig, error) {
 			Driver:   "mysql",
 			Host:     getEnv("MYSQL_HOST", "127.0.0.1"),
 			Port:     getEnv("MYSQL_PORT", "3306"),
-			Name:     os.Getenv("MYSQL_DATABASE"),
-			User:     os.Getenv("MYSQL_USER"),
-			Password: os.Getenv("MYSQL_PASSWORD"),
+			Name:     reqEnv("MYSQL_DATABASE"),
+			User:     reqEnv("MYSQL_USER"),
+			Password: reqEnv("MYSQL_PASSWORD"),
 		}
 		if cfg.Name == "" || cfg.User == "" {
 			return DatabaseConfig{}, fmt.Errorf("MYSQL_DATABASE and MYSQL_USER are required when DB_DRIVER=mysql")
