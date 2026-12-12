@@ -24,6 +24,7 @@ var customRules = []customRule{
 	{tag: "haslower", fn: hasLower},
 	{tag: "hasupper", fn: hasUpper},
 	{tag: "username_chars", fn: usernameChars},
+	{tag: "eventslug_chars", fn: usernameChars}, // hehe
 }
 
 // registerCustomRules attaches all project-specific validation tags defined in

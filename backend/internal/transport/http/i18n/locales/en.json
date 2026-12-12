@@ -7,6 +7,7 @@
   "validation.hasupper": "{0} must contain at least one uppercase character",
   "validation.hasspecial": "{0} must contain at least one special character",
   "validation.username_chars": "{0} may only contain a-z characters, 0 to 9 digits, underscores and periods",
+  "validation.eventslug_chars": "{0} may only contain a-z characters, 0 to 9 digits, underscores and periods",
   "error.invalid_fields": "Invalid fields",
   "error.invalid_field_type": "Invalid field type",
   "error.invalid_postal_code": "Invalid postal code",

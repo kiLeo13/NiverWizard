@@ -7,6 +7,7 @@
   "validation.hasupper": "{0} precisa conter pelo menos uma letra maiúscula",
   "validation.hasspecial": "{0} precisa conter pelo menos um caracter especial",
   "validation.username_chars": "{0} só pode conter caracteres de a-z, números de 0 a 9, underlines e pontos",
+  "validation.eventslug_chars": "{0} só pode conter caracteres de a-z, números de 0 a 9, underlines e pontos",
   "error.invalid_fields": "Campos inválidos",
   "error.invalid_field_type": "Tipo de campo inválido",
   "error.invalid_postal_code": "CEP inválido",
