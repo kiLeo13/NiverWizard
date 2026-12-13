@@ -1,7 +1,7 @@
 services:
   migrate:
     build:
-      context: ./backend
+      context: .
       dockerfile: Dockerfile
 
     image: niverwizard-api:dev
@@ -11,17 +11,17 @@ services:
       SQLITE_PATH: /data/niverwizard.db
 
     volumes:
-      - ./backend/.local/data:/data
+      - ./.local/data:/data
 
   api:
     build:
-      context: ./backend
+      context: .
       dockerfile: Dockerfile
 
     image: niverwizard-api:dev
 
     env_file:
-      - ./backend/.env
+      - ./.env
 
     environment:
       GO_ENV: dev
@@ -29,4 +29,4 @@ services:
       SQLITE_PATH: /data/niverwizard.db
 
     volumes:
-      - ./backend/.local/data:/data
+      - ./.local/data:/data
