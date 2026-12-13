@@ -9,6 +9,7 @@ type Config struct {
 	HTTP      HTTPConfig
 	Database  DatabaseConfig
 	BlobStore BlobStoreConfig
+	Places    PlacesConfig
 	IDs       IDConfig
 	Logging   LoggingConfig
 }
@@ -26,6 +27,11 @@ type SessionConfig struct {
 
 	TokenPepper    []byte
 	SlideThreshold time.Duration
+}
+
+type PlacesConfig struct {
+	APIKey  string
+	Timeout time.Duration
 }
 
 type HTTPConfig struct {

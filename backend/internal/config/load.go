@@ -49,6 +49,11 @@ func Load() (*Config, error) {
 			S3Region:  getEnv("S3_REGION", ""),
 		},
 
+		Places: PlacesConfig{
+			APIKey:  reqEnv("API_PLACES_TOKEN"),
+			Timeout: 5 * time.Second,
+		},
+
 		IDs: IDConfig{
 			SnowflakeNodeID: 1,
 			SnowflakeEpoch:  time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC).UnixMilli(),
