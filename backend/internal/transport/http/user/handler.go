@@ -101,6 +101,5 @@ func (h *UserHandler) Search(c *echo.Context) error {
 func sanitizeQuery(q string) string {
 	query := strings.TrimSpace(q)
 	query = strings.ToLower(query)
-	query = strings.ReplaceAll(query, " ", "")
 	return query
 }
