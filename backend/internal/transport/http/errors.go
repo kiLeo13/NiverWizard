@@ -7,7 +7,7 @@ import (
 	"log/slog"
 	nethttp "net/http"
 	"niverwizard/internal/app/auth"
-	"niverwizard/internal/domain/postalcode"
+	"niverwizard/internal/app/location"
 	"niverwizard/internal/domain/session"
 	"niverwizard/internal/domain/user"
 	"niverwizard/internal/transport/http/httperr"
@@ -80,7 +80,7 @@ func (h *errorHandler) resolve(lang string, err error) *apiError {
 	}
 
 	switch {
-	case errors.Is(err, postalcode.ErrInvalidPostalCode):
+	case errors.Is(err, location.ErrInvalidPostalCode):
 		return &apiError{
 			status:  nethttp.StatusBadRequest,
 			code:    errCodeInvalidBody,
@@ -110,7 +110,7 @@ func (h *errorHandler) resolve(lang string, err error) *apiError {
 			code:    errCodeUnauthorized,
 			message: h.bundle.T(lang, "error.unauthorized"),
 		}
-	case errors.Is(err, postalcode.ErrLookupUnavailable):
+	case errors.Is(err, location.ErrLookupUnavailable):
 		return &apiError{
 			status:  nethttp.StatusBadGateway,
 			code:    errCodeInternalServer,
@@ -221,7 +221,7 @@ func isAny(err error, targets ...error) bool {
 }
 
 func isNotFound(err error) bool {
-	return isAny(err, postalcode.ErrNotFound, user.ErrNotFound)
+	return isAny(err, location.ErrNotFound, user.ErrNotFound)
 }
 
 func isConflict(err error) bool {
