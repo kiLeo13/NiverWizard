@@ -6,15 +6,15 @@ import (
 	"niverwizard/internal/config"
 	"niverwizard/internal/transport/http/auth"
 
+	httplocation "niverwizard/internal/transport/http/location"
 	authmw "niverwizard/internal/transport/http/middleware"
-	httppostalcode "niverwizard/internal/transport/http/postalcode"
 	httpuser "niverwizard/internal/transport/http/user"
 )
 
 func registerRoutes(e *echo.Echo, cfg config.HTTPConfig, deps *Dependencies) {
 	userHandler := httpuser.NewUserHandler(deps.Users)
 	authHandler := httpauth.NewHandler(deps.Sessions, deps.Auth.Login)
-	postalCodeHandler := httppostalcode.NewHandler(deps.PostalCodes)
+	locationHandler := httplocation.NewHandler(deps.Location.PostalCodes, deps.Location.PlaceSearch)
 
 	textLimit := middleware.BodyLimit(cfg.MaxTextBodyBytes)
 	//blobLimit := middleware.BodyLimit(cfg.MaxMultipartBodyBytes)
@@ -23,7 +23,6 @@ func registerRoutes(e *echo.Echo, cfg config.HTTPConfig, deps *Dependencies) {
 	// Public endpoints
 	public := e.Group("/api/v1")
 	public.POST("/users", userHandler.CreateUser, textLimit)
-
 	public.POST("/auth/login", authHandler.CreateSession, textLimit)
 
 	// Protected endpoints
@@ -36,5 +35,6 @@ func registerRoutes(e *echo.Echo, cfg config.HTTPConfig, deps *Dependencies) {
 	protected.PATCH("/users/me", userHandler.UpdateMe, textLimit)
 	protected.GET("/users/search", userHandler.Search)
 
-	protected.GET("/postal-codes/:cep", postalCodeHandler.FindByCEP)
+	protected.GET("/locations/search", locationHandler.SearchPlace)
+	protected.GET("/locations/location/:cep", locationHandler.FindByCEP)
 }

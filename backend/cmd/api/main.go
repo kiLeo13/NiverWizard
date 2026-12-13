@@ -7,6 +7,7 @@ import (
 	"gorm.io/gorm"
 	"log/slog"
 	nethttp "net/http"
+	googleplaces "niverwizard/internal/adapters/gcp/places"
 	"niverwizard/internal/adapters/hasher/password/argon2id"
 	"niverwizard/internal/adapters/hasher/token/sha256"
 	"niverwizard/internal/adapters/mysql"
@@ -54,6 +55,13 @@ func main() {
 		os.Exit(1)
 	}
 
+	// Place Searcher
+	searcher, err := googleplaces.NewClient(cfg.Places)
+	if err != nil {
+		logger.Error("init googleplaces", "error", err)
+		os.Exit(1)
+	}
+
 	// Repos
 	userRepo := mysql.NewUserRepository(db)
 	sessRepo := mysql.NewSessionRepository(db)
@@ -61,16 +69,20 @@ func main() {
 	// Service
 	userService := user.NewService(userRepo, pwdHasher, ids)
 	sessService := session.NewService(sessRepo, cfg.Sess.Expiration, cfg.Sess.HardExpiration, cfg.Sess.SlideThreshold, tokenHasher)
-	postalCodeService := location.NewGetPostalCodeUseCase(viacep.NewClient())
 
 	// Use Cases
 	loginUseCase := auth.NewLoginUseCase(userService, sessService)
+	postalCodeUseCase := location.NewGetPostalCodeUseCase(viacep.NewClient())
+	placeSearcherUseCase := location.NewSearchPlacesUseCase(searcher)
 
 	e, err := httptransport.NewServer(cfg.HTTP, logger, &httptransport.Dependencies{
-		Users:       userService,
-		Auth:        &auth.UseCases{Login: loginUseCase},
-		Sessions:    sessService,
-		PostalCodes: postalCodeService,
+		Users:    userService,
+		Auth:     &auth.UseCases{Login: loginUseCase},
+		Sessions: sessService,
+		Location: &location.UseCases{
+			PlaceSearch: placeSearcherUseCase,
+			PostalCodes: postalCodeUseCase,
+		},
 	})
 	if err != nil {
 		logger.Error("create http transport", "error", err)
