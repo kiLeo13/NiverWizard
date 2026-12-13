@@ -13,8 +13,8 @@ import (
 	"niverwizard/internal/adapters/sqlite"
 	"niverwizard/internal/adapters/viacep"
 	"niverwizard/internal/app/auth"
+	"niverwizard/internal/app/location"
 	"niverwizard/internal/config"
-	"niverwizard/internal/domain/postalcode"
 	"niverwizard/internal/domain/session"
 	"niverwizard/internal/domain/user"
 	"niverwizard/internal/idgen"
@@ -61,7 +61,7 @@ func main() {
 	// Service
 	userService := user.NewService(userRepo, pwdHasher, ids)
 	sessService := session.NewService(sessRepo, cfg.Sess.Expiration, cfg.Sess.HardExpiration, cfg.Sess.SlideThreshold, tokenHasher)
-	postalCodeService := postalcode.NewService(viacep.NewClient())
+	postalCodeService := location.NewGetPostalCodeUseCase(viacep.NewClient())
 
 	// Use Cases
 	loginUseCase := auth.NewLoginUseCase(userService, sessService)

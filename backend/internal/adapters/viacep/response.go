@@ -2,7 +2,7 @@ package viacep
 
 import (
 	"fmt"
-	"niverwizard/internal/domain/postalcode"
+	"niverwizard/internal/app/location"
 	"strings"
 )
 
@@ -32,14 +32,14 @@ type detailsResponse struct {
 	Error flexBool `json:"erro"`
 }
 
-func (a *detailsResponse) toDomain() *postalcode.Details {
+func (a *detailsResponse) toDomain() *location.PostalCodeDetails {
 	if a.Error {
 		return nil // should have been already handled
 	}
 
 	zipCode := strings.ReplaceAll(a.ZIPCode, "-", "")
-	return &postalcode.Details{
-		ZIPCode:      zipCode,
+	return &location.PostalCodeDetails{
+		PostalCode:   zipCode,
 		Street:       a.Street,
 		Neighborhood: a.Neighborhood,
 		City:         a.City,

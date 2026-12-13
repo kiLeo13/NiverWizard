@@ -4,8 +4,8 @@ import (
 	"github.com/labstack/echo/v5"
 	"log/slog"
 	"niverwizard/internal/app/auth"
+	"niverwizard/internal/app/location"
 	"niverwizard/internal/config"
-	"niverwizard/internal/domain/postalcode"
 	"niverwizard/internal/domain/session"
 	"niverwizard/internal/domain/user"
 	"niverwizard/internal/transport/http/i18n"
@@ -15,7 +15,7 @@ import (
 type Dependencies struct {
 	Users       *user.Service
 	Sessions    *session.Service
-	PostalCodes *postalcode.Service
+	PostalCodes *location.GetPostalCodeUseCase
 	Auth        *auth.UseCases
 }
 

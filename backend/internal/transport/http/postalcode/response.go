@@ -1,6 +1,8 @@
 package httppostalcode
 
-import "niverwizard/internal/domain/postalcode"
+import (
+	"niverwizard/internal/app/location"
+)
 
 type detailsResponse struct {
 	ZIPCode      string `json:"zip_code"`
@@ -11,9 +13,9 @@ type detailsResponse struct {
 	Complement   string `json:"complement"`
 }
 
-func fromDomain(d *postalcode.Details) *detailsResponse {
+func fromDomain(d *location.PostalCodeDetails) *detailsResponse {
 	return &detailsResponse{
-		ZIPCode:      d.ZIPCode,
+		ZIPCode:      d.PostalCode,
 		Street:       d.Street,
 		Neighborhood: d.Neighborhood,
 		City:         d.City,

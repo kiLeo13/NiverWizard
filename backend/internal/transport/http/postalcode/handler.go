@@ -3,21 +3,23 @@ package httppostalcode
 import (
 	"github.com/labstack/echo/v5"
 	"net/http"
-	"niverwizard/internal/domain/postalcode"
+	"niverwizard/internal/app/location"
 )
 
 type Handler struct {
-	service *postalcode.Service
+	postalcodes *location.GetPostalCodeUseCase
 }
 
-func NewHandler(service *postalcode.Service) *Handler {
-	return &Handler{service: service}
+func NewHandler(postalcodes *location.GetPostalCodeUseCase) *Handler {
+	return &Handler{postalcodes: postalcodes}
 }
 
 func (h *Handler) FindByCEP(c *echo.Context) error {
-	cep := postalcode.PostalCode(c.Param("cep"))
+	cep := c.Param("cep")
 
-	details, err := h.service.FindByCEP(c.Request().Context(), cep)
+	details, err := h.postalcodes.Execute(c.Request().Context(), &location.GetPostalCodeQuery{
+		PostalCode: location.PostalCode(cep),
+	})
 	if err != nil {
 		return err
 	}
