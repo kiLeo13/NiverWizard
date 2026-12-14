@@ -4,6 +4,8 @@ services:
       context: .
       dockerfile: Dockerfile
 
+    profiles: ["tools"]
+
     image: niverwizard-api:dev
 
     environment:
