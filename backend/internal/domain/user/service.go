@@ -50,16 +50,16 @@ func (s *Service) Create(ctx context.Context, params *CreateParams) (*User, erro
 	now := time.Now().UTC()
 	id := s.ids.NewID()
 	user := &User{
-		ID:          int64(id),
-		Bio:         "",
-		Username:    params.Username,
-		DisplayName: params.DisplayName,
-		Password:    pwdHash,
-		CreatedById: nil,
-		IsAdmin:     false,
-		IsActive:    true,
-		CreatedAt:   now,
-		UpdatedAt:   now,
+		ID:           int64(id),
+		Bio:          "",
+		Username:     params.Username,
+		DisplayName:  params.DisplayName,
+		PasswordHash: pwdHash,
+		CreatedById:  nil,
+		IsAdmin:      false,
+		IsActive:     true,
+		CreatedAt:    now,
+		UpdatedAt:    now,
 	}
 
 	created, err := s.repo.Create(ctx, user)
@@ -75,7 +75,7 @@ func (s *Service) VerifyPassword(ctx context.Context, username, rawPwd string) (
 		return nil, fmt.Errorf("find user by username: %w", err)
 	}
 
-	ok, err := s.passwords.Verify(ctx, user.Password, rawPwd)
+	ok, err := s.passwords.Verify(ctx, user.PasswordHash, rawPwd)
 	if err != nil {
 		return nil, fmt.Errorf("verify password hash: %w", err)
 	}
