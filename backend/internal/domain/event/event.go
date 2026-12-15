@@ -1,0 +1,71 @@
+package event
+
+import (
+	"niverwizard/internal/richtext"
+	"regexp"
+	"strings"
+	"time"
+)
+
+const spotifyBaseURLPlaylists = "https://open.spotify.com/playlist/"
+
+var spotifyPlaylistRegex = regexp.MustCompile(
+	`^https://open\.spotify\.com/(?:intl-[a-zA-Z-]+/)?playlist/([a-zA-Z0-9]{22})(?:\?.*)?$`,
+)
+
+type Event struct {
+	ID          int64
+	OwnerID     int64
+	Slug        string
+	Name        string
+	Overview    *richtext.Document
+	PlaylistURL *string
+	IsDraft     *bool
+	StartsAt    time.Time
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
+
+	Location *Location
+}
+
+type CreateParams struct {
+	OwnerID     int64
+	Slug        string
+	Name        string
+	IsDraft     bool
+	PlaylistURL *string
+	StartsAt    time.Time
+
+	Location *Location
+}
+
+// Sanitize normalizes PlaylistURL to its canonical Spotify playlist URL when valid.
+func (p *CreateParams) Sanitize() {
+	if p.PlaylistURL == nil {
+		return
+	}
+
+	trimmed := strings.TrimSpace(*p.PlaylistURL)
+	matches := spotifyPlaylistRegex.FindStringSubmatch(trimmed)
+	if len(matches) < 2 {
+		return
+	}
+
+	clean := spotifyBaseURLPlaylists + matches[1]
+	p.PlaylistURL = &clean
+}
+
+type Location struct {
+	Name        string
+	IsSensitive *bool
+	Address     *Address
+	MapsURL     *string
+}
+
+type Address struct {
+	City    string
+	State   string
+	Street  string
+	Number  string
+	ZipCode string
+}
