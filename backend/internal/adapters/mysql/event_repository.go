@@ -1,0 +1,58 @@
+package mysql
+
+import (
+	"context"
+	"fmt"
+	"gorm.io/gorm"
+	"niverwizard/internal/domain/event"
+	"time"
+)
+
+type EventRepository struct {
+	db *gorm.DB
+}
+
+func NewEventRepository(db *gorm.DB) *EventRepository {
+	return &EventRepository{db: db}
+}
+
+func (r EventRepository) Create(ctx context.Context, e *event.Event) (*event.Event, error) {
+	if e == nil {
+		return nil, errNilEventProvided
+	}
+
+	model, err := fromEventDomain(e)
+	if err != nil {
+		return nil, fmt.Errorf("map event to model: %w", err)
+	}
+	if err := r.db.WithContext(ctx).Create(model).Error; err != nil {
+		return nil, fmt.Errorf("persist event: %w", err)
+	}
+
+	created, err := model.toDomain()
+	if err != nil {
+		return nil, fmt.Errorf("map event to domain: %w", err)
+	}
+	return created, nil
+}
+
+func (r EventRepository) HasEventsWithinWindow(ctx context.Context, ownerID int64, startsAt time.Time, window time.Duration) (bool, error) {
+	if window < 0 {
+		window = -window
+	}
+
+	from := startsAt.Add(-window)
+	to := startsAt.Add(window)
+
+	var exists int
+	err := r.db.WithContext(ctx).
+		Model(&eventModel{}).
+		Select("1").
+		Where("owner_id = ? AND starts_at >= ? AND starts_at <= ?", ownerID, from, to).
+		Limit(1).
+		Scan(&exists).Error
+	if err != nil {
+		return false, fmt.Errorf("check event within window: %w", err)
+	}
+	return exists == 1, nil
+}

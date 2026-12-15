@@ -1,0 +1,151 @@
+package mysql
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"gorm.io/datatypes"
+	"niverwizard/internal/domain/event"
+	"niverwizard/internal/richtext"
+	"time"
+)
+
+type eventModel struct {
+	ID          int64          `gorm:"column:id"`
+	OwnerID     int64          `gorm:"column:owner_id"`
+	Slug        string         `gorm:"column:slug"`
+	Name        string         `gorm:"column:name"`
+	Overview    datatypes.JSON `gorm:"column:overview"`
+	PlaylistURL *string        `gorm:"column:playlist_url"`
+	IsDraft     bool           `gorm:"column:is_draft"`
+	StartsAt    int64          `gorm:"column:starts_at"`
+	CreatedAt   int64          `gorm:"column:created_at"`
+	UpdatedAt   int64          `gorm:"column:updated_at"`
+
+	Location *eventLocationModel `gorm:"foreignKey:EventID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE"`
+}
+
+func (*eventModel) TableName() string {
+	return "events"
+}
+
+func (e *eventModel) toDomain() (*event.Event, error) {
+	var overview *richtext.Document
+	trimmed := bytes.TrimSpace(e.Overview)
+	if len(trimmed) > 0 && !bytes.Equal(trimmed, []byte("null")) {
+		if err := json.Unmarshal(trimmed, &overview); err != nil {
+			return nil, fmt.Errorf("unmarshal event overview: %w", err)
+		}
+	}
+
+	var loc *event.Location
+	if e.Location != nil {
+		loc = e.Location.toDomain()
+	}
+
+	return &event.Event{
+		ID:          e.ID,
+		OwnerID:     e.OwnerID,
+		Slug:        e.Slug,
+		Name:        e.Name,
+		Overview:    overview,
+		PlaylistURL: e.PlaylistURL,
+		IsDraft:     &e.IsDraft,
+		StartsAt:    time.UnixMilli(e.StartsAt),
+		CreatedAt:   time.UnixMilli(e.CreatedAt),
+		UpdatedAt:   time.UnixMilli(e.UpdatedAt),
+
+		Location: loc,
+	}, nil
+}
+
+func fromEventDomain(ev *event.Event) (*eventModel, error) {
+	if ev == nil {
+		return nil, errNilEventProvided // what
+	}
+
+	var overview datatypes.JSON
+	if ev.Overview != nil {
+		raw, err := json.Marshal(ev.Overview)
+		if err != nil {
+			return nil, fmt.Errorf("marshal event overview: %w", err)
+		}
+		overview = raw
+	}
+
+	draft := false
+	if ev.IsDraft != nil {
+		draft = *ev.IsDraft
+	}
+
+	return &eventModel{
+		ID:          ev.ID,
+		OwnerID:     ev.OwnerID,
+		Slug:        ev.Slug,
+		Name:        ev.Name,
+		Overview:    overview,
+		PlaylistURL: ev.PlaylistURL,
+		IsDraft:     draft,
+		StartsAt:    ev.StartsAt.UTC().UnixMilli(),
+		CreatedAt:   ev.CreatedAt.UTC().UnixMilli(),
+		UpdatedAt:   ev.UpdatedAt.UTC().UnixMilli(),
+
+		Location: fromEventLocationDomain(ev),
+	}, nil
+}
+
+type eventLocationModel struct {
+	ID          int     `gorm:"column:id"`
+	EventID     int64   `gorm:"column:event_id"`
+	Name        string  `gorm:"column:name"`
+	IsSensitive bool    `gorm:"column:is_sensitive"`
+	MapsURL     *string `gorm:"column:maps_url"`
+	City        string  `gorm:"column:city"`
+	State       string  `gorm:"column:state"`
+	Street      string  `gorm:"column:street"`
+	Number      string  `gorm:"column:number"`
+	ZipCode     string  `gorm:"column:zip_code"`
+}
+
+func (*eventLocationModel) TableName() string {
+	return "event_locations"
+}
+
+func (l *eventLocationModel) toDomain() *event.Location {
+	return &event.Location{
+		Name:        l.Name,
+		IsSensitive: &l.IsSensitive,
+		MapsURL:     l.MapsURL,
+		Address: &event.Address{
+			City:    l.City,
+			State:   l.State,
+			Street:  l.Street,
+			Number:  l.Number,
+			ZipCode: l.ZipCode,
+		},
+	}
+}
+
+func fromEventLocationDomain(ev *event.Event) *eventLocationModel {
+	if ev == nil || ev.Location == nil || ev.Location.Address == nil {
+		return nil
+	}
+
+	loc := ev.Location
+	sensitive := false
+	if loc.IsSensitive != nil && *loc.IsSensitive {
+		sensitive = true
+	}
+
+	return &eventLocationModel{
+		EventID:     ev.ID,
+		Name:        loc.Name,
+		IsSensitive: sensitive,
+		MapsURL:     loc.MapsURL,
+		City:        ev.Location.Address.City,
+		State:       ev.Location.Address.State,
+		Street:      ev.Location.Address.Street,
+		Number:      ev.Location.Address.Number,
+		ZipCode:     ev.Location.Address.ZipCode,
+	}
+}
