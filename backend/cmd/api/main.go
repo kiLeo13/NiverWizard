@@ -14,8 +14,10 @@ import (
 	"niverwizard/internal/adapters/sqlite"
 	"niverwizard/internal/adapters/viacep"
 	"niverwizard/internal/app/auth"
+	"niverwizard/internal/app/event"
 	"niverwizard/internal/app/location"
 	"niverwizard/internal/config"
+	eventsvc "niverwizard/internal/domain/event"
 	"niverwizard/internal/domain/session"
 	"niverwizard/internal/domain/user"
 	"niverwizard/internal/idgen"
@@ -65,20 +67,28 @@ func main() {
 	// Repos
 	userRepo := mysql.NewUserRepository(db)
 	sessRepo := mysql.NewSessionRepository(db)
+	eventRepo := mysql.NewEventRepository(db)
 
 	// Service
 	userService := user.NewService(userRepo, pwdHasher, ids)
-	sessService := session.NewService(sessRepo, cfg.Sess.Expiration, cfg.Sess.HardExpiration, cfg.Sess.SlideThreshold, tokenHasher)
+	sessService := session.NewService(
+		sessRepo, cfg.Sess.Expiration, cfg.Sess.HardExpiration, cfg.Sess.SlideThreshold, tokenHasher, ids,
+	)
+	eventService := eventsvc.NewService(eventRepo, ids)
 
 	// Use Cases
 	loginUseCase := auth.NewLoginUseCase(userService, sessService)
 	postalCodeUseCase := location.NewGetPostalCodeUseCase(viacep.NewClient())
 	placeSearcherUseCase := location.NewSearchPlacesUseCase(searcher)
+	createEventUseCase := event.NewCreateUseCase(eventService, eventRepo)
 
 	e, err := httptransport.NewServer(cfg.HTTP, logger, &httptransport.Dependencies{
 		Users:    userService,
 		Auth:     &auth.UseCases{Login: loginUseCase},
 		Sessions: sessService,
+		Events: &event.UseCases{
+			Create: createEventUseCase,
+		},
 		Location: &location.UseCases{
 			PlaceSearch: placeSearcherUseCase,
 			PostalCodes: postalCodeUseCase,

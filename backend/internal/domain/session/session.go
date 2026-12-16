@@ -1,13 +1,16 @@
 package session
 
-import "time"
+import (
+	"net/netip"
+	"time"
+)
 
 type Session struct {
-	ID              int
+	ID              int64
 	UserID          int64
 	TokenHash       string
 	UserAgent       string
-	IPAddress       string
+	IPAddress       netip.Addr
 	SessionDuration time.Duration
 	HardExpiresAt   time.Time
 	LastSlideAt     time.Time

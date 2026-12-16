@@ -5,6 +5,8 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"fmt"
+	"net/netip"
+	"niverwizard/internal/idgen"
 	"time"
 )
 
@@ -15,7 +17,7 @@ type TokenHasher interface {
 type IssueParams struct {
 	UserID    int64
 	UserAgent string
-	ClientIP  string
+	ClientIP  netip.Addr
 }
 
 type IssuedSession struct {
@@ -29,12 +31,14 @@ type Service struct {
 	hardTTL        time.Duration
 	slideThreshold time.Duration
 	hasher         TokenHasher
+	ids            idgen.Generator
 }
 
 func NewService(
 	repo Repository,
 	idleTTL, hardTTL, slideThreshold time.Duration,
 	hasher TokenHasher,
+	ids idgen.Generator,
 ) *Service {
 	return &Service{
 		repo:           repo,
@@ -42,6 +46,7 @@ func NewService(
 		hardTTL:        hardTTL,
 		slideThreshold: slideThreshold,
 		hasher:         hasher,
+		ids:            ids,
 	}
 }
 
@@ -73,9 +78,11 @@ func (s *Service) Issue(ctx context.Context, params *IssueParams) (*IssuedSessio
 		return nil, fmt.Errorf("generate session raw: %w", err)
 	}
 
+	id := s.ids.NewID()
 	now := time.Now().UTC()
 	hashed := s.hasher.Hash(raw)
 	sess := &Session{
+		ID:              int64(id),
 		UserID:          params.UserID,
 		TokenHash:       hashed,
 		UserAgent:       params.UserAgent,
@@ -106,7 +113,7 @@ func (s *Service) Revoke(ctx context.Context, token string) error {
 	return nil
 }
 
-func (s *Service) RevokeByID(ctx context.Context, id int) error {
+func (s *Service) RevokeByID(ctx context.Context, id int64) error {
 	if err := s.repo.DeleteByID(ctx, id); err != nil {
 		return fmt.Errorf("delete session by id: %w", err)
 	}

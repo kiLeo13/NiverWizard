@@ -46,7 +46,7 @@ func (r *SessionRepository) Create(ctx context.Context, sess *session.Session) (
 	return model.toDomain(), nil
 }
 
-func (r *SessionRepository) UpdateLastSlideAt(ctx context.Context, id int, lastSlideAt time.Time) error {
+func (r *SessionRepository) UpdateLastSlideAt(ctx context.Context, id int64, lastSlideAt time.Time) error {
 	err := r.db.WithContext(ctx).
 		Model(&SessionModel{}).
 		Where("id = ?", id).
@@ -58,7 +58,7 @@ func (r *SessionRepository) UpdateLastSlideAt(ctx context.Context, id int, lastS
 	return nil
 }
 
-func (r *SessionRepository) DeleteByID(ctx context.Context, id int) error {
+func (r *SessionRepository) DeleteByID(ctx context.Context, id int64) error {
 	err := r.db.WithContext(ctx).
 		Where("id = ?", id).
 		Delete(&SessionModel{}).

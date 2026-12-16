@@ -65,11 +65,22 @@ func (h *Handler) GlobalSignout(c *echo.Context) error {
 	return c.NoContent(http.StatusNoContent)
 }
 
-func resolveClientIP(c *echo.Context) string {
-	raw := c.Request().Header.Get(headerConnIP)
-	ip, err := netip.ParseAddr(raw)
-	if err != nil {
-		return c.RealIP()
+func resolveClientIP(c *echo.Context) netip.Addr {
+	if ip := parseIP(c.Request().Header.Get(headerConnIP)); ip.IsValid() {
+		return ip
 	}
-	return ip.Unmap().String()
+	if ip := parseIP(c.RealIP()); ip.IsValid() {
+		return ip
+	}
+	return netip.IPv4Unspecified()
+}
+
+func parseIP(raw string) netip.Addr {
+	if ip, err := netip.ParseAddr(raw); err == nil {
+		return ip.Unmap()
+	}
+	if ap, err := netip.ParseAddrPort(raw); err == nil {
+		return ap.Addr().Unmap()
+	}
+	return netip.Addr{}
 }

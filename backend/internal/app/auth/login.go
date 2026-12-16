@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/netip"
 	"niverwizard/internal/domain/session"
 	"niverwizard/internal/domain/user"
 )
@@ -17,7 +18,7 @@ type LoginCommand struct {
 	Username  string
 	Password  string
 	UserAgent string
-	ClientIP  string
+	ClientIP  netip.Addr
 }
 
 type LoginUseCase struct {
