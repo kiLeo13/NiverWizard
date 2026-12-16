@@ -9,6 +9,7 @@
   "validation.username_chars": "{0} só pode conter caracteres de a-z, números de 0 a 9, underlines e pontos",
   "validation.eventslug_chars": "{0} só pode conter caracteres de a-z, números de 0 a 9, underlines e pontos",
   "validation.iso8601": "{0} deve ser uma data e hora ISO 8601 válida",
+  "validation.spotify_playlist": "{0} deve ser uma URL válida de playlist do Spotify",
   "error.invalid_fields": "Campos inválidos",
   "error.invalid_field_type": "Tipo de campo inválido",
   "error.invalid_postal_code": "CEP inválido",
@@ -20,6 +21,12 @@
   "error.invalid_parameter": "Parâmetro do pedido inválido",
   "error.expected_type": "Esperado {0}",
   "error.empty_update": "Nenhum campo para atualizar",
+  "error.invalid_json": "Corpo do pedido JSON malformado",
+  "error.invalid_overview": "A visão geral contém formatação inválida ou não suportada",
+  "error.overview_too_long": "A visão geral excede o limite máximo de caracteres",
+  "error.events_too_close": "Você já possui um evento agendado muito próximo desta data",
+  "error.empty_place_query": "A consulta de busca não pode estar vazia",
+  "error.invalid_password": "Senha inválida",
   "type.int": "número inteiro",
   "type.bigint": "número inteiro"
 }

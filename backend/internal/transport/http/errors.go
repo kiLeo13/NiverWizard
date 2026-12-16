@@ -7,9 +7,11 @@ import (
 	"log/slog"
 	nethttp "net/http"
 	"niverwizard/internal/app/auth"
+	appevent "niverwizard/internal/app/event"
 	"niverwizard/internal/app/location"
 	"niverwizard/internal/domain/session"
 	"niverwizard/internal/domain/user"
+	"niverwizard/internal/richtext"
 	"niverwizard/internal/transport/http/httperr"
 	"niverwizard/internal/transport/http/i18n"
 	"niverwizard/internal/transport/http/validation"
@@ -91,6 +93,52 @@ func (h *errorHandler) resolve(lang string, err error) *apiError {
 			status:  nethttp.StatusBadRequest,
 			code:    errCodeInvalidBody,
 			message: h.bundle.T(lang, "error.empty_update"),
+		}
+	case errors.Is(err, location.ErrEmptyPlaceQuery):
+		return &apiError{
+			status:  nethttp.StatusBadRequest,
+			code:    errCodeInvalidBody,
+			message: h.bundle.T(lang, "error.empty_place_query"),
+		}
+	case errors.Is(err, user.ErrInvalidPassword):
+		return &apiError{
+			status:  nethttp.StatusUnprocessableEntity,
+			code:    errCodeInvalidBody,
+			message: h.bundle.T(lang, "error.invalid_fields"),
+			fields: map[string]string{
+				"password": h.bundle.T(lang, "error.invalid_password"),
+			},
+		}
+	case errors.Is(err, richtext.ErrMaxChars):
+		return &apiError{
+			status:  nethttp.StatusUnprocessableEntity,
+			code:    errCodeInvalidBody,
+			message: h.bundle.T(lang, "error.invalid_fields"),
+			fields: map[string]string{
+				"overview": h.bundle.T(lang, "error.overview_too_long"),
+			},
+		}
+	case isAny(err,
+		richtext.ErrInvalidRoot,
+		richtext.ErrUnsupportedNode,
+		richtext.ErrUnsupportedMark,
+		richtext.ErrInvalidNode,
+		richtext.ErrInvalidAttrs,
+		richtext.ErrMaxDepth,
+	):
+		return &apiError{
+			status:  nethttp.StatusUnprocessableEntity,
+			code:    errCodeInvalidBody,
+			message: h.bundle.T(lang, "error.invalid_fields"),
+			fields: map[string]string{
+				"overview": h.bundle.T(lang, "error.invalid_overview"),
+			},
+		}
+	case errors.Is(err, appevent.ErrEventsTooClose):
+		return &apiError{
+			status:  nethttp.StatusConflict,
+			code:    errCodeConflict,
+			message: h.bundle.T(lang, "error.events_too_close"),
 		}
 	case isNotFound(err):
 		return &apiError{
@@ -175,6 +223,26 @@ func (h *errorHandler) bindTypeError(lang string, err error) (*apiError, bool) {
 			message: h.bundle.T(lang, "error.invalid_field_type"),
 			fields: map[string]string{
 				typeErr.Field: h.bundle.T(lang, "error.expected_type", typeErr.Type.String()),
+			},
+		}, true
+	}
+
+	var syntaxErr *json.SyntaxError
+	if errors.As(err, &syntaxErr) {
+		return &apiError{
+			status:  nethttp.StatusBadRequest,
+			code:    errCodeInvalidBody,
+			message: h.bundle.T(lang, "error.invalid_json"),
+		}, true
+	}
+
+	if errors.Is(err, richtext.ErrInvalidRoot) {
+		return &apiError{
+			status:  nethttp.StatusBadRequest,
+			code:    errCodeInvalidBody,
+			message: h.bundle.T(lang, "error.invalid_fields"),
+			fields: map[string]string{
+				"overview": h.bundle.T(lang, "error.invalid_overview"),
 			},
 		}, true
 	}

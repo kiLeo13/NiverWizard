@@ -1,10 +1,15 @@
 package validation
 
 import (
+	"regexp"
 	"strings"
 	"unicode"
 
 	"github.com/go-playground/validator/v10"
+)
+
+var spotifyPlaylistRegex = regexp.MustCompile(
+	`^https://open\.spotify\.com/(?:intl-[a-zA-Z-]+/)?playlist/([a-zA-Z0-9]{22})(?:\?.*)?$`,
 )
 
 type customRule struct {
@@ -25,6 +30,7 @@ var customRules = []customRule{
 	{tag: "hasupper", fn: hasUpper},
 	{tag: "username_chars", fn: usernameChars},
 	{tag: "eventslug_chars", fn: usernameChars}, // hehe
+	{tag: "spotify_playlist", fn: spotifyPlaylist},
 }
 
 // registerCustomRules attaches all project-specific validation tags defined in
@@ -74,4 +80,8 @@ func usernameChars(fl validator.FieldLevel) bool {
 		}
 	}
 	return true
+}
+
+func spotifyPlaylist(fl validator.FieldLevel) bool {
+	return spotifyPlaylistRegex.MatchString(strings.TrimSpace(fl.Field().String()))
 }

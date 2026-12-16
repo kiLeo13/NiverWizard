@@ -9,6 +9,7 @@
   "validation.username_chars": "{0} may only contain a-z characters, 0 to 9 digits, underscores and periods",
   "validation.eventslug_chars": "{0} may only contain a-z characters, 0 to 9 digits, underscores and periods",
   "validation.iso8601": "{0} must be a valid ISO 8601 datetime",
+  "validation.spotify_playlist": "{0} must be a valid Spotify playlist URL",
   "error.invalid_fields": "Invalid fields",
   "error.invalid_field_type": "Invalid field type",
   "error.invalid_postal_code": "Invalid postal code",
@@ -20,6 +21,12 @@
   "error.invalid_parameter": "Invalid request parameter",
   "error.expected_type": "Expected {0}",
   "error.empty_update": "No fields to update",
+  "error.invalid_json": "Malformed JSON request body",
+  "error.invalid_overview": "Overview contains invalid or unsupported formatting",
+  "error.overview_too_long": "Overview exceeds the maximum character limit",
+  "error.events_too_close": "You already have an event scheduled too close to this date",
+  "error.empty_place_query": "Search query cannot be empty",
+  "error.invalid_password": "Invalid password",
   "type.int": "integer",
   "type.bigint": "big integer"
 }
