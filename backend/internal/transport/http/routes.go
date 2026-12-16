@@ -40,5 +40,5 @@ func registerRoutes(e *echo.Echo, cfg config.HTTPConfig, deps *Dependencies) {
 	protected.POST("/events", eventHandler.Create)
 
 	protected.GET("/locations/search", locationHandler.SearchPlace)
-	protected.GET("/locations/location/:cep", locationHandler.FindByCEP)
+	protected.GET("/locations/cep/:cep", locationHandler.FindByCEP)
 }
