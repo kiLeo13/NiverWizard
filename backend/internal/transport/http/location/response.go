@@ -5,7 +5,7 @@ import (
 )
 
 type detailsResponse struct {
-	ZIPCode      string `json:"zip_code"`
+	ZipCode      string `json:"zip_code"`
 	Street       string `json:"street"`
 	Neighborhood string `json:"neighborhood"`
 	City         string `json:"city"`
@@ -15,7 +15,7 @@ type detailsResponse struct {
 
 func fromDomain(d *location.PostalCodeDetails) *detailsResponse {
 	return &detailsResponse{
-		ZIPCode:      d.PostalCode,
+		ZipCode:      d.PostalCode,
 		Street:       d.Street,
 		Neighborhood: d.Neighborhood,
 		City:         d.City,
@@ -27,14 +27,14 @@ func fromDomain(d *location.PostalCodeDetails) *detailsResponse {
 type placeCandidateResponse struct {
 	ID      string `json:"id"`
 	Name    string `json:"name"`
-	ZIPCode string `json:"zip_code"`
+	ZipCode string `json:"zip_code"`
 }
 
 func fromPlaceDomain(p *location.PlaceCandidate) *placeCandidateResponse {
 	return &placeCandidateResponse{
 		ID:      p.ID,
 		Name:    p.Name,
-		ZIPCode: p.PostalCode,
+		ZipCode: p.PostalCode,
 	}
 }
 
