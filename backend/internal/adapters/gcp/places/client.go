@@ -10,12 +10,20 @@ import (
 	"google.golang.org/grpc/metadata"
 	"niverwizard/internal/app/location"
 	"niverwizard/internal/config"
+	"strings"
 	"time"
 )
 
 var ErrInvalidTimeout = errors.New("invalid timeout, cannot be <= 0")
 
-const searchFieldMask = "places.id,places.displayName,places.postalAddress.postalCode"
+var searchFieldMask = strings.Join([]string{
+	"places.id",
+	"places.displayName",
+	"places.location",
+	"places.formattedAddress",
+	"places.googleMapsUri",
+	"places.postalAddress.postalCode",
+}, ",")
 
 type Client struct {
 	client  *places.Client
