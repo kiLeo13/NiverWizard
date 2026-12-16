@@ -5,6 +5,7 @@ import (
 	"github.com/labstack/echo/v5/middleware"
 	"niverwizard/internal/config"
 	"niverwizard/internal/transport/http/auth"
+	httpevent "niverwizard/internal/transport/http/event"
 
 	httplocation "niverwizard/internal/transport/http/location"
 	authmw "niverwizard/internal/transport/http/middleware"
@@ -14,6 +15,7 @@ import (
 func registerRoutes(e *echo.Echo, cfg config.HTTPConfig, deps *Dependencies) {
 	userHandler := httpuser.NewUserHandler(deps.Users)
 	authHandler := httpauth.NewHandler(deps.Sessions, deps.Auth.Login)
+	eventHandler := httpevent.NewEventHandler(deps.Events)
 	locationHandler := httplocation.NewHandler(deps.Location.PostalCodes, deps.Location.PlaceSearch)
 
 	textLimit := middleware.BodyLimit(cfg.MaxTextBodyBytes)
@@ -34,6 +36,8 @@ func registerRoutes(e *echo.Echo, cfg config.HTTPConfig, deps *Dependencies) {
 	protected.GET("/users/:id", userHandler.FindByID)
 	protected.PATCH("/users/me", userHandler.UpdateMe, textLimit)
 	protected.GET("/users/search", userHandler.Search)
+
+	protected.POST("/events", eventHandler.Create)
 
 	protected.GET("/locations/search", locationHandler.SearchPlace)
 	protected.GET("/locations/location/:cep", locationHandler.FindByCEP)

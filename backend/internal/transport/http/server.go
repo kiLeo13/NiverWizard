@@ -4,6 +4,7 @@ import (
 	"github.com/labstack/echo/v5"
 	"log/slog"
 	"niverwizard/internal/app/auth"
+	"niverwizard/internal/app/event"
 	"niverwizard/internal/app/location"
 	"niverwizard/internal/config"
 	"niverwizard/internal/domain/session"
@@ -16,6 +17,7 @@ type Dependencies struct {
 	Users    *user.Service
 	Sessions *session.Service
 	Location *location.UseCases
+	Events   *event.UseCases
 	Auth     *auth.UseCases
 }
 
