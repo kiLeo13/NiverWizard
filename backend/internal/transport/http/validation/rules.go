@@ -3,6 +3,7 @@ package validation
 import (
 	"regexp"
 	"strings"
+	"time"
 	"unicode"
 
 	"github.com/go-playground/validator/v10"
@@ -31,6 +32,7 @@ var customRules = []customRule{
 	{tag: "username_chars", fn: usernameChars},
 	{tag: "eventslug_chars", fn: usernameChars}, // hehe
 	{tag: "spotify_playlist", fn: spotifyPlaylist},
+	{tag: "iso8601", fn: iso8601},
 }
 
 // registerCustomRules attaches all project-specific validation tags defined in
@@ -84,4 +86,9 @@ func usernameChars(fl validator.FieldLevel) bool {
 
 func spotifyPlaylist(fl validator.FieldLevel) bool {
 	return spotifyPlaylistRegex.MatchString(strings.TrimSpace(fl.Field().String()))
+}
+
+func iso8601(fl validator.FieldLevel) bool {
+	_, err := time.Parse(time.RFC3339, fl.Field().String())
+	return err == nil
 }
