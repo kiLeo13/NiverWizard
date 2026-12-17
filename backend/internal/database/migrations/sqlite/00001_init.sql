@@ -43,6 +43,7 @@ CREATE TABLE events (
     created_at   BIGINT       NOT NULL,
     updated_at   BIGINT       NOT NULL,
 
+    UNIQUE (owner_id, slug),
     CHECK (overview IS NULL OR json_valid(overview)),
     FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE RESTRICT
 );

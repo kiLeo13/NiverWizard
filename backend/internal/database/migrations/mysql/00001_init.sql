@@ -42,6 +42,7 @@ CREATE TABLE events (
     created_at   BIGINT        NOT NULL,
     updated_at   BIGINT        NOT NULL,
 
+    UNIQUE (owner_id, slug),
     FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE RESTRICT
 );
 
