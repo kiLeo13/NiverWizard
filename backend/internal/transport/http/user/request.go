@@ -20,7 +20,7 @@ func (c *CreateUserRequest) toDomain() *user.CreateParams {
 }
 
 type UpdateMeRequest struct {
-	Bio         *string `json:"bio" validate:"omitnil,gte=2,lte=200"`
+	Bio         *string `json:"bio" validate:"omitnil,lte=200"`
 	Username    *string `json:"username" validate:"omitnil,username"`
 	DisplayName *string `json:"display_name" validate:"omitnil,gte=2,lte=64"`
 }
