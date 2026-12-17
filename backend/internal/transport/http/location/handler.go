@@ -30,8 +30,8 @@ func (h *Handler) FindByCEP(c *echo.Context) error {
 }
 
 func (h *Handler) SearchPlace(c *echo.Context) error {
-	req := &SearchPlaceRequest{Limit: 10}
-	if err := c.Bind(req); err != nil {
+	req := SearchPlaceRequest{Limit: 10}
+	if err := c.Bind(&req); err != nil {
 		return err
 	}
 
