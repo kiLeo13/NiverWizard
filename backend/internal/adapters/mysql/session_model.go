@@ -3,7 +3,6 @@ package mysql
 import (
 	"net/netip"
 	"niverwizard/internal/domain/session"
-	"time"
 )
 
 type SessionModel struct {
@@ -12,9 +11,8 @@ type SessionModel struct {
 	TokenHash     string `gorm:"column:token_hash"`
 	UserAgent     string `gorm:"column:user_agent"`
 	IPAddress     []byte `gorm:"column:ip_address"`
-	DurationMins  int    `gorm:"column:duration_mins"`
+	ExpiresAt     int64  `gorm:"column:exp_at"`
 	HardExpiresAt int64  `gorm:"column:hard_exp_at"`
-	LastSlideAt   int64  `gorm:"column:last_slide_at"`
 	CreatedAt     int64  `gorm:"column:created_at"`
 }
 
@@ -24,15 +22,14 @@ func (*SessionModel) TableName() string {
 
 func (s *SessionModel) toDomain() *session.Session {
 	return &session.Session{
-		ID:              s.ID,
-		UserID:          s.UserID,
-		TokenHash:       s.TokenHash,
-		UserAgent:       s.UserAgent,
-		IPAddress:       parseDBIP(s.IPAddress),
-		SessionDuration: time.Duration(s.DurationMins) * time.Minute,
-		HardExpiresAt:   *toTime(&s.HardExpiresAt),
-		LastSlideAt:     *toTime(&s.LastSlideAt),
-		CreatedAt:       *toTime(&s.CreatedAt),
+		ID:            s.ID,
+		UserID:        s.UserID,
+		TokenHash:     s.TokenHash,
+		UserAgent:     s.UserAgent,
+		IPAddress:     parseDBIP(s.IPAddress),
+		ExpiresAt:     *toTime(&s.ExpiresAt),
+		HardExpiresAt: *toTime(&s.HardExpiresAt),
+		CreatedAt:     *toTime(&s.CreatedAt),
 	}
 }
 
@@ -48,9 +45,8 @@ func fromSessionDomain(sess *session.Session) *SessionModel {
 		TokenHash:     sess.TokenHash,
 		UserAgent:     sess.UserAgent,
 		IPAddress:     ip.AsSlice(),
-		DurationMins:  int(sess.SessionDuration.Minutes()),
+		ExpiresAt:     toUnix(sess.ExpiresAt),
 		HardExpiresAt: toUnix(sess.HardExpiresAt),
-		LastSlideAt:   toUnix(sess.LastSlideAt),
 		CreatedAt:     toUnix(sess.CreatedAt),
 	}
 }

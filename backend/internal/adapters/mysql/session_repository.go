@@ -46,14 +46,14 @@ func (r *SessionRepository) Create(ctx context.Context, sess *session.Session) (
 	return model.toDomain(), nil
 }
 
-func (r *SessionRepository) UpdateLastSlideAt(ctx context.Context, id int64, lastSlideAt time.Time) error {
+func (r *SessionRepository) UpdateExpiresAt(ctx context.Context, id int64, expiresAt time.Time) error {
 	err := r.db.WithContext(ctx).
 		Model(&SessionModel{}).
 		Where("id = ?", id).
-		Update("last_slide_at", toUnix(lastSlideAt)).
+		Update("exp_at", toUnix(expiresAt)).
 		Error
 	if err != nil {
-		return fmt.Errorf("update session last_slide_at: %w", err)
+		return fmt.Errorf("update session exp_at: %w", err)
 	}
 	return nil
 }

@@ -57,15 +57,15 @@ func (s *Service) Resolve(ctx context.Context, token string) (*Session, error) {
 		return nil, fmt.Errorf("resolve auth: %w", err)
 	}
 
-	// Some expired sessions may remain in the db if the cleanup job hasn't run yet
-	if sess.Expired() {
+	now := time.Now().UTC()
+	// Some expired sessions may remain in the db if the cleanup job hasn't run yet.
+	if sess.Expired(now) {
 		return nil, ErrUnauthenticated
 	}
 
-	now := time.Now().UTC()
-	if sess.ShouldSlide(now, s.slideThreshold) {
-		sess.Slide(now)
-		if err = s.repo.UpdateLastSlideAt(ctx, sess.ID, sess.LastSlideAt); err != nil {
+	if sess.ShouldSlide(now, s.idleTTL, s.slideThreshold) {
+		sess.Slide(now, s.idleTTL)
+		if err = s.repo.UpdateExpiresAt(ctx, sess.ID, sess.ExpiresAt); err != nil {
 			return nil, fmt.Errorf("slide session: %w", err)
 		}
 	}
@@ -82,15 +82,14 @@ func (s *Service) Issue(ctx context.Context, params *IssueParams) (*IssuedSessio
 	now := time.Now().UTC()
 	hashed := s.hasher.Hash(raw)
 	sess := &Session{
-		ID:              int64(id),
-		UserID:          params.UserID,
-		TokenHash:       hashed,
-		UserAgent:       params.UserAgent,
-		IPAddress:       params.ClientIP,
-		SessionDuration: s.idleTTL,
-		HardExpiresAt:   now.Add(s.hardTTL),
-		LastSlideAt:     now,
-		CreatedAt:       now,
+		ID:            int64(id),
+		UserID:        params.UserID,
+		TokenHash:     hashed,
+		UserAgent:     params.UserAgent,
+		IPAddress:     params.ClientIP,
+		ExpiresAt:     minTime(now.Add(s.idleTTL), now.Add(s.hardTTL)),
+		HardExpiresAt: now.Add(s.hardTTL),
+		CreatedAt:     now,
 	}
 
 	created, err := s.repo.Create(ctx, sess)
@@ -102,6 +101,13 @@ func (s *Service) Issue(ctx context.Context, params *IssueParams) (*IssuedSessio
 		Session: created,
 		Token:   raw,
 	}, nil
+}
+
+func minTime(a, b time.Time) time.Time {
+	if a.Before(b) {
+		return a
+	}
+	return b
 }
 
 func (s *Service) Revoke(ctx context.Context, token string) error {

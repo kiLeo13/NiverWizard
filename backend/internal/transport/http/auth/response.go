@@ -11,7 +11,6 @@ type Session struct {
 	Token         string `json:"token"`
 	DurationMins  int    `json:"duration_mins"`
 	HardExpiresAt string `json:"hard_exp_at"`
-	LastSlideAt   string `json:"last_slide_at"`
 	CreatedAt     string `json:"created_at"`
 }
 
@@ -21,9 +20,8 @@ func fromDomain(issued *session.IssuedSession) *Session {
 		ID:            s.ID,
 		UserID:        s.UserID,
 		Token:         issued.Token,
-		DurationMins:  int(s.SessionDuration.Minutes()),
+		DurationMins:  int(s.ExpiresAt.Sub(s.CreatedAt).Minutes()),
 		HardExpiresAt: toIsoTimestamp(s.HardExpiresAt),
-		LastSlideAt:   toIsoTimestamp(s.LastSlideAt),
 		CreatedAt:     toIsoTimestamp(s.CreatedAt),
 	}
 }

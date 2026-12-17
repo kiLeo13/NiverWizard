@@ -6,31 +6,33 @@ import (
 )
 
 type Session struct {
-	ID              int64
-	UserID          int64
-	TokenHash       string
-	UserAgent       string
-	IPAddress       netip.Addr
-	SessionDuration time.Duration
-	HardExpiresAt   time.Time
-	LastSlideAt     time.Time
-	CreatedAt       time.Time
+	ID            int64
+	UserID        int64
+	TokenHash     string
+	UserAgent     string
+	IPAddress     netip.Addr
+	ExpiresAt     time.Time
+	HardExpiresAt time.Time
+	CreatedAt     time.Time
 }
 
-func (s *Session) ExpiresAt() time.Time {
-	return s.LastSlideAt.Add(s.SessionDuration)
+func (s *Session) Expired(now time.Time) bool {
+	return !now.Before(s.ExpiresAt) || !now.Before(s.HardExpiresAt)
 }
 
-func (s *Session) Expired() bool {
-	now := time.Now().UTC()
-	return now.After(s.ExpiresAt()) || now.After(s.HardExpiresAt)
+// ShouldSlide reports whether extending the idle expiry is due and would
+// actually move the expiry forward without exceeding the hard expiry.
+func (s *Session) ShouldSlide(now time.Time, idleTTL, threshold time.Duration) bool {
+	newExpiresAt := now.Add(idleTTL)
+	if newExpiresAt.After(s.HardExpiresAt) {
+		newExpiresAt = s.HardExpiresAt
+	}
+	return newExpiresAt.After(s.ExpiresAt) && !s.ExpiresAt.After(now.Add(idleTTL-threshold))
 }
 
-// ShouldSlide reports whether enough time has passed to justify a DB write.
-func (s *Session) ShouldSlide(now time.Time, threshold time.Duration) bool {
-	return now.Sub(s.LastSlideAt) >= threshold
-}
-
-func (s *Session) Slide(now time.Time) {
-	s.LastSlideAt = now.UTC()
+func (s *Session) Slide(now time.Time, idleTTL time.Duration) {
+	s.ExpiresAt = now.UTC().Add(idleTTL)
+	if s.ExpiresAt.After(s.HardExpiresAt) {
+		s.ExpiresAt = s.HardExpiresAt
+	}
 }
