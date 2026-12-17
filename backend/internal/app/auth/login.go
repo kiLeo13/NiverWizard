@@ -39,7 +39,7 @@ func (uc *LoginUseCase) Execute(ctx context.Context, cmd *LoginCommand) (*sessio
 		return nil, fmt.Errorf("verify credentials: %w", err)
 	}
 
-	if !u.IsActive {
+	if !u.IsActive() {
 		return nil, ErrAccountInactive
 	}
 

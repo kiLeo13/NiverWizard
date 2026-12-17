@@ -3,16 +3,22 @@ package user
 import "time"
 
 type User struct {
-	ID           int64
-	Bio          string
-	Username     string
-	DisplayName  string
-	PasswordHash string
-	CreatedById  *int64
-	IsAdmin      bool
-	IsActive     bool
-	CreatedAt    time.Time
-	UpdatedAt    time.Time
+	ID              int64
+	Bio             string
+	Username        string
+	DisplayName     string
+	PasswordHash    string
+	ApprovalMessage *string
+	ApprovedAt      *time.Time
+	ApprovedByID    *int64
+	IsAdmin         bool
+	DeletedAt       *time.Time
+	CreatedAt       time.Time
+	UpdatedAt       time.Time
+}
+
+func (u *User) IsActive() bool {
+	return u.DeletedAt == nil
 }
 
 type CreateParams struct {

@@ -50,16 +50,18 @@ func (s *Service) Create(ctx context.Context, params *CreateParams) (*User, erro
 	now := time.Now().UTC()
 	id := s.ids.NewID()
 	user := &User{
-		ID:           int64(id),
-		Bio:          "",
-		Username:     params.Username,
-		DisplayName:  params.DisplayName,
-		PasswordHash: pwdHash,
-		CreatedById:  nil,
-		IsAdmin:      false,
-		IsActive:     true,
-		CreatedAt:    now,
-		UpdatedAt:    now,
+		ID:              int64(id),
+		Bio:             "",
+		Username:        params.Username,
+		DisplayName:     params.DisplayName,
+		PasswordHash:    pwdHash,
+		ApprovalMessage: nil,
+		ApprovedAt:      nil,
+		ApprovedByID:    nil,
+		IsAdmin:         false,
+		DeletedAt:       nil,
+		CreatedAt:       now,
+		UpdatedAt:       now,
 	}
 
 	created, err := s.repo.Create(ctx, user)
