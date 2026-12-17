@@ -19,8 +19,10 @@ func NewService(repo Repository, ids idgen.Generator) *Service {
 func (s *Service) Create(ctx context.Context, in *CreateParams) (*Event, error) {
 	in.Sanitize()
 
+	id := s.ids.NewID()
 	now := time.Now().UTC()
 	e := &Event{
+		ID:          int64(id),
 		OwnerID:     in.OwnerID,
 		Slug:        in.Slug,
 		Name:        in.Name,
