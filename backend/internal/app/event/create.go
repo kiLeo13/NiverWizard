@@ -12,11 +12,6 @@ type CreateOutput struct {
 	UserRole event.Role
 }
 
-type CreateInput struct {
-	ActorID int64
-	Params  *event.CreateParams
-}
-
 type CreateUseCase struct {
 	events *event.Service
 	repo   event.Repository
@@ -26,8 +21,8 @@ func NewCreateUseCase(events *event.Service, repo event.Repository) *CreateUseCa
 	return &CreateUseCase{events: events, repo: repo}
 }
 
-func (uc *CreateUseCase) Execute(ctx context.Context, in *CreateInput) (*CreateOutput, error) {
-	hasNearby, err := uc.repo.HasEventsWithinWindow(ctx, in.ActorID, in.Params.StartsAt, 7*24*time.Hour)
+func (uc *CreateUseCase) Execute(ctx context.Context, in *event.CreateParams) (*CreateOutput, error) {
+	hasNearby, err := uc.repo.HasEventsWithinWindow(ctx, in.OwnerID, in.StartsAt, 7*24*time.Hour)
 	if err != nil {
 		return nil, fmt.Errorf("check nearby events: %w", err)
 	}
@@ -35,7 +30,7 @@ func (uc *CreateUseCase) Execute(ctx context.Context, in *CreateInput) (*CreateO
 		return nil, ErrEventsTooClose
 	}
 
-	ev, err := uc.events.Create(ctx, in.Params)
+	ev, err := uc.events.Create(ctx, in)
 	if err != nil {
 		return nil, fmt.Errorf("create event: %w", err)
 	}

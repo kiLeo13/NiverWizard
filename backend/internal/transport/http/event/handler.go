@@ -29,10 +29,7 @@ func (h *EventHandler) Create(c *echo.Context) error {
 		return err
 	}
 
-	created, err := h.events.Create.Execute(c.Request().Context(), &event.CreateInput{
-		ActorID: principal.User.ID,
-		Params:  req.toDomain(),
-	})
+	created, err := h.events.Create.Execute(c.Request().Context(), req.toDomain(principal.User.ID))
 	if err != nil {
 		return err
 	}

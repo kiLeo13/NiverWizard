@@ -16,13 +16,14 @@ type EventCreateRequest struct {
 	Location     *httplocation.Place `json:"location" validate:"omitnil"`
 }
 
-func (e *EventCreateRequest) toDomain() *event.CreateParams {
+func (e *EventCreateRequest) toDomain(ownerID int64) *event.CreateParams {
 	var loc *event.Location
 	if e.Location != nil {
 		loc = e.Location.ToDomain()
 	}
 
 	return &event.CreateParams{
+		OwnerID:     ownerID,
 		Slug:        e.Slug,
 		Name:        e.Name,
 		IsDraft:     e.IsDraft,
