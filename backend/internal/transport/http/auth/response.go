@@ -6,7 +6,7 @@ import (
 )
 
 type Session struct {
-	ID            int    `json:"id"`
+	ID            int64  `json:"id"`
 	UserID        int64  `json:"user_id"`
 	Token         string `json:"token"`
 	DurationMins  int    `json:"duration_mins"`
