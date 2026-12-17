@@ -6,6 +6,7 @@ import (
 	"niverwizard/internal/domain/event"
 	"niverwizard/internal/richtext"
 	"niverwizard/internal/transport/http/location"
+	"strconv"
 	"time"
 )
 
@@ -16,8 +17,8 @@ const (
 )
 
 type EventResponse struct {
-	ID          int64              `json:"id"`
-	OwnerID     int64              `json:"owner_id"`
+	ID          string             `json:"id"`
+	OwnerID     string             `json:"owner_id"`
 	Slug        string             `json:"slug"`
 	Name        string             `json:"name"`
 	Overview    *richtext.Document `json:"overview"`
@@ -37,8 +38,8 @@ func fromEventDomain(e *event.Event, role event.Role) *EventResponse {
 	}
 
 	return &EventResponse{
-		ID:          e.ID,
-		OwnerID:     e.OwnerID,
+		ID:          strconv.FormatInt(e.ID, 10),
+		OwnerID:     strconv.FormatInt(e.OwnerID, 10),
 		Slug:        e.Slug,
 		Name:        e.Name,
 		Overview:    e.Overview,

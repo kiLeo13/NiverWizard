@@ -2,12 +2,13 @@ package httpauth
 
 import (
 	"niverwizard/internal/domain/session"
+	"strconv"
 	"time"
 )
 
 type Session struct {
-	ID            int64  `json:"id"`
-	UserID        int64  `json:"user_id"`
+	ID            string `json:"id"`
+	UserID        string `json:"user_id"`
 	Token         string `json:"token"`
 	DurationMins  int    `json:"duration_mins"`
 	HardExpiresAt string `json:"hard_exp_at"`
@@ -17,8 +18,8 @@ type Session struct {
 func fromDomain(issued *session.IssuedSession) *Session {
 	s := issued.Session
 	return &Session{
-		ID:            s.ID,
-		UserID:        s.UserID,
+		ID:            strconv.FormatInt(s.ID, 10),
+		UserID:        strconv.FormatInt(s.UserID, 10),
 		Token:         issued.Token,
 		DurationMins:  int(s.ExpiresAt.Sub(s.CreatedAt).Minutes()),
 		HardExpiresAt: toIsoTimestamp(s.HardExpiresAt),

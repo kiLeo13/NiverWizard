@@ -2,10 +2,11 @@ package httpuser
 
 import (
 	"niverwizard/internal/domain/user"
+	"strconv"
 )
 
 type UserResponse struct {
-	ID          int64  `json:"id"`
+	ID          string `json:"id"`
 	Bio         string `json:"bio"`
 	Username    string `json:"username"`
 	DisplayName string `json:"display_name"`
@@ -15,7 +16,7 @@ type UserResponse struct {
 
 func fromDomain(u *user.User) *UserResponse {
 	return &UserResponse{
-		ID:          u.ID,
+		ID:          strconv.FormatInt(u.ID, 10),
 		Bio:         u.Bio,
 		Username:    u.Username,
 		DisplayName: u.DisplayName,
