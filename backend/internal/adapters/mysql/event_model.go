@@ -95,16 +95,18 @@ func fromEventDomain(ev *event.Event) (*eventModel, error) {
 }
 
 type eventLocationModel struct {
-	ID          int     `gorm:"column:id"`
-	EventID     int64   `gorm:"column:event_id"`
-	Name        string  `gorm:"column:name"`
-	IsSensitive bool    `gorm:"column:is_sensitive"`
-	MapsURL     *string `gorm:"column:maps_url"`
-	City        string  `gorm:"column:city"`
-	State       string  `gorm:"column:state"`
-	Street      string  `gorm:"column:street"`
-	Number      string  `gorm:"column:number"`
-	ZipCode     string  `gorm:"column:zip_code"`
+	ID           int      `gorm:"column:id;primary_key"`
+	EventID      int64    `gorm:"column:event_id"`
+	Name         string   `gorm:"column:name"`
+	IsSensitive  bool     `gorm:"column:is_sensitive"`
+	Latitude     *float64 `gorm:"column:latitude"`
+	Longitude    *float64 `gorm:"column:longitude"`
+	City         string   `gorm:"column:city"`
+	State        string   `gorm:"column:state"`
+	Street       string   `gorm:"column:street"`
+	Neighborhood string   `gorm:"column:neighborhood"`
+	Number       string   `gorm:"column:number"`
+	ZipCode      string   `gorm:"column:zip_code"`
 }
 
 func (*eventLocationModel) TableName() string {
@@ -115,13 +117,15 @@ func (l *eventLocationModel) toDomain() *event.Location {
 	return &event.Location{
 		Name:        l.Name,
 		IsSensitive: &l.IsSensitive,
-		MapsURL:     l.MapsURL,
+		Latitude:    l.Latitude,
+		Longitude:   l.Longitude,
 		Address: &event.Address{
-			City:    l.City,
-			State:   l.State,
-			Street:  l.Street,
-			Number:  l.Number,
-			ZipCode: l.ZipCode,
+			City:         l.City,
+			State:        l.State,
+			Street:       l.Street,
+			Neighborhood: l.Neighborhood,
+			Number:       l.Number,
+			ZipCode:      l.ZipCode,
 		},
 	}
 }
@@ -138,14 +142,16 @@ func fromEventLocationDomain(ev *event.Event) *eventLocationModel {
 	}
 
 	return &eventLocationModel{
-		EventID:     ev.ID,
-		Name:        loc.Name,
-		IsSensitive: sensitive,
-		MapsURL:     loc.MapsURL,
-		City:        ev.Location.Address.City,
-		State:       ev.Location.Address.State,
-		Street:      ev.Location.Address.Street,
-		Number:      ev.Location.Address.Number,
-		ZipCode:     ev.Location.Address.ZipCode,
+		EventID:      ev.ID,
+		Name:         loc.Name,
+		IsSensitive:  sensitive,
+		Latitude:     loc.Latitude,
+		Longitude:    loc.Longitude,
+		City:         ev.Location.Address.City,
+		State:        ev.Location.Address.State,
+		Street:       ev.Location.Address.Street,
+		Neighborhood: ev.Location.Address.Neighborhood,
+		Number:       ev.Location.Address.Number,
+		ZipCode:      ev.Location.Address.ZipCode,
 	}
 }

@@ -1,9 +1,18 @@
 package httpevent
 
 import (
+	"fmt"
+	"net/url"
 	"niverwizard/internal/domain/event"
 	"niverwizard/internal/richtext"
+	"niverwizard/internal/transport/http/location"
 	"time"
+)
+
+const (
+	mapsEmbedURLTemplate  = "https://maps.google.com/maps?q=%s&z=16&output=embed"
+	mapsSearchURLTemplate = "https://www.google.com/maps/search/?api=1&query=%s"
+	addressQueryTemplate  = "%s, %s - %s, %s - %s, %s"
 )
 
 type EventResponse struct {
@@ -45,10 +54,9 @@ func fromEventDomain(e *event.Event, role event.Role) *EventResponse {
 }
 
 type LocationResponse struct {
-	Name        string   `json:"name"`
-	IsSensitive *bool    `json:"is_sensitive,omitempty"`
-	Address     *Address `json:"address"`
-	MapsURL     *string  `json:"maps_url"`
+	EmbedURL string `json:"embed_url"`
+	MapsURL  string `json:"maps_url"`
+	*httplocation.Place
 }
 
 func fromLocationDomain(l *event.Location) *LocationResponse {
@@ -57,9 +65,36 @@ func fromLocationDomain(l *event.Location) *LocationResponse {
 	}
 
 	return &LocationResponse{
-		Name:        l.Name,
-		IsSensitive: l.IsSensitive,
-		Address:     fromAddressDomain(l.Address),
-		MapsURL:     l.MapsURL,
+		Place:    httplocation.FromPlaceDomain(l),
+		EmbedURL: buildEmbedURL(l),
+		MapsURL:  buildMapsURL(l),
 	}
+}
+
+func buildEmbedURL(l *event.Location) string {
+	q := buildLocationQuery(l)
+	if q == "" {
+		return ""
+	}
+	return fmt.Sprintf(mapsEmbedURLTemplate, q)
+}
+
+func buildMapsURL(l *event.Location) string {
+	q := buildLocationQuery(l)
+	if q == "" {
+		return ""
+	}
+	return fmt.Sprintf(mapsSearchURLTemplate, q)
+}
+
+func buildLocationQuery(l *event.Location) string {
+	if l.Latitude != nil && l.Longitude != nil {
+		return fmt.Sprintf("%.6f,%.6f", *l.Latitude, *l.Longitude)
+	}
+	if l.Address != nil {
+		a := l.Address
+		raw := fmt.Sprintf(addressQueryTemplate, a.Street, a.Number, a.Neighborhood, a.City, a.State, a.ZipCode)
+		return url.QueryEscape(raw)
+	}
+	return ""
 }

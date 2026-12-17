@@ -59,13 +59,15 @@ type Location struct {
 	Name        string
 	IsSensitive *bool
 	Address     *Address
-	MapsURL     *string
+	Latitude    *float64
+	Longitude   *float64
 }
 
 type Address struct {
-	City    string
-	State   string
-	Street  string
-	Number  string
-	ZipCode string
+	City         string
+	State        string
+	Street       string
+	Neighborhood string
+	Number       string
+	ZipCode      string
 }
