@@ -22,6 +22,14 @@ func NewCreateUseCase(events *event.Service, repo event.Repository) *CreateUseCa
 }
 
 func (uc *CreateUseCase) Execute(ctx context.Context, in *event.CreateParams) (*CreateOutput, error) {
+	exists, err := uc.repo.HasEventWithSlug(ctx, in.OwnerID, in.Slug)
+	if err != nil {
+		return nil, fmt.Errorf("check slug usage: %w", err)
+	}
+	if exists {
+		return nil, ErrSlugUsed
+	}
+
 	hasNearby, err := uc.repo.HasEventsWithinWindow(ctx, in.OwnerID, in.StartsAt, 7*24*time.Hour)
 	if err != nil {
 		return nil, fmt.Errorf("check nearby events: %w", err)

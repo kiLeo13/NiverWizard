@@ -56,3 +56,17 @@ func (r EventRepository) HasEventsWithinWindow(ctx context.Context, ownerID int6
 	}
 	return exists == 1, nil
 }
+
+func (r EventRepository) HasEventWithSlug(ctx context.Context, ownerID int64, slug string) (bool, error) {
+	var exists int
+	err := r.db.WithContext(ctx).
+		Model(&eventModel{}).
+		Select("1").
+		Where("slug = ? AND owner_id = ?", slug, ownerID).
+		Limit(1).
+		Scan(&exists).Error
+	if err != nil {
+		return false, fmt.Errorf("check event with slug: %w", err)
+	}
+	return exists == 1, nil
+}

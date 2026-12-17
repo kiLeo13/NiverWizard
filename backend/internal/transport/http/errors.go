@@ -293,7 +293,11 @@ func isNotFound(err error) bool {
 }
 
 func isConflict(err error) bool {
-	return isAny(err, user.ErrEmailTaken, user.ErrUsernameTaken)
+	return isAny(err,
+		user.ErrEmailTaken,
+		user.ErrUsernameTaken,
+		appevent.ErrSlugUsed,
+	)
 }
 
 func isUnauthorized(err error) bool {
