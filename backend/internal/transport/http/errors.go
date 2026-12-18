@@ -9,6 +9,7 @@ import (
 	"niverwizard/internal/app/auth"
 	appevent "niverwizard/internal/app/event"
 	"niverwizard/internal/app/location"
+	domainevent "niverwizard/internal/domain/event"
 	"niverwizard/internal/domain/session"
 	"niverwizard/internal/domain/user"
 	"niverwizard/internal/richtext"
@@ -289,7 +290,7 @@ func isAny(err error, targets ...error) bool {
 }
 
 func isNotFound(err error) bool {
-	return isAny(err, location.ErrNotFound, user.ErrNotFound)
+	return isAny(err, location.ErrNotFound, user.ErrNotFound, domainevent.ErrNotFound)
 }
 
 func isConflict(err error) bool {
