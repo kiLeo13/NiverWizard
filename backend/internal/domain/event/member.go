@@ -1,7 +1,6 @@
 package event
 
 import (
-	"niverwizard/internal/domain/user"
 	"time"
 )
 
@@ -24,7 +23,7 @@ type Member struct {
 	Role       Role
 	RSVPStatus RSVPStatus
 	AddedAt    time.Time
-	User       *user.User
+	UserID     int64
 }
 
 func (m *Member) CanUpload() bool {
