@@ -70,3 +70,25 @@ func (r EventRepository) HasEventWithSlug(ctx context.Context, ownerID int64, sl
 	}
 	return exists == 1, nil
 }
+
+func (r EventRepository) List(ctx context.Context, ownerID, afterID int64, limit int) ([]*event.Event, error) {
+	var models []*eventModel
+	err := r.db.WithContext(ctx).
+		Preload("Location").
+		Where("owner_id = ? AND id > ?", ownerID, afterID).
+		Order("id ASC").
+		Limit(limit).
+		Find(&models).Error
+	if err != nil {
+		return nil, fmt.Errorf("list events: %w", err)
+	}
+
+	events := make([]*event.Event, len(models))
+	for i, model := range models {
+		events[i], err = model.toDomain()
+		if err != nil {
+			return nil, fmt.Errorf("map event to domain: %w", err)
+		}
+	}
+	return events, nil
+}
