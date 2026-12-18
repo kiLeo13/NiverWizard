@@ -72,11 +72,11 @@ func (r EventRepository) HasEventWithSlug(ctx context.Context, ownerID int64, sl
 	return exists == 1, nil
 }
 
-func (r EventRepository) List(ctx context.Context, ownerID, afterID int64, limit int) ([]*event.Event, error) {
+func (r EventRepository) List(ctx context.Context, ownerID, afterID int64, limit int, includeDrafts bool) ([]*event.Event, error) {
+	query := buildEventListQuery(r.db.WithContext(ctx), ownerID, afterID, includeDrafts)
+
 	var models []*eventModel
-	err := r.db.WithContext(ctx).
-		Preload("Location").
-		Where("owner_id = ? AND id > ?", ownerID, afterID).
+	err := query.
 		Order("id ASC").
 		Limit(limit).
 		Find(&models).Error
@@ -92,6 +92,16 @@ func (r EventRepository) List(ctx context.Context, ownerID, afterID int64, limit
 		}
 	}
 	return events, nil
+}
+
+func buildEventListQuery(db *gorm.DB, ownerID, afterID int64, includeDrafts bool) *gorm.DB {
+	query := db.
+		Preload("Location").
+		Where("owner_id = ? AND id > ?", ownerID, afterID)
+	if !includeDrafts {
+		query = query.Where("is_draft = ?", false)
+	}
+	return query
 }
 
 func (r EventRepository) FindByID(ctx context.Context, eventID int64) (*event.Event, error) {

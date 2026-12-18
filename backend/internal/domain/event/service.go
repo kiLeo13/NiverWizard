@@ -72,7 +72,8 @@ func (s *Service) Delete(ctx context.Context, actorID, eventID int64) error {
 }
 
 func (s *Service) List(ctx context.Context, params *ListParams) (*ListResult, error) {
-	list, err := s.repo.List(ctx, params.OwnerID, params.AfterID, params.Limit+1)
+	includeDrafts := params.OwnerID == params.RequesterID
+	list, err := s.repo.List(ctx, params.OwnerID, params.AfterID, params.Limit+1, includeDrafts)
 	if err != nil {
 		return nil, fmt.Errorf("fetch event list: %w", err)
 	}
