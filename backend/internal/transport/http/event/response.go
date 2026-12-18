@@ -72,6 +72,26 @@ func fromLocationDomain(l *event.Location) *LocationResponse {
 	}
 }
 
+type eventListResponse struct {
+	Events  []*EventResponse `json:"events"`
+	HasMore bool             `json:"has_more"`
+}
+
+func fromListResultDomain(l *event.ListResult) *eventListResponse {
+	if l == nil {
+		return nil
+	}
+
+	events := make([]*EventResponse, len(l.Events))
+	for i, e := range l.Events {
+		events[i] = fromEventDomain(e, "")
+	}
+	return &eventListResponse{
+		Events:  events,
+		HasMore: l.HasMore,
+	}
+}
+
 func buildEmbedURL(l *event.Location) string {
 	q := buildLocationQuery(l)
 	if q == "" {

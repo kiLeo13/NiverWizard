@@ -81,6 +81,7 @@ func main() {
 	postalCodeUseCase := location.NewGetPostalCodeUseCase(viacep.NewClient())
 	placeSearcherUseCase := location.NewSearchPlacesUseCase(searcher)
 	createEventUseCase := event.NewCreateUseCase(eventService, eventRepo)
+	listEventUseCase := event.NewListUseCase(eventService, userRepo)
 
 	e, err := httptransport.NewServer(cfg.HTTP, logger, &httptransport.Dependencies{
 		Users:    userService,
@@ -88,6 +89,7 @@ func main() {
 		Sessions: sessService,
 		Events: &event.UseCases{
 			Create: createEventUseCase,
+			List:   listEventUseCase,
 		},
 		Location: &location.UseCases{
 			PlaceSearch: placeSearcherUseCase,

@@ -3,15 +3,16 @@ package httpevent
 import (
 	"github.com/labstack/echo/v5"
 	"net/http"
-	"niverwizard/internal/app/event"
+	appevent "niverwizard/internal/app/event"
+	"niverwizard/internal/domain/event"
 	"niverwizard/internal/transport/http/middleware"
 )
 
 type EventHandler struct {
-	events *event.UseCases
+	events *appevent.UseCases
 }
 
-func NewEventHandler(events *event.UseCases) *EventHandler {
+func NewEventHandler(events *appevent.UseCases) *EventHandler {
 	return &EventHandler{events: events}
 }
 
@@ -36,4 +37,30 @@ func (h *EventHandler) Create(c *echo.Context) error {
 
 	ev := fromEventDomain(created.Event, created.UserRole)
 	return c.JSON(http.StatusOK, ev)
+}
+
+func (h *EventHandler) ListByNamespace(c *echo.Context) error {
+	principal, ok := middleware.PrincipalFromContext(c)
+	if !ok {
+		return echo.ErrUnauthorized
+	}
+
+	req := eventListRequest{Limit: 20}
+	if err := c.Bind(&req); err != nil {
+		return err
+	}
+	if err := c.Validate(req); err != nil {
+		return err
+	}
+
+	res, err := h.events.List.Execute(c.Request().Context(), &event.ListParams{
+		Namespace:   req.Namespace,
+		RequesterID: principal.User.ID,
+		Limit:       req.Limit,
+		AfterID:     req.After,
+	})
+	if err != nil {
+		return err
+	}
+	return c.JSON(http.StatusOK, fromListResultDomain(res))
 }

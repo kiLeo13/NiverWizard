@@ -34,6 +34,12 @@ func (e *EventCreateRequest) toDomain(ownerID int64) *event.CreateParams {
 	}
 }
 
+type eventListRequest struct {
+	Namespace string `param:"namespace" validate:"required,username"`
+	Limit     int    `query:"limit" validate:"omitempty,gte=1,lte=100"`
+	After     int64  `query:"after"`
+}
+
 func toTime(s string) time.Time {
 	parsed, _ := time.Parse(time.RFC3339, s)
 	return parsed // Validation already performed
