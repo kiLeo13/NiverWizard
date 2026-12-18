@@ -6,7 +6,7 @@ import (
 )
 
 type SessionModel struct {
-	ID            int64  `gorm:"column:id"`
+	ID            int64  `gorm:"column:id;primary_key"`
 	UserID        int64  `gorm:"column:user_id"`
 	TokenHash     string `gorm:"column:token_hash"`
 	UserAgent     string `gorm:"column:user_agent"`

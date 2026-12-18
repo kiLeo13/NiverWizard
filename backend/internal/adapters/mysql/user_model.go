@@ -6,7 +6,7 @@ import (
 )
 
 type UserModel struct {
-	ID              int64   `gorm:"column:id"`
+	ID              int64   `gorm:"column:id;primary_key"`
 	Bio             string  `gorm:"column:bio"`
 	Username        string  `gorm:"column:username"`
 	DisplayName     string  `gorm:"column:display_name"`

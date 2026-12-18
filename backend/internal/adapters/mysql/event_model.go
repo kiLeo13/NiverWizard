@@ -11,7 +11,7 @@ import (
 )
 
 type eventModel struct {
-	ID          int64          `gorm:"column:id"`
+	ID          int64          `gorm:"column:id;primary_key"`
 	OwnerID     int64          `gorm:"column:owner_id"`
 	Slug        string         `gorm:"column:slug"`
 	Name        string         `gorm:"column:name"`
