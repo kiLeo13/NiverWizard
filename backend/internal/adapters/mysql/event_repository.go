@@ -4,9 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"gorm.io/gorm"
-	"niverwizard/internal/domain/event"
 	"time"
+
+	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
+	"niverwizard/internal/domain/event"
 )
 
 type EventRepository struct {
@@ -130,6 +132,21 @@ func (r EventRepository) DeleteByID(ctx context.Context, eventID int64) error {
 		Delete(&eventModel{}).Error
 	if err != nil {
 		return fmt.Errorf("delete event by id: %w", err)
+	}
+	return nil
+}
+
+func (r EventRepository) AddMemberSafe(ctx context.Context, member *event.Member) error {
+	model := fromEventMemberDomain(member)
+
+	err := r.db.WithContext(ctx).
+		Clauses(clause.OnConflict{
+			Columns:   []clause.Column{{Name: "event_id"}, {Name: "user_id"}},
+			DoNothing: true,
+		}).
+		Create(&model).Error
+	if err != nil {
+		return fmt.Errorf("add event member: %w", err)
 	}
 	return nil
 }

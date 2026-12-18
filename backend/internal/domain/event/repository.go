@@ -12,4 +12,5 @@ type Repository interface {
 	List(ctx context.Context, ownerID int64, afterID int64, limit int, includeDrafts bool) ([]*Event, error)
 	FindByID(ctx context.Context, eventID int64) (*Event, error)
 	DeleteByID(ctx context.Context, eventID int64) error
+	AddMemberSafe(ctx context.Context, member *Member) error
 }
