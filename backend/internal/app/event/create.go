@@ -7,11 +7,6 @@ import (
 	"time"
 )
 
-type CreateOutput struct {
-	Event    *event.Event
-	UserRole event.Role
-}
-
 type CreateUseCase struct {
 	events *event.Service
 	repo   event.Repository
@@ -21,7 +16,7 @@ func NewCreateUseCase(events *event.Service, repo event.Repository) *CreateUseCa
 	return &CreateUseCase{events: events, repo: repo}
 }
 
-func (uc *CreateUseCase) Execute(ctx context.Context, in *event.CreateParams) (*CreateOutput, error) {
+func (uc *CreateUseCase) Execute(ctx context.Context, in *event.CreateParams) (*event.Event, error) {
 	exists, err := uc.repo.HasEventWithSlug(ctx, in.OwnerID, in.Slug)
 	if err != nil {
 		return nil, fmt.Errorf("check slug usage: %w", err)
@@ -42,9 +37,5 @@ func (uc *CreateUseCase) Execute(ctx context.Context, in *event.CreateParams) (*
 	if err != nil {
 		return nil, fmt.Errorf("create event: %w", err)
 	}
-
-	return &CreateOutput{
-		Event:    ev,
-		UserRole: event.RoleOwner,
-	}, nil
+	return ev, nil
 }

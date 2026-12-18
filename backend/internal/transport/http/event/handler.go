@@ -35,7 +35,7 @@ func (h *EventHandler) Create(c *echo.Context) error {
 		return err
 	}
 
-	ev := fromEventDomain(created.Event, created.UserRole)
+	ev := fromEventDomain(created)
 	return c.JSON(http.StatusOK, ev)
 }
 

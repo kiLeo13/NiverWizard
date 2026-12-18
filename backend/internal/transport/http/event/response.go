@@ -32,7 +32,7 @@ type EventResponse struct {
 	Location *LocationResponse `json:"location"`
 }
 
-func fromEventDomain(e *event.Event, role event.Role) *EventResponse {
+func fromEventDomain(e *event.Event) *EventResponse {
 	if e == nil {
 		return nil
 	}
@@ -49,7 +49,6 @@ func fromEventDomain(e *event.Event, role event.Role) *EventResponse {
 		CreatedAt:   e.CreatedAt.UTC().Format(time.RFC3339),
 		UpdatedAt:   e.UpdatedAt.UTC().Format(time.RFC3339),
 
-		UserRole: string(role),
 		Location: fromLocationDomain(e.Location),
 	}
 }
@@ -84,7 +83,7 @@ func fromListResultDomain(l *event.ListResult) *eventListResponse {
 
 	events := make([]*EventResponse, len(l.Events))
 	for i, e := range l.Events {
-		events[i] = fromEventDomain(e, "")
+		events[i] = fromEventDomain(e)
 	}
 	return &eventListResponse{
 		Events:  events,
