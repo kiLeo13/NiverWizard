@@ -7,6 +7,19 @@ import (
 	"time"
 )
 
+type ListParams struct {
+	Namespace   string
+	OwnerID     int64
+	RequesterID int64
+	Limit       int
+	AfterID     int64
+}
+
+type ListResult struct {
+	Events  []*Event
+	HasMore bool
+}
+
 type Service struct {
 	repo Repository
 	ids  idgen.Generator
@@ -40,4 +53,33 @@ func (s *Service) Create(ctx context.Context, in *CreateParams) (*Event, error) 
 		return nil, fmt.Errorf("create event: %w", err)
 	}
 	return created, nil
+}
+
+func (s *Service) List(ctx context.Context, params *ListParams) (*ListResult, error) {
+	list, err := s.repo.List(ctx, params.OwnerID, params.AfterID, params.Limit+1)
+	if err != nil {
+		return nil, fmt.Errorf("fetch event list: %w", err)
+	}
+
+	for _, e := range list {
+		if e.OwnerID == params.RequesterID {
+			continue
+		}
+
+		// Hiding some fields
+		if e.Location != nil {
+			e.Location.IsSensitive = nil
+		}
+
+		e.IsDraft = nil
+	}
+
+	hasMore := len(list) > params.Limit
+	if hasMore {
+		list = list[:params.Limit]
+	}
+	return &ListResult{
+		Events:  list,
+		HasMore: hasMore,
+	}, nil
 }
