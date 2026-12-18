@@ -16,7 +16,7 @@ const (
 
 	RoleOwner     Role = "owner"
 	RoleOrganizer Role = "organizer"
-	Rolemember    Role = "member"
+	RoleMember    Role = "member"
 	RoleViewer    Role = "viewer"
 )
 
