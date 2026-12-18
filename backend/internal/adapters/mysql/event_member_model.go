@@ -4,7 +4,6 @@ import (
 	"time"
 
 	"niverwizard/internal/domain/event"
-	"niverwizard/internal/domain/user"
 )
 
 type eventMemberModel struct {
@@ -15,7 +14,7 @@ type eventMemberModel struct {
 	RSVPStatus event.RSVPStatus `gorm:"column:rsvp_status"`
 	AddedAt    int64            `gorm:"column:added_at"`
 
-	User *UserModel `gorm:"foreignKey:UserID;references:ID"`
+	User *UserModel `gorm:"foreignKey:MemberID;references:ID"`
 }
 
 func (*eventMemberModel) TableName() string {
@@ -27,32 +26,25 @@ func (m *eventMemberModel) toDomain() *event.Member {
 		return nil
 	}
 
-	var memberUser *user.User
-	if m.User != nil {
-		memberUser = m.User.toDomain()
-	}
-
 	return &event.Member{
+		EventID:    m.EventID,
+		UserID:     m.UserID,
 		Role:       m.Role,
 		RSVPStatus: m.RSVPStatus,
 		AddedAt:    time.UnixMilli(m.AddedAt).UTC(),
-		User:       memberUser,
 	}
 }
 
-func fromEventMemberDomain(eventID int64, member *event.Member) *eventMemberModel {
-	if member == nil {
+func fromEventMemberDomain(m *event.Member) *eventMemberModel {
+	if m == nil {
 		return nil
 	}
 
-	model := &eventMemberModel{
-		EventID:    eventID,
-		Role:       member.Role,
-		RSVPStatus: member.RSVPStatus,
-		AddedAt:    member.AddedAt.UTC().UnixMilli(),
+	return &eventMemberModel{
+		EventID:    m.EventID,
+		UserID:     m.UserID,
+		Role:       m.Role,
+		RSVPStatus: m.RSVPStatus,
+		AddedAt:    m.AddedAt.UTC().UnixMilli(),
 	}
-	if member.User != nil {
-		model.UserID = member.User.ID
-	}
-	return model
 }
