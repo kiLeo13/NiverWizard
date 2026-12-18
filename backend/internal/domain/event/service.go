@@ -20,6 +20,12 @@ type ListResult struct {
 	HasMore bool
 }
 
+type MemberAddParams struct {
+	ActorID  int64
+	EventID  int64
+	MemberID int64
+}
+
 type Service struct {
 	repo Repository
 	ids  idgen.Generator
@@ -99,4 +105,35 @@ func (s *Service) List(ctx context.Context, params *ListParams) (*ListResult, er
 		Events:  list,
 		HasMore: hasMore,
 	}, nil
+}
+
+func (s *Service) AddMember(ctx context.Context, params *MemberAddParams) error {
+	ev, err := s.repo.FindByID(ctx, params.EventID)
+	if err != nil {
+		return fmt.Errorf("check event existence: %w", err)
+	}
+	if !s.canMember(ev, params) {
+		return ErrNotFound
+	}
+
+	now := time.Now().UTC()
+	m := &Member{
+		EventID:    ev.ID,
+		UserID:     params.MemberID,
+		Role:       RoleMember,
+		RSVPStatus: StatusPending,
+		AddedAt:    now,
+	}
+
+	err = s.repo.AddMemberSafe(ctx, m)
+	if err != nil {
+		return fmt.Errorf("add member event: %w", err)
+	}
+	return nil
+}
+
+func (s *Service) canMember(ev *Event, params *MemberAddParams) bool {
+	return ev.IsDraft != nil &&
+		!*ev.IsDraft &&
+		ev.OwnerID == params.ActorID
 }

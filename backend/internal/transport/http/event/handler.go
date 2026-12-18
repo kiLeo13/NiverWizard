@@ -86,3 +86,36 @@ func (h *EventHandler) ListByNamespace(c *echo.Context) error {
 	}
 	return c.JSON(http.StatusOK, fromListResultDomain(res))
 }
+
+func (h *EventHandler) AddMember(c *echo.Context) error {
+	principal, ok := middleware.PrincipalFromContext(c)
+	if !ok {
+		return echo.ErrUnauthorized
+	}
+
+	var req eventMemberToggleRequest
+	if err := c.Bind(&req); err != nil {
+		return err
+	}
+	if err := c.Validate(req); err != nil {
+		return err
+	}
+
+	err := h.service.AddMember(c.Request().Context(), &event.MemberAddParams{
+		ActorID:  principal.User.ID,
+		EventID:  req.EventID,
+		MemberID: req.MemberID,
+	})
+	if err != nil {
+		return err
+	}
+	return c.NoContent(http.StatusNoContent)
+}
+
+func (h *EventHandler) RemoveMember(c *echo.Context) error {
+	return nil
+}
+
+func (h *EventHandler) ListMembers(c *echo.Context) error {
+	return nil
+}
