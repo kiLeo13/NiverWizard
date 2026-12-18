@@ -20,10 +20,11 @@ const (
 )
 
 type Member struct {
+	EventID    int64
+	UserID     int64
 	Role       Role
 	RSVPStatus RSVPStatus
 	AddedAt    time.Time
-	UserID     int64
 }
 
 func (m *Member) CanUpload() bool {
