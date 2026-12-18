@@ -46,6 +46,19 @@ CREATE TABLE events (
     FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE RESTRICT
 );
 
+CREATE TABLE event_members (
+    id          INT         NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    event_id    BIGINT      NOT NULL,
+    user_id     BIGINT      NOT NULL,
+    role        VARCHAR(16) NOT NULL,
+    rsvp_status VARCHAR(32) NOT NULL,
+    added_at    BIGINT      NOT NULL,
+
+    UNIQUE (event_id, user_id),
+    FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
 CREATE TABLE event_locations (
     id           INT          NOT NULL AUTO_INCREMENT PRIMARY KEY,
     event_id     BIGINT       NOT NULL,
