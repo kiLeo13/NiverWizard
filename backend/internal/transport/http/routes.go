@@ -39,6 +39,8 @@ func registerRoutes(e *echo.Echo, cfg config.HTTPConfig, deps *Dependencies) {
 
 	protected.POST("/events", eventHandler.Create, textLimit)
 
+	protected.GET("/namespaces/:namespace/events", eventHandler.ListByNamespace)
+
 	protected.GET("/locations/search", locationHandler.SearchPlace)
 	protected.GET("/locations/cep/:cep", locationHandler.FindByCEP)
 }
