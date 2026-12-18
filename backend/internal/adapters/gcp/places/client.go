@@ -20,9 +20,7 @@ var searchFieldMask = strings.Join([]string{
 	"places.id",
 	"places.displayName",
 	"places.location",
-	"places.formattedAddress",
-	"places.googleMapsUri",
-	"places.postalAddress.postalCode",
+	"places.addressComponents",
 }, ",")
 
 type Client struct {
@@ -74,9 +72,59 @@ func (c *Client) SearchText(ctx context.Context, query string, limit int) ([]*lo
 }
 
 func toCandidate(p *placespb.Place) *location.PlaceCandidate {
-	return &location.PlaceCandidate{
-		ID:         p.GetId(),
-		Name:       p.GetDisplayName().GetText(),
-		PostalCode: p.GetPostalAddress().GetPostalCode(),
+	c := &location.PlaceCandidate{
+		Name: p.GetDisplayName().GetText(),
 	}
+
+	if loc := p.GetLocation(); loc != nil {
+		lat, lnt := loc.GetLatitude(), loc.GetLongitude()
+		c.Latitude = &lat
+		c.Longitude = &lnt
+	}
+
+	for _, comp := range p.GetAddressComponents() {
+		for _, t := range comp.GetTypes() {
+			switch t {
+			case "route":
+				if c.Street == "" {
+					c.Street = comp.GetLongText()
+				}
+			case "street_number":
+				if c.Number == "" {
+					c.Number = comp.GetLongText()
+				}
+			case "sublocality_level_1", "sublocality", "neighborhood":
+				if c.Neighborhood == "" {
+					c.Neighborhood = comp.GetLongText()
+				}
+			case "administrative_area_level_2":
+				c.City = comp.GetLongText()
+			case "locality":
+				if c.City == "" {
+					c.City = comp.GetLongText()
+				}
+			case "administrative_area_level_1":
+				if c.State == "" {
+					c.State = comp.GetShortText() // "SP", "RJ", etc.
+				}
+			case "postal_code":
+				if c.PostalCode == "" {
+					c.PostalCode = normalizePostalCode(comp.GetLongText())
+				}
+			}
+		}
+	}
+
+	return c
+}
+
+func normalizePostalCode(s string) string {
+	var b strings.Builder
+	b.Grow(len(s))
+	for i := 0; i < len(s); i++ {
+		if s[i] >= '0' && s[i] <= '9' {
+			b.WriteByte(s[i])
+		}
+	}
+	return b.String()
 }

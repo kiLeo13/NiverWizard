@@ -16,9 +16,15 @@ type PlaceSearcher interface {
 }
 
 type PlaceCandidate struct {
-	ID         string
-	Name       string
-	PostalCode string
+	Name         string
+	Street       string
+	Number       string
+	Neighborhood string
+	City         string
+	State        string
+	PostalCode   string
+	Latitude     *float64
+	Longitude    *float64
 }
 
 type SearchPlacesQuery struct {
@@ -41,7 +47,7 @@ func (uc *SearchPlacesUseCase) Execute(ctx context.Context, q *SearchPlacesQuery
 	}
 
 	limit := q.Limit
-	if limit < 0 || limit > resultLimit {
+	if limit <= 0 || limit > resultLimit {
 		limit = resultLimit
 	}
 

@@ -26,7 +26,7 @@ func (h *Handler) FindByCEP(c *echo.Context) error {
 		return err
 	}
 
-	return c.JSON(http.StatusOK, fromDomain(details))
+	return c.JSON(http.StatusOK, fromPostalCodeDetails(details))
 }
 
 func (h *Handler) SearchPlace(c *echo.Context) error {

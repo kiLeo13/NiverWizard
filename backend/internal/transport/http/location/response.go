@@ -4,51 +4,53 @@ import (
 	"niverwizard/internal/app/location"
 )
 
-type detailsResponse struct {
-	ZipCode      string `json:"zip_code"`
-	Street       string `json:"street"`
-	Neighborhood string `json:"neighborhood"`
-	City         string `json:"city"`
-	State        string `json:"state"`
-	Complement   string `json:"complement"`
-}
+func fromPostalCodeDetails(d *location.PostalCodeDetails) *Address {
+	if d == nil {
+		return nil
+	}
 
-func fromDomain(d *location.PostalCodeDetails) *detailsResponse {
-	return &detailsResponse{
+	return &Address{
 		ZipCode:      d.PostalCode,
 		Street:       d.Street,
 		Neighborhood: d.Neighborhood,
 		City:         d.City,
 		State:        d.State,
-		Complement:   d.Complement,
+		Number:       "",
 	}
 }
 
-type placeCandidateResponse struct {
-	ID      string `json:"id"`
-	Name    string `json:"name"`
-	ZipCode string `json:"zip_code"`
-}
+func fromPlaceCandidate(p *location.PlaceCandidate) *Place {
+	if p == nil {
+		return nil
+	}
 
-func fromPlaceDomain(p *location.PlaceCandidate) *placeCandidateResponse {
-	return &placeCandidateResponse{
-		ID:      p.ID,
-		Name:    p.Name,
-		ZipCode: p.PostalCode,
+	return &Place{
+		Name:      p.Name,
+		Latitude:  p.Latitude,
+		Longitude: p.Longitude,
+		Address: &Address{
+			City:         p.City,
+			State:        p.State,
+			Neighborhood: p.Neighborhood,
+			Street:       p.Street,
+			Number:       p.Number,
+			ZipCode:      p.PostalCode,
+		},
 	}
 }
 
 type searchResponse struct {
-	Places []*placeCandidateResponse `json:"places"`
+	Places []*Place `json:"places"`
 }
 
 func fromSearchDomain(res []*location.PlaceCandidate) *searchResponse {
-	candidates := make([]*placeCandidateResponse, len(res))
-	for i, c := range res {
-		candidates[i] = fromPlaceDomain(c)
+	places := make([]*Place, 0, len(res))
+	for _, c := range res {
+		if c != nil {
+			places = append(places, fromPlaceCandidate(c))
+		}
 	}
-
 	return &searchResponse{
-		Places: candidates,
+		Places: places,
 	}
 }
