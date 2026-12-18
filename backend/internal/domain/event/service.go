@@ -55,6 +55,22 @@ func (s *Service) Create(ctx context.Context, in *CreateParams) (*Event, error) 
 	return created, nil
 }
 
+func (s *Service) Delete(ctx context.Context, actorID, eventID int64) error {
+	ev, err := s.repo.FindByID(ctx, eventID)
+	if err != nil {
+		return fmt.Errorf("find event: %w", err)
+	}
+	if ev.OwnerID != actorID {
+		return ErrNotFound
+	}
+
+	err = s.repo.DeleteByID(ctx, ev.ID)
+	if err != nil {
+		return fmt.Errorf("delete event: %w", err)
+	}
+	return nil
+}
+
 func (s *Service) List(ctx context.Context, params *ListParams) (*ListResult, error) {
 	list, err := s.repo.List(ctx, params.OwnerID, params.AfterID, params.Limit+1)
 	if err != nil {

@@ -40,6 +40,10 @@ type eventListRequest struct {
 	After     int64  `query:"after"`
 }
 
+type eventDeleteRequest struct {
+	EventID int64 `param:"event_id" validate:"required"`
+}
+
 func toTime(s string) time.Time {
 	parsed, _ := time.Parse(time.RFC3339, s)
 	return parsed // Validation already performed

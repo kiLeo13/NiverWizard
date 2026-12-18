@@ -9,11 +9,12 @@ import (
 )
 
 type EventHandler struct {
-	events *appevent.UseCases
+	events  *appevent.UseCases
+	service *event.Service
 }
 
-func NewEventHandler(events *appevent.UseCases) *EventHandler {
-	return &EventHandler{events: events}
+func NewEventHandler(events *appevent.UseCases, service *event.Service) *EventHandler {
+	return &EventHandler{events: events, service: service}
 }
 
 func (h *EventHandler) Create(c *echo.Context) error {
@@ -37,6 +38,27 @@ func (h *EventHandler) Create(c *echo.Context) error {
 
 	ev := fromEventDomain(created)
 	return c.JSON(http.StatusOK, ev)
+}
+
+func (h *EventHandler) Delete(c *echo.Context) error {
+	principal, ok := middleware.PrincipalFromContext(c)
+	if !ok {
+		return echo.ErrUnauthorized
+	}
+
+	var req eventDeleteRequest
+	if err := c.Bind(&req); err != nil {
+		return err
+	}
+	if err := c.Validate(req); err != nil {
+		return err
+	}
+
+	err := h.service.Delete(c.Request().Context(), principal.User.ID, req.EventID)
+	if err != nil {
+		return err
+	}
+	return c.NoContent(http.StatusNoContent)
 }
 
 func (h *EventHandler) ListByNamespace(c *echo.Context) error {

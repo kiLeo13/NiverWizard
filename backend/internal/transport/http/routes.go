@@ -15,7 +15,7 @@ import (
 func registerRoutes(e *echo.Echo, cfg config.HTTPConfig, deps *Dependencies) {
 	userHandler := httpuser.NewUserHandler(deps.Users)
 	authHandler := httpauth.NewHandler(deps.Sessions, deps.Auth.Login)
-	eventHandler := httpevent.NewEventHandler(deps.Events)
+	eventHandler := httpevent.NewEventHandler(deps.Events, deps.Event)
 	locationHandler := httplocation.NewHandler(deps.Location.PostalCodes, deps.Location.PlaceSearch)
 
 	textLimit := middleware.BodyLimit(cfg.MaxTextBodyBytes)
@@ -38,6 +38,7 @@ func registerRoutes(e *echo.Echo, cfg config.HTTPConfig, deps *Dependencies) {
 	protected.GET("/users/search", userHandler.Search)
 
 	protected.POST("/events", eventHandler.Create, textLimit)
+	protected.DELETE("/events/:event_id", eventHandler.Delete)
 
 	protected.GET("/namespaces/:namespace/events", eventHandler.ListByNamespace)
 

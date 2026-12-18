@@ -87,6 +87,7 @@ func main() {
 		Users:    userService,
 		Auth:     &auth.UseCases{Login: loginUseCase},
 		Sessions: sessService,
+		Event:    eventService,
 		Events: &event.UseCases{
 			Create: createEventUseCase,
 			List:   listEventUseCase,

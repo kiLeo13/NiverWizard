@@ -4,9 +4,10 @@ import (
 	"github.com/labstack/echo/v5"
 	"log/slog"
 	"niverwizard/internal/app/auth"
-	"niverwizard/internal/app/event"
+	appevent "niverwizard/internal/app/event"
 	"niverwizard/internal/app/location"
 	"niverwizard/internal/config"
+	"niverwizard/internal/domain/event"
 	"niverwizard/internal/domain/session"
 	"niverwizard/internal/domain/user"
 	"niverwizard/internal/transport/http/i18n"
@@ -17,7 +18,8 @@ type Dependencies struct {
 	Users    *user.Service
 	Sessions *session.Service
 	Location *location.UseCases
-	Events   *event.UseCases
+	Events   *appevent.UseCases
+	Event    *event.Service
 	Auth     *auth.UseCases
 }
 
