@@ -10,4 +10,6 @@ type Repository interface {
 	HasEventsWithinWindow(ctx context.Context, ownerID int64, startsAt time.Time, window time.Duration) (bool, error)
 	HasEventWithSlug(ctx context.Context, ownerID int64, slug string) (bool, error)
 	List(ctx context.Context, ownerID int64, afterID int64, limit int) ([]*Event, error)
+	FindByID(ctx context.Context, eventID int64) (*Event, error)
+	DeleteByID(ctx context.Context, eventID int64) error
 }

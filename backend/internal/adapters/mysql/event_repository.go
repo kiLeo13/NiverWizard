@@ -2,6 +2,7 @@ package mysql
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"gorm.io/gorm"
 	"niverwizard/internal/domain/event"
@@ -91,4 +92,34 @@ func (r EventRepository) List(ctx context.Context, ownerID, afterID int64, limit
 		}
 	}
 	return events, nil
+}
+
+func (r EventRepository) FindByID(ctx context.Context, eventID int64) (*event.Event, error) {
+	var model eventModel
+	err := r.db.WithContext(ctx).
+		Preload("Location").
+		Where("id = ?", eventID).
+		Take(&model).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, event.ErrNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("find event by id: %w", err)
+	}
+
+	found, err := model.toDomain()
+	if err != nil {
+		return nil, fmt.Errorf("map event to domain: %w", err)
+	}
+	return found, nil
+}
+
+func (r EventRepository) DeleteByID(ctx context.Context, eventID int64) error {
+	err := r.db.WithContext(ctx).
+		Where("id = ?", eventID).
+		Delete(&eventModel{}).Error
+	if err != nil {
+		return fmt.Errorf("delete event by id: %w", err)
+	}
+	return nil
 }
