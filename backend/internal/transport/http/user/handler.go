@@ -29,7 +29,7 @@ func (h *UserHandler) CreateUser(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	return c.JSON(http.StatusCreated, fromDomain(created))
+	return c.JSON(http.StatusCreated, FromDomain(created))
 }
 
 func (h *UserHandler) Me(c *echo.Context) error {
@@ -37,7 +37,7 @@ func (h *UserHandler) Me(c *echo.Context) error {
 	if !ok {
 		return echo.ErrUnauthorized
 	}
-	return c.JSON(http.StatusOK, fromDomain(principal.User))
+	return c.JSON(http.StatusOK, FromDomain(principal.User))
 }
 
 func (h *UserHandler) FindByID(c *echo.Context) error {
@@ -54,7 +54,7 @@ func (h *UserHandler) FindByID(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	return c.JSON(http.StatusOK, fromDomain(resp))
+	return c.JSON(http.StatusOK, FromDomain(resp))
 }
 
 func (h *UserHandler) UpdateMe(c *echo.Context) error {
@@ -75,7 +75,7 @@ func (h *UserHandler) UpdateMe(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	return c.JSON(http.StatusOK, fromDomain(updated))
+	return c.JSON(http.StatusOK, FromDomain(updated))
 }
 
 func (h *UserHandler) Search(c *echo.Context) error {

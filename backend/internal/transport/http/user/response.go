@@ -14,7 +14,7 @@ type UserResponse struct {
 	UpdatedAt   string `json:"updated_at"`
 }
 
-func fromDomain(u *user.User) *UserResponse {
+func FromDomain(u *user.User) *UserResponse {
 	return &UserResponse{
 		ID:          strconv.FormatInt(u.ID, 10),
 		Bio:         u.Bio,
@@ -33,7 +33,7 @@ type SearchUserResponse struct {
 func fromSearchDomain(res *user.SearchResult) *SearchUserResponse {
 	users := make([]*UserResponse, len(res.Users))
 	for i, u := range res.Users {
-		users[i] = fromDomain(u)
+		users[i] = FromDomain(u)
 	}
 
 	return &SearchUserResponse{
