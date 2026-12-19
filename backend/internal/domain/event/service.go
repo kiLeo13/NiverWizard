@@ -20,7 +20,7 @@ type ListResult struct {
 	HasMore bool
 }
 
-type MemberAddParams struct {
+type MemberToggleParams struct {
 	ActorID  int64
 	EventID  int64
 	MemberID int64
@@ -107,7 +107,7 @@ func (s *Service) List(ctx context.Context, params *ListParams) (*ListResult, er
 	}, nil
 }
 
-func (s *Service) AddMember(ctx context.Context, params *MemberAddParams) error {
+func (s *Service) AddMember(ctx context.Context, params *MemberToggleParams) error {
 	ev, err := s.repo.FindByID(ctx, params.EventID)
 	if err != nil {
 		return fmt.Errorf("check event existence: %w", err)
@@ -132,7 +132,7 @@ func (s *Service) AddMember(ctx context.Context, params *MemberAddParams) error 
 	return nil
 }
 
-func (s *Service) canMember(ev *Event, params *MemberAddParams) bool {
+func (s *Service) canMember(ev *Event, params *MemberToggleParams) bool {
 	return ev.IsDraft != nil &&
 		!*ev.IsDraft &&
 		ev.OwnerID == params.ActorID
