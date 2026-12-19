@@ -112,8 +112,12 @@ func (s *Service) AddMember(ctx context.Context, params *MemberToggleParams) err
 	if err != nil {
 		return fmt.Errorf("check event existence: %w", err)
 	}
-	if !s.canMember(ev, params) {
+	if ev.OwnerID != params.ActorID {
 		return ErrNotFound
+	}
+
+	if ev.IsDraft != nil && *ev.IsDraft {
+		return ErrEventIsDraft
 	}
 
 	now := time.Now().UTC()
@@ -137,7 +141,7 @@ func (s *Service) RemoveMember(ctx context.Context, params *MemberToggleParams) 
 	if err != nil {
 		return fmt.Errorf("check event existence: %w", err)
 	}
-	if !s.canMember(ev, params) {
+	if ev.OwnerID != params.ActorID {
 		return ErrNotFound
 	}
 
@@ -154,10 +158,4 @@ func (s *Service) RemoveMember(ctx context.Context, params *MemberToggleParams) 
 		return fmt.Errorf("remove member event: %w", err)
 	}
 	return nil
-}
-
-func (s *Service) canMember(ev *Event, params *MemberToggleParams) bool {
-	return ev.IsDraft != nil &&
-		!*ev.IsDraft &&
-		ev.OwnerID == params.ActorID
 }

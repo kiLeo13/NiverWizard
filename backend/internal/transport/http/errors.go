@@ -298,6 +298,7 @@ func isConflict(err error) bool {
 		user.ErrEmailTaken,
 		user.ErrUsernameTaken,
 		appevent.ErrSlugUsed,
+		domainevent.ErrEventIsDraft,
 	)
 }
 
