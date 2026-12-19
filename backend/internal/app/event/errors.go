@@ -1,8 +1,12 @@
 package event
 
-import "errors"
+import (
+	"errors"
+	domainevent "niverwizard/internal/domain/event"
+)
 
 var (
 	ErrEventsTooClose = errors.New("events too close")
-	ErrSlugUsed       = errors.New("slug is already used")
+	ErrSlugUsed       = domainevent.ErrSlugUsed
+	ErrEmptyUpdate    = domainevent.ErrEmptyUpdate
 )

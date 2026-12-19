@@ -2,6 +2,7 @@ package event
 
 type UseCases struct {
 	Create      *CreateUseCase
+	Update      *UpdateUseCase
 	List        *ListUseCase
 	ListMembers *ListMembersUseCase
 }

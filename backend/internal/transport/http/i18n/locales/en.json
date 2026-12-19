@@ -28,6 +28,9 @@
   "error.empty_place_query": "Search query cannot be empty",
   "error.invalid_password": "Invalid password",
   "error.event_is_draft": "This action is unavailable while the event is a draft",
+  "error.event_slug_requires_draft": "The event slug can only be changed while the event is a draft",
+  "error.event_cannot_redraft": "A published event cannot be changed back to a draft",
+  "error.event_starts_at_locked": "The event start time cannot be changed within one hour of its start",
   "type.int": "integer",
   "type.bigint": "big integer"
 }
