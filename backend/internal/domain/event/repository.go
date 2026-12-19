@@ -7,6 +7,7 @@ import (
 
 type Repository interface {
 	Create(ctx context.Context, event *Event) (*Event, error)
+	Update(ctx context.Context, event *Event) error
 	HasEventsWithinWindow(ctx context.Context, ownerID int64, startsAt time.Time, window time.Duration) (bool, error)
 	HasEventWithSlug(ctx context.Context, ownerID int64, slug string) (bool, error)
 	FindByOwnerAndSlug(ctx context.Context, ownerID int64, slug string) (*Event, error)
