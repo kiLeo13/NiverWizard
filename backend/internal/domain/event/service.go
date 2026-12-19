@@ -61,6 +61,163 @@ func (s *Service) Create(ctx context.Context, in *CreateParams) (*Event, error) 
 	return created, nil
 }
 
+func (s *Service) Update(ctx context.Context, params *UpdateParams) (*Event, error) {
+	if err := validateUpdateParams(params); err != nil {
+		return nil, err
+	}
+
+	ev, err := s.findOwnedEvent(ctx, params.ActorID, params.EventID)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := s.applySlug(ctx, ev, params.Slug); err != nil {
+		return nil, err
+	}
+	if err := applyDraftState(ev, params.IsDraft); err != nil {
+		return nil, err
+	}
+	if err := applyUpdateFields(ev, params); err != nil {
+		return nil, err
+	}
+
+	return s.persistUpdate(ctx, ev)
+}
+
+func validateUpdateParams(params *UpdateParams) error {
+	if params == nil || !hasUpdateFields(params) {
+		return ErrEmptyUpdate
+	}
+	if isMissingUpdateValue(params.Slug) {
+		return ErrInvalidUpdate
+	}
+	if isMissingUpdateValue(params.Name) {
+		return ErrInvalidUpdate
+	}
+	if isMissingUpdateValue(params.IsDraft) {
+		return ErrInvalidUpdate
+	}
+	if isMissingUpdateValue(params.StartsAt) {
+		return ErrInvalidUpdate
+	}
+	if params.Location.Set && params.Location.Value != nil && params.Location.Value.Address == nil {
+		return ErrInvalidUpdate
+	}
+	return nil
+}
+
+func isMissingUpdateValue[T any](field UpdateField[T]) bool {
+	return field.Set && field.Value == nil
+}
+
+func (s *Service) findOwnedEvent(ctx context.Context, actorID, eventID int64) (*Event, error) {
+	ev, err := s.repo.FindByID(ctx, eventID)
+	if err != nil {
+		return nil, fmt.Errorf("find event: %w", err)
+	}
+	if ev.OwnerID != actorID {
+		return nil, ErrNotFound
+	}
+	return ev, nil
+}
+
+func (s *Service) applySlug(ctx context.Context, ev *Event, field UpdateField[string]) error {
+	if !field.Set || *field.Value == ev.Slug {
+		return nil
+	}
+	if !eventIsDraft(ev) {
+		return ErrSlugRequiresDraft
+	}
+
+	exists, err := s.repo.HasEventWithSlug(ctx, ev.OwnerID, *field.Value)
+	if err != nil {
+		return fmt.Errorf("check event slug: %w", err)
+	}
+	if exists {
+		return ErrSlugUsed
+	}
+	ev.Slug = *field.Value
+	return nil
+}
+
+func applyDraftState(ev *Event, field UpdateField[bool]) error {
+	if !field.Set {
+		return nil
+	}
+	if !eventIsDraft(ev) && *field.Value {
+		return ErrCannotRedraft
+	}
+
+	draft := *field.Value
+	ev.IsDraft = &draft
+	return nil
+}
+
+func applyUpdateFields(ev *Event, params *UpdateParams) error {
+	if params.StartsAt.Set && startsAtIsLocked(ev, time.Now().UTC()) {
+		return ErrStartsAtTooSoon
+	}
+	if params.Name.Set {
+		ev.Name = *params.Name.Value
+	}
+	if params.StartsAt.Set {
+		ev.StartsAt = *params.StartsAt.Value
+	}
+	if params.PlaylistURL.Set {
+		ev.PlaylistURL = sanitizePlaylistURL(params.PlaylistURL.Value)
+	}
+	if params.Location.Set {
+		ev.Location = cloneUpdateValue(params.Location.Value)
+	}
+	if params.Overview.Set {
+		ev.Overview = cloneUpdateValue(params.Overview.Value)
+	}
+	return nil
+}
+
+func startsAtIsLocked(ev *Event, now time.Time) bool {
+	return !ev.StartsAt.Before(now) && ev.StartsAt.Sub(now) < time.Hour
+}
+
+func sanitizePlaylistURL(value *string) *string {
+	if value == nil {
+		return nil
+	}
+	params := CreateParams{PlaylistURL: cloneUpdateValue(value)}
+	params.Sanitize()
+	return params.PlaylistURL
+}
+
+func cloneUpdateValue[T any](value *T) *T {
+	if value == nil {
+		return nil
+	}
+	copy := *value
+	return &copy
+}
+
+func (s *Service) persistUpdate(ctx context.Context, ev *Event) (*Event, error) {
+	now := time.Now().UTC()
+	if !now.After(ev.UpdatedAt) {
+		now = ev.UpdatedAt.Add(time.Millisecond)
+	}
+	ev.UpdatedAt = now
+
+	if err := s.repo.Update(ctx, ev); err != nil {
+		return nil, fmt.Errorf("update event: %w", err)
+	}
+	return ev, nil
+}
+
+func eventIsDraft(ev *Event) bool {
+	return ev.IsDraft != nil && *ev.IsDraft
+}
+
+func hasUpdateFields(params *UpdateParams) bool {
+	return params.Slug.Set || params.Name.Set || params.IsDraft.Set || params.PlaylistURL.Set ||
+		params.StartsAt.Set || params.Location.Set || params.Overview.Set
+}
+
 func (s *Service) Delete(ctx context.Context, actorID, eventID int64) error {
 	ev, err := s.repo.FindByID(ctx, eventID)
 	if err != nil {
