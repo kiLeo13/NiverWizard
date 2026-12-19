@@ -8,6 +8,7 @@ import (
 
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
+	appevent "niverwizard/internal/app/event"
 	"niverwizard/internal/domain/event"
 )
 
@@ -70,6 +71,39 @@ func (r EventRepository) HasEventWithSlug(ctx context.Context, ownerID int64, sl
 		Scan(&exists).Error
 	if err != nil {
 		return false, fmt.Errorf("check event with slug: %w", err)
+	}
+	return exists == 1, nil
+}
+
+func (r EventRepository) FindByOwnerAndSlug(ctx context.Context, ownerID int64, slug string) (*event.Event, error) {
+	var model eventModel
+	err := r.db.WithContext(ctx).
+		Where("owner_id = ? AND slug = ?", ownerID, slug).
+		Take(&model).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, event.ErrNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("find event by owner and slug: %w", err)
+	}
+
+	found, err := model.toDomain()
+	if err != nil {
+		return nil, fmt.Errorf("map event to domain: %w", err)
+	}
+	return found, nil
+}
+
+func (r EventRepository) ExistsEventMember(ctx context.Context, eventID, userID int64) (bool, error) {
+	var exists int
+	err := r.db.WithContext(ctx).
+		Model(&eventMemberModel{}).
+		Select("1").
+		Where("event_id = ? AND user_id = ?", eventID, userID).
+		Limit(1).
+		Scan(&exists).Error
+	if err != nil {
+		return false, fmt.Errorf("check event member existence: %w", err)
 	}
 	return exists == 1, nil
 }
@@ -149,4 +183,25 @@ func (r EventRepository) AddMemberSafe(ctx context.Context, member *event.Member
 		return fmt.Errorf("add event member: %w", err)
 	}
 	return nil
+}
+
+func (r EventRepository) ListMembers(ctx context.Context, eventID int64) ([]*appevent.MemberListItemView, error) {
+	var models []*eventMemberModel
+	err := r.db.WithContext(ctx).
+		Preload("User").
+		Where("event_id = ?", eventID).
+		Order("id ASC").
+		Find(&models).Error
+	if err != nil {
+		return nil, fmt.Errorf("list event members: %w", err)
+	}
+
+	views := make([]*appevent.MemberListItemView, len(models))
+	for i := range models {
+		views[i], err = models[i].toMemberListView()
+		if err != nil {
+			return nil, fmt.Errorf("map event member to list view: %w", err)
+		}
+	}
+	return views, nil
 }

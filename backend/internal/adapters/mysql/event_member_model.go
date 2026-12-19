@@ -1,8 +1,10 @@
 package mysql
 
 import (
+	"fmt"
 	"time"
 
+	appevent "niverwizard/internal/app/event"
 	"niverwizard/internal/domain/event"
 )
 
@@ -14,7 +16,7 @@ type eventMemberModel struct {
 	RSVPStatus event.RSVPStatus `gorm:"column:rsvp_status"`
 	AddedAt    int64            `gorm:"column:added_at"`
 
-	User *UserModel `gorm:"foreignKey:MemberID;references:ID"`
+	User *UserModel `gorm:"foreignKey:UserID;references:ID"`
 }
 
 func (*eventMemberModel) TableName() string {
@@ -46,5 +48,30 @@ func fromEventMemberDomain(m *event.Member) *eventMemberModel {
 		Role:       m.Role,
 		RSVPStatus: m.RSVPStatus,
 		AddedAt:    m.AddedAt.UTC().UnixMilli(),
+	}
+}
+
+func (m *eventMemberModel) toMemberListView() (*appevent.MemberListItemView, error) {
+	if m.User == nil {
+		return nil, fmt.Errorf("event member %d has no preloaded user", m.ID)
+	}
+
+	return &appevent.MemberListItemView{
+		EventID:    m.EventID,
+		Role:       m.Role,
+		RSVPStatus: m.RSVPStatus,
+		AddedAt:    time.UnixMilli(m.AddedAt).UTC(),
+		User:       toMemberListUserView(m.User),
+	}, nil
+}
+
+func toMemberListUserView(m *UserModel) appevent.MemberListUserView {
+	return appevent.MemberListUserView{
+		ID:          m.ID,
+		Bio:         m.Bio,
+		Username:    m.Username,
+		DisplayName: m.DisplayName,
+		CreatedAt:   time.Unix(m.CreatedAt, 0).UTC(),
+		UpdatedAt:   time.Unix(m.UpdatedAt, 0).UTC(),
 	}
 }
