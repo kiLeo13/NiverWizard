@@ -117,5 +117,26 @@ func (h *EventHandler) RemoveMember(c *echo.Context) error {
 }
 
 func (h *EventHandler) ListMembers(c *echo.Context) error {
-	return nil
+	principal, ok := middleware.PrincipalFromContext(c)
+	if !ok {
+		return echo.ErrUnauthorized
+	}
+
+	var req eventMemberListRequest
+	if err := c.Bind(&req); err != nil {
+		return err
+	}
+	if err := c.Validate(req); err != nil {
+		return err
+	}
+
+	view, err := h.events.ListMembers.Execute(c.Request().Context(), &appevent.MemberListParams{
+		Namespace:   req.Namespace,
+		EventSlug:   req.EventSlug,
+		RequesterID: principal.User.ID,
+	})
+	if err != nil {
+		return err
+	}
+	return c.JSON(http.StatusOK, fromMemberListView(view))
 }

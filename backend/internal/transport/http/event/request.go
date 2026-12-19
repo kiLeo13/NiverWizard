@@ -49,6 +49,11 @@ type eventMemberToggleRequest struct {
 	MemberID int64 `param:"member_id" validate:"required"`
 }
 
+type eventMemberListRequest struct {
+	Namespace string `param:"namespace" validate:"required,username"`
+	EventSlug string `param:"slug" validate:"required,eventslug"`
+}
+
 func toTime(s string) time.Time {
 	parsed, _ := time.Parse(time.RFC3339, s)
 	return parsed // Validation already performed

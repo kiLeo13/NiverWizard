@@ -3,11 +3,14 @@ package httpevent
 import (
 	"fmt"
 	"net/url"
+	"strconv"
+	"time"
+
+	appevent "niverwizard/internal/app/event"
 	"niverwizard/internal/domain/event"
 	"niverwizard/internal/richtext"
 	"niverwizard/internal/transport/http/location"
-	"strconv"
-	"time"
+	httpuser "niverwizard/internal/transport/http/user"
 )
 
 const (
@@ -88,6 +91,52 @@ func fromListResultDomain(l *event.ListResult) *eventListResponse {
 	return &eventListResponse{
 		Events:  events,
 		HasMore: l.HasMore,
+	}
+}
+
+type eventMemberResponse struct {
+	EventID    string                 `json:"event_id"`
+	Role       string                 `json:"role"`
+	RSVPStatus string                 `json:"rsvpStatus"`
+	AddedAt    string                 `json:"addedAt"`
+	User       *httpuser.UserResponse `json:"user"`
+}
+
+type eventMemberListResponse struct {
+	Members []*eventMemberResponse `json:"members"`
+	Owner   *httpuser.UserResponse `json:"owner"`
+}
+
+func fromMemberListView(view *appevent.MemberListView) *eventMemberListResponse {
+	if view == nil {
+		return nil
+	}
+
+	members := make([]*eventMemberResponse, len(view.Members))
+	for i, member := range view.Members {
+		members[i] = &eventMemberResponse{
+			EventID:    strconv.FormatInt(member.EventID, 10),
+			Role:       string(member.Role),
+			RSVPStatus: string(member.RSVPStatus),
+			AddedAt:    member.AddedAt.UTC().Format(time.RFC3339),
+			User:       fromMemberListUserView(member.User),
+		}
+	}
+
+	return &eventMemberListResponse{
+		Members: members,
+		Owner:   httpuser.FromDomain(view.Owner),
+	}
+}
+
+func fromMemberListUserView(view appevent.MemberListUserView) *httpuser.UserResponse {
+	return &httpuser.UserResponse{
+		ID:          strconv.FormatInt(view.ID, 10),
+		Bio:         view.Bio,
+		Username:    view.Username,
+		DisplayName: view.DisplayName,
+		CreatedAt:   view.CreatedAt.UTC().Format(time.RFC3339),
+		UpdatedAt:   view.UpdatedAt.UTC().Format(time.RFC3339),
 	}
 }
 
