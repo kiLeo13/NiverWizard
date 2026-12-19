@@ -205,3 +205,13 @@ func (r EventRepository) ListMembers(ctx context.Context, eventID int64) ([]*app
 	}
 	return views, nil
 }
+
+func (r EventRepository) DeleteMember(ctx context.Context, eventID, memberID int64) error {
+	err := r.db.WithContext(ctx).
+		Where("event_id = ? AND user_id = ?", eventID, memberID).
+		Delete(&eventMemberModel{}).Error
+	if err != nil {
+		return fmt.Errorf("delete event member: %w", err)
+	}
+	return nil
+}

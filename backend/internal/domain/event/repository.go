@@ -15,4 +15,5 @@ type Repository interface {
 	FindByID(ctx context.Context, eventID int64) (*Event, error)
 	DeleteByID(ctx context.Context, eventID int64) error
 	AddMemberSafe(ctx context.Context, member *Member) error
+	DeleteMember(ctx context.Context, eventID, memberID int64) error
 }
