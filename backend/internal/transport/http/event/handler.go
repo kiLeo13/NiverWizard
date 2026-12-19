@@ -101,7 +101,7 @@ func (h *EventHandler) AddMember(c *echo.Context) error {
 		return err
 	}
 
-	err := h.service.AddMember(c.Request().Context(), &event.MemberAddParams{
+	err := h.service.AddMember(c.Request().Context(), &event.MemberToggleParams{
 		ActorID:  principal.User.ID,
 		EventID:  req.EventID,
 		MemberID: req.MemberID,
@@ -113,7 +113,28 @@ func (h *EventHandler) AddMember(c *echo.Context) error {
 }
 
 func (h *EventHandler) RemoveMember(c *echo.Context) error {
-	return nil
+	principal, ok := middleware.PrincipalFromContext(c)
+	if !ok {
+		return echo.ErrUnauthorized
+	}
+
+	var req eventMemberToggleRequest
+	if err := c.Bind(&req); err != nil {
+		return err
+	}
+	if err := c.Validate(req); err != nil {
+		return err
+	}
+
+	err := h.service.RemoveMember(c.Request().Context(), &event.MemberToggleParams{
+		ActorID:  principal.User.ID,
+		EventID:  req.EventID,
+		MemberID: req.MemberID,
+	})
+	if err != nil {
+		return err
+	}
+	return c.NoContent(http.StatusNoContent)
 }
 
 func (h *EventHandler) ListMembers(c *echo.Context) error {

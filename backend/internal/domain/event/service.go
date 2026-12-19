@@ -132,6 +132,30 @@ func (s *Service) AddMember(ctx context.Context, params *MemberToggleParams) err
 	return nil
 }
 
+func (s *Service) RemoveMember(ctx context.Context, params *MemberToggleParams) error {
+	ev, err := s.repo.FindByID(ctx, params.EventID)
+	if err != nil {
+		return fmt.Errorf("check event existence: %w", err)
+	}
+	if !s.canMember(ev, params) {
+		return ErrNotFound
+	}
+
+	isMember, err := s.repo.ExistsEventMember(ctx, params.EventID, params.MemberID)
+	if err != nil {
+		return fmt.Errorf("check event membership: %w", err)
+	}
+	if !isMember {
+		return ErrNotFound
+	}
+
+	err = s.repo.DeleteMember(ctx, params.EventID, params.MemberID)
+	if err != nil {
+		return fmt.Errorf("remove member event: %w", err)
+	}
+	return nil
+}
+
 func (s *Service) canMember(ev *Event, params *MemberToggleParams) bool {
 	return ev.IsDraft != nil &&
 		!*ev.IsDraft &&
