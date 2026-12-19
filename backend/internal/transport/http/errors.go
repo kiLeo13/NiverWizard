@@ -90,6 +90,39 @@ func (h *errorHandler) resolve(lang string, err error) *apiError {
 			code:    errCodeEventIsDraft,
 			message: h.bundle.T(lang, "error.event_is_draft"),
 		}
+	case errors.Is(err, domainevent.ErrSlugRequiresDraft):
+		return &apiError{
+			status:  nethttp.StatusUnprocessableEntity,
+			code:    errCodeInvalidBody,
+			message: h.bundle.T(lang, "error.invalid_fields"),
+			fields: map[string]string{
+				"slug": h.bundle.T(lang, "error.event_slug_requires_draft"),
+			},
+		}
+	case errors.Is(err, domainevent.ErrCannotRedraft):
+		return &apiError{
+			status:  nethttp.StatusUnprocessableEntity,
+			code:    errCodeInvalidBody,
+			message: h.bundle.T(lang, "error.invalid_fields"),
+			fields: map[string]string{
+				"is_draft": h.bundle.T(lang, "error.event_cannot_redraft"),
+			},
+		}
+	case errors.Is(err, domainevent.ErrStartsAtTooSoon):
+		return &apiError{
+			status:  nethttp.StatusUnprocessableEntity,
+			code:    errCodeInvalidBody,
+			message: h.bundle.T(lang, "error.invalid_fields"),
+			fields: map[string]string{
+				"starts_at": h.bundle.T(lang, "error.event_starts_at_locked"),
+			},
+		}
+	case errors.Is(err, domainevent.ErrInvalidUpdate):
+		return &apiError{
+			status:  nethttp.StatusUnprocessableEntity,
+			code:    errCodeInvalidBody,
+			message: h.bundle.T(lang, "error.invalid_fields"),
+		}
 	case errors.Is(err, location.ErrInvalidPostalCode):
 		return &apiError{
 			status:  nethttp.StatusBadRequest,
@@ -97,6 +130,12 @@ func (h *errorHandler) resolve(lang string, err error) *apiError {
 			message: h.bundle.T(lang, "error.invalid_postal_code"),
 		}
 	case errors.Is(err, user.ErrEmptyUpdate):
+		return &apiError{
+			status:  nethttp.StatusBadRequest,
+			code:    errCodeInvalidBody,
+			message: h.bundle.T(lang, "error.empty_update"),
+		}
+	case errors.Is(err, appevent.ErrEmptyUpdate):
 		return &apiError{
 			status:  nethttp.StatusBadRequest,
 			code:    errCodeInvalidBody,

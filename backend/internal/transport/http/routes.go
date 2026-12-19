@@ -38,6 +38,7 @@ func registerRoutes(e *echo.Echo, cfg config.HTTPConfig, deps *Dependencies) {
 	protected.GET("/users/search", userHandler.Search)
 
 	protected.POST("/events", eventHandler.Create, textLimit)
+	protected.PATCH("/events/:event_id", eventHandler.Update, textLimit)
 	protected.DELETE("/events/:event_id", eventHandler.Delete)
 	protected.PUT("/events/:event_id/members/:member_id", eventHandler.AddMember)
 	protected.DELETE("/events/:event_id/members/:member_id", eventHandler.RemoveMember)

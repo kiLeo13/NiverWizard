@@ -40,6 +40,31 @@ func (h *EventHandler) Create(c *echo.Context) error {
 	return c.JSON(http.StatusOK, ev)
 }
 
+func (h *EventHandler) Update(c *echo.Context) error {
+	principal, ok := middleware.PrincipalFromContext(c)
+	if !ok {
+		return echo.ErrUnauthorized
+	}
+
+	var req EventUpdateRequest
+	if err := c.Bind(&req); err != nil {
+		return err
+	}
+	if err := c.Validate(req.validationInput()); err != nil {
+		return err
+	}
+
+	params, err := req.toDomain(principal.User.ID)
+	if err != nil {
+		return err
+	}
+	updated, err := h.events.Update.Execute(c.Request().Context(), params)
+	if err != nil {
+		return err
+	}
+	return c.JSON(http.StatusOK, fromEventDomain(updated))
+}
+
 func (h *EventHandler) Delete(c *echo.Context) error {
 	principal, ok := middleware.PrincipalFromContext(c)
 	if !ok {
