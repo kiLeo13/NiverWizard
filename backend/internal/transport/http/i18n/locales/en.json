@@ -27,6 +27,7 @@
   "error.events_too_close": "You already have an event scheduled too close to this date",
   "error.empty_place_query": "Search query cannot be empty",
   "error.invalid_password": "Invalid password",
+  "error.event_is_draft": "This action is unavailable while the event is a draft",
   "type.int": "integer",
   "type.bigint": "big integer"
 }

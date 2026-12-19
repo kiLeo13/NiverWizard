@@ -25,6 +25,7 @@ const (
 	errCodeUnauthorized   = "UNAUTHORIZED"
 	errCodeForbidden      = "FORBIDDEN"
 	errCodeConflict       = "CONFLICT"
+	errCodeEventIsDraft   = "EVENT_IS_DRAFT"
 	errCodeInternalServer = "INTERNAL_SERVER_ERROR"
 )
 
@@ -83,6 +84,12 @@ func (h *errorHandler) resolve(lang string, err error) *apiError {
 	}
 
 	switch {
+	case errors.Is(err, domainevent.ErrEventIsDraft):
+		return &apiError{
+			status:  nethttp.StatusConflict,
+			code:    errCodeEventIsDraft,
+			message: h.bundle.T(lang, "error.event_is_draft"),
+		}
 	case errors.Is(err, location.ErrInvalidPostalCode):
 		return &apiError{
 			status:  nethttp.StatusBadRequest,

@@ -27,6 +27,7 @@
   "error.events_too_close": "Você já possui um evento agendado muito próximo desta data",
   "error.empty_place_query": "A consulta de busca não pode estar vazia",
   "error.invalid_password": "Senha inválida",
+  "error.event_is_draft": "Esta ação não está disponível enquanto o evento estiver em rascunho",
   "type.int": "número inteiro",
   "type.bigint": "número inteiro"
 }
