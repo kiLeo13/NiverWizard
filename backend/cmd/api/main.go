@@ -81,6 +81,7 @@ func main() {
 	postalCodeUseCase := location.NewGetPostalCodeUseCase(viacep.NewClient())
 	placeSearcherUseCase := location.NewSearchPlacesUseCase(searcher)
 	createEventUseCase := event.NewCreateUseCase(eventService, eventRepo)
+	updateEventUseCase := event.NewUpdateUseCase(eventService)
 	listEventUseCase := event.NewListUseCase(eventService, userRepo)
 	listEventMembersUseCase := event.NewListMembersUseCase(eventRepo, eventRepo, userRepo)
 
@@ -91,6 +92,7 @@ func main() {
 		Event:    eventService,
 		Events: &event.UseCases{
 			Create:      createEventUseCase,
+			Update:      updateEventUseCase,
 			List:        listEventUseCase,
 			ListMembers: listEventMembersUseCase,
 		},
