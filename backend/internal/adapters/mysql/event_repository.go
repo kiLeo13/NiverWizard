@@ -40,6 +40,52 @@ func (r EventRepository) Create(ctx context.Context, e *event.Event) (*event.Eve
 	return created, nil
 }
 
+func (r EventRepository) Update(ctx context.Context, e *event.Event) error {
+	if e == nil {
+		return errNilEventProvided
+	}
+
+	model, err := fromEventDomain(e)
+	if err != nil {
+		return fmt.Errorf("map event to model: %w", err)
+	}
+
+	err = r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		result := tx.Model(&eventModel{}).
+			Where("id = ?", model.ID).
+			Omit(clause.Associations).
+			Select("*").
+			Updates(model)
+		if result.Error != nil {
+			return fmt.Errorf("persist event update: %w", result.Error)
+		}
+		if result.RowsAffected == 0 {
+			return event.ErrNotFound
+		}
+
+		if model.Location == nil {
+			if err := tx.Where("event_id = ?", model.ID).Delete(&eventLocationModel{}).Error; err != nil {
+				return fmt.Errorf("clear event location: %w", err)
+			}
+			return nil
+		}
+
+		if err := tx.Clauses(clause.OnConflict{
+			Columns: []clause.Column{{Name: "event_id"}},
+			DoUpdates: clause.AssignmentColumns([]string{
+				"is_sensitive", "name", "city", "state", "street", "neighborhood", "number", "zip_code", "latitude", "longitude",
+			}),
+		}).Create(model.Location).Error; err != nil {
+			return fmt.Errorf("persist event location: %w", err)
+		}
+		return nil
+	})
+	if err != nil {
+		return fmt.Errorf("update event: %w", err)
+	}
+	return nil
+}
+
 func (r EventRepository) HasEventsWithinWindow(ctx context.Context, ownerID int64, startsAt time.Time, window time.Duration) (bool, error) {
 	if window < 0 {
 		window = -window
