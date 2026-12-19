@@ -19,14 +19,15 @@ import (
 )
 
 const (
-	errCodeNotFound       = "NOT_FOUND"
-	errCodeInvalidBody    = "INVALID_FORM_BODY"
-	errCodeInvalidParam   = "INVALID_PARAMETER"
-	errCodeUnauthorized   = "UNAUTHORIZED"
-	errCodeForbidden      = "FORBIDDEN"
-	errCodeConflict       = "CONFLICT"
-	errCodeEventIsDraft   = "EVENT_IS_DRAFT"
-	errCodeInternalServer = "INTERNAL_SERVER_ERROR"
+	errCodeNotFound         = "NOT_FOUND"
+	errCodeInvalidBody      = "INVALID_FORM_BODY"
+	errCodeInvalidParam     = "INVALID_PARAMETER"
+	errCodeUnauthorized     = "UNAUTHORIZED"
+	errCodeForbidden        = "FORBIDDEN"
+	errCodeConflict         = "CONFLICT"
+	errCodeMethodNotAllowed = "METHOD_NOT_ALLOWED"
+	errCodeEventIsDraft     = "EVENT_IS_DRAFT"
+	errCodeInternalServer   = "INTERNAL_SERVER_ERROR"
 )
 
 type apiError struct {
@@ -156,14 +157,7 @@ func (h *errorHandler) resolve(lang string, err error) *apiError {
 				"overview": h.bundle.T(lang, "error.overview_too_long"),
 			},
 		}
-	case isAny(err,
-		richtext.ErrInvalidRoot,
-		richtext.ErrUnsupportedNode,
-		richtext.ErrUnsupportedMark,
-		richtext.ErrInvalidNode,
-		richtext.ErrInvalidAttrs,
-		richtext.ErrMaxDepth,
-	):
+	case isRichText(err):
 		return &apiError{
 			status:  nethttp.StatusUnprocessableEntity,
 			code:    errCodeInvalidBody,
@@ -205,7 +199,11 @@ func (h *errorHandler) resolve(lang string, err error) *apiError {
 	}
 
 	if sc := echo.StatusCode(err); sc >= 400 && sc < 500 {
-		return &apiError{status: sc, code: statusToCode(sc), message: nethttp.StatusText(sc)}
+		return &apiError{
+			status:  sc,
+			code:    statusToCode(sc),
+			message: nethttp.StatusText(sc),
+		}
 	}
 
 	return &apiError{
@@ -230,6 +228,8 @@ func statusToCode(status int) string {
 	case nethttp.StatusBadRequest,
 		nethttp.StatusUnprocessableEntity:
 		return errCodeInvalidBody
+	case nethttp.StatusMethodNotAllowed:
+		return errCodeMethodNotAllowed
 	default:
 		return "UNKNOWN"
 	}
@@ -346,5 +346,16 @@ func isUnauthorized(err error) bool {
 		user.ErrInvalidCredentials,
 		session.ErrUnauthenticated,
 		echo.ErrUnauthorized,
+	)
+}
+
+func isRichText(err error) bool {
+	return isAny(err,
+		richtext.ErrInvalidRoot,
+		richtext.ErrUnsupportedNode,
+		richtext.ErrUnsupportedMark,
+		richtext.ErrInvalidNode,
+		richtext.ErrInvalidAttrs,
+		richtext.ErrMaxDepth,
 	)
 }
