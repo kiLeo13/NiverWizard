@@ -108,15 +108,6 @@ func (h *errorHandler) resolve(lang string, err error) *apiError {
 				"is_draft": h.bundle.T(lang, "error.event_cannot_redraft"),
 			},
 		}
-	case errors.Is(err, domainevent.ErrStartsAtTooSoon):
-		return &apiError{
-			status:  nethttp.StatusUnprocessableEntity,
-			code:    errCodeInvalidBody,
-			message: h.bundle.T(lang, "error.invalid_fields"),
-			fields: map[string]string{
-				"starts_at": h.bundle.T(lang, "error.event_starts_at_locked"),
-			},
-		}
 	case errors.Is(err, domainevent.ErrInvalidUpdate):
 		return &apiError{
 			status:  nethttp.StatusUnprocessableEntity,

@@ -154,9 +154,6 @@ func applyDraftState(ev *Event, field UpdateField[bool]) error {
 }
 
 func applyUpdateFields(ev *Event, params *UpdateParams) error {
-	if params.StartsAt.Set && startsAtIsLocked(ev, time.Now().UTC()) {
-		return ErrStartsAtTooSoon
-	}
 	if params.Name.Set {
 		ev.Name = *params.Name.Value
 	}
@@ -173,10 +170,6 @@ func applyUpdateFields(ev *Event, params *UpdateParams) error {
 		ev.Overview = cloneUpdateValue(params.Overview.Value)
 	}
 	return nil
-}
-
-func startsAtIsLocked(ev *Event, now time.Time) bool {
-	return !ev.StartsAt.Before(now) && ev.StartsAt.Sub(now) < time.Hour
 }
 
 func sanitizePlaylistURL(value *string) *string {

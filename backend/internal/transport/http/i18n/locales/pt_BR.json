@@ -30,7 +30,6 @@
   "error.event_is_draft": "Esta ação não está disponível enquanto o evento estiver em rascunho",
   "error.event_slug_requires_draft": "O slug do evento só pode ser alterado enquanto ele estiver em rascunho",
   "error.event_cannot_redraft": "Um evento publicado não pode voltar a ser um rascunho",
-  "error.event_starts_at_locked": "O horário do evento não pode ser alterado a menos de uma hora do início",
   "type.int": "número inteiro",
   "type.bigint": "número inteiro"
 }
