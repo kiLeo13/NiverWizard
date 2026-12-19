@@ -9,7 +9,7 @@ import (
 	appevent "niverwizard/internal/app/event"
 	"niverwizard/internal/domain/event"
 	"niverwizard/internal/richtext"
-	"niverwizard/internal/transport/http/location"
+	httplocation "niverwizard/internal/transport/http/location"
 	httpuser "niverwizard/internal/transport/http/user"
 )
 
@@ -20,16 +20,17 @@ const (
 )
 
 type EventResponse struct {
-	ID          string             `json:"id"`
-	OwnerID     string             `json:"owner_id"`
-	Slug        string             `json:"slug"`
-	Name        string             `json:"name"`
-	Overview    *richtext.Document `json:"overview"`
-	PlaylistURL *string            `json:"playlist_url"`
-	IsDraft     *bool              `json:"is_draft,omitempty"`
-	StartsAt    string             `json:"starts_at"`
-	CreatedAt   string             `json:"created_at"`
-	UpdatedAt   string             `json:"updated_at"`
+	ID              string             `json:"id"`
+	OwnerID         string             `json:"owner_id"`
+	Slug            string             `json:"slug"`
+	Name            string             `json:"name"`
+	Overview        *richtext.Document `json:"overview"`
+	PlaylistURL     *string            `json:"playlist_url"`
+	IsDraft         *bool              `json:"is_draft,omitempty"`
+	MaxStorageBytes *int64             `json:"max_storage_bytes,omitempty"`
+	StartsAt        string             `json:"starts_at"`
+	CreatedAt       string             `json:"created_at"`
+	UpdatedAt       string             `json:"updated_at"`
 
 	Location *LocationResponse `json:"location"`
 }

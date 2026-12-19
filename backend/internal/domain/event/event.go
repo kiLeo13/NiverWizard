@@ -7,23 +7,31 @@ import (
 	"time"
 )
 
-const spotifyBaseURLPlaylists = "https://open.spotify.com/playlist/"
+const (
+	spotifyBaseURLPlaylists = "https://open.spotify.com/playlist/"
+
+	// maxStorageBytes is the initial storage limit (500 MiB).
+	// When validating storage, other packages should use Event.MaxStorageBytes
+	// loaded from the database instead.
+	maxStorageBytes int64 = 500 * 1024 * 1024
+)
 
 var spotifyPlaylistRegex = regexp.MustCompile(
 	`^https://open\.spotify\.com/(?:intl-[a-zA-Z-]+/)?playlist/([a-zA-Z0-9]{22})(?:\?.*)?$`,
 )
 
 type Event struct {
-	ID          int64
-	OwnerID     int64
-	Slug        string
-	Name        string
-	Overview    *richtext.Document
-	PlaylistURL *string
-	IsDraft     *bool
-	StartsAt    time.Time
-	CreatedAt   time.Time
-	UpdatedAt   time.Time
+	ID              int64
+	OwnerID         int64
+	Slug            string
+	Name            string
+	Overview        *richtext.Document
+	PlaylistURL     *string
+	IsDraft         *bool
+	MaxStorageBytes *int64
+	StartsAt        time.Time
+	CreatedAt       time.Time
+	UpdatedAt       time.Time
 
 	Location *Location
 }

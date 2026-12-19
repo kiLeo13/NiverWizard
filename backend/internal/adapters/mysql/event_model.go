@@ -4,23 +4,25 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"gorm.io/datatypes"
 	"niverwizard/internal/domain/event"
 	"niverwizard/internal/richtext"
 	"time"
+
+	"gorm.io/datatypes"
 )
 
 type eventModel struct {
-	ID          int64          `gorm:"column:id;primary_key"`
-	OwnerID     int64          `gorm:"column:owner_id"`
-	Slug        string         `gorm:"column:slug"`
-	Name        string         `gorm:"column:name"`
-	Overview    datatypes.JSON `gorm:"column:overview"`
-	PlaylistURL *string        `gorm:"column:playlist_url"`
-	IsDraft     bool           `gorm:"column:is_draft"`
-	StartsAt    int64          `gorm:"column:starts_at"`
-	CreatedAt   int64          `gorm:"column:created_at"`
-	UpdatedAt   int64          `gorm:"column:updated_at"`
+	ID              int64          `gorm:"column:id;primary_key"`
+	OwnerID         int64          `gorm:"column:owner_id"`
+	Slug            string         `gorm:"column:slug"`
+	Name            string         `gorm:"column:name"`
+	Overview        datatypes.JSON `gorm:"column:overview"`
+	PlaylistURL     *string        `gorm:"column:playlist_url"`
+	IsDraft         bool           `gorm:"column:is_draft"`
+	MaxStorageBytes int64          `gorm:"column:max_storage_bytes"`
+	StartsAt        int64          `gorm:"column:starts_at"`
+	CreatedAt       int64          `gorm:"column:created_at"`
+	UpdatedAt       int64          `gorm:"column:updated_at"`
 
 	Location *eventLocationModel `gorm:"foreignKey:EventID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE"`
 }
@@ -44,16 +46,17 @@ func (e *eventModel) toDomain() (*event.Event, error) {
 	}
 
 	return &event.Event{
-		ID:          e.ID,
-		OwnerID:     e.OwnerID,
-		Slug:        e.Slug,
-		Name:        e.Name,
-		Overview:    overview,
-		PlaylistURL: e.PlaylistURL,
-		IsDraft:     &e.IsDraft,
-		StartsAt:    time.UnixMilli(e.StartsAt),
-		CreatedAt:   time.UnixMilli(e.CreatedAt),
-		UpdatedAt:   time.UnixMilli(e.UpdatedAt),
+		ID:              e.ID,
+		OwnerID:         e.OwnerID,
+		Slug:            e.Slug,
+		Name:            e.Name,
+		Overview:        overview,
+		PlaylistURL:     e.PlaylistURL,
+		IsDraft:         &e.IsDraft,
+		MaxStorageBytes: &e.MaxStorageBytes,
+		StartsAt:        time.UnixMilli(e.StartsAt),
+		CreatedAt:       time.UnixMilli(e.CreatedAt),
+		UpdatedAt:       time.UnixMilli(e.UpdatedAt),
 
 		Location: loc,
 	}, nil
@@ -78,17 +81,23 @@ func fromEventDomain(ev *event.Event) (*eventModel, error) {
 		draft = *ev.IsDraft
 	}
 
+    var maxStorage int64
+    if ev.MaxStorageBytes != nil {
+        maxStorage = *ev.MaxStorageBytes
+    }
+
 	return &eventModel{
-		ID:          ev.ID,
-		OwnerID:     ev.OwnerID,
-		Slug:        ev.Slug,
-		Name:        ev.Name,
-		Overview:    overview,
-		PlaylistURL: ev.PlaylistURL,
-		IsDraft:     draft,
-		StartsAt:    ev.StartsAt.UTC().UnixMilli(),
-		CreatedAt:   ev.CreatedAt.UTC().UnixMilli(),
-		UpdatedAt:   ev.UpdatedAt.UTC().UnixMilli(),
+		ID:              ev.ID,
+		OwnerID:         ev.OwnerID,
+		Slug:            ev.Slug,
+		Name:            ev.Name,
+		Overview:        overview,
+		PlaylistURL:     ev.PlaylistURL,
+		IsDraft:         draft,
+		MaxStorageBytes: maxStorage,
+		StartsAt:        ev.StartsAt.UTC().UnixMilli(),
+		CreatedAt:       ev.CreatedAt.UTC().UnixMilli(),
+		UpdatedAt:       ev.UpdatedAt.UTC().UnixMilli(),
 
 		Location: fromEventLocationDomain(ev),
 	}, nil

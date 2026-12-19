@@ -31,16 +31,17 @@ CREATE TABLE sessions (
 );
 
 CREATE TABLE events (
-    id           BIGINT        NOT NULL PRIMARY KEY,
-    owner_id     BIGINT        NOT NULL,
-    slug         VARCHAR(128)  NOT NULL,
-    name         VARCHAR(128)  NOT NULL,
-    overview     JSON          NULL,
-    playlist_url VARCHAR(128)  NULL,
-    is_draft     BOOLEAN       NOT NULL,
-    starts_at    BIGINT        NOT NULL,
-    created_at   BIGINT        NOT NULL,
-    updated_at   BIGINT        NOT NULL,
+    id                BIGINT       NOT NULL PRIMARY KEY,
+    owner_id          BIGINT       NOT NULL,
+    slug              VARCHAR(128) NOT NULL,
+    name              VARCHAR(128) NOT NULL,
+    overview          JSON         NULL,
+    playlist_url      VARCHAR(128) NULL,
+    is_draft          BOOLEAN      NOT NULL,
+    starts_at         BIGINT       NOT NULL,
+    max_storage_bytes BIGINT       NOT NULL
+    created_at        BIGINT       NOT NULL,
+    updated_at        BIGINT       NOT NULL,
 
     UNIQUE (owner_id, slug),
     FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE RESTRICT

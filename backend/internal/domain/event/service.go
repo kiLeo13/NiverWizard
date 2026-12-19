@@ -40,18 +40,20 @@ func (s *Service) Create(ctx context.Context, in *CreateParams) (*Event, error) 
 
 	id := s.ids.NewID()
 	now := time.Now().UTC()
+	maxStorage := maxStorageBytes
 	e := &Event{
-		ID:          int64(id),
-		OwnerID:     in.OwnerID,
-		Slug:        in.Slug,
-		Name:        in.Name,
-		Overview:    nil,
-		PlaylistURL: in.PlaylistURL,
-		IsDraft:     &in.IsDraft,
-		StartsAt:    in.StartsAt,
-		CreatedAt:   now,
-		UpdatedAt:   now,
-		Location:    in.Location,
+		ID:              int64(id),
+		OwnerID:         in.OwnerID,
+		Slug:            in.Slug,
+		Name:            in.Name,
+		Overview:        nil,
+		PlaylistURL:     in.PlaylistURL,
+		IsDraft:         &in.IsDraft,
+		MaxStorageBytes: &maxStorage,
+		StartsAt:        in.StartsAt,
+		CreatedAt:       now,
+		UpdatedAt:       now,
+		Location:        in.Location,
 	}
 
 	created, err := s.repo.Create(ctx, e)
@@ -245,6 +247,7 @@ func (s *Service) List(ctx context.Context, params *ListParams) (*ListResult, er
 		}
 
 		e.IsDraft = nil
+		e.MaxStorageBytes = nil
 	}
 
 	hasMore := len(list) > params.Limit
