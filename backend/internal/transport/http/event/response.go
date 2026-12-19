@@ -31,7 +31,6 @@ type EventResponse struct {
 	CreatedAt   string             `json:"created_at"`
 	UpdatedAt   string             `json:"updated_at"`
 
-	UserRole string            `json:"user_role"`
 	Location *LocationResponse `json:"location"`
 }
 
