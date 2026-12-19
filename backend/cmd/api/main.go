@@ -82,6 +82,7 @@ func main() {
 	placeSearcherUseCase := location.NewSearchPlacesUseCase(searcher)
 	createEventUseCase := event.NewCreateUseCase(eventService, eventRepo)
 	listEventUseCase := event.NewListUseCase(eventService, userRepo)
+	listEventMembersUseCase := event.NewListMembersUseCase(eventRepo, eventRepo, userRepo)
 
 	e, err := httptransport.NewServer(cfg.HTTP, logger, &httptransport.Dependencies{
 		Users:    userService,
@@ -89,8 +90,9 @@ func main() {
 		Sessions: sessService,
 		Event:    eventService,
 		Events: &event.UseCases{
-			Create: createEventUseCase,
-			List:   listEventUseCase,
+			Create:      createEventUseCase,
+			List:        listEventUseCase,
+			ListMembers: listEventMembersUseCase,
 		},
 		Location: &location.UseCases{
 			PlaceSearch: placeSearcherUseCase,
