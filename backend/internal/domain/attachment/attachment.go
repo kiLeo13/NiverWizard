@@ -2,13 +2,23 @@ package attachment
 
 import "time"
 
-type Attachment struct {
-	ID int64
+type ExifStatus string
 
+const (
+	StatusPending ExifStatus = "pending"
+	StatusDone    ExifStatus = "done"
+	StatusFailed  ExifStatus = "failed"
+)
+
+type Attachment struct {
+	ID          int64
+	UploadedBy  int64
 	Name        string
 	StorageKey  string
 	ContentType string
 	SizeBytes   int64
-
-	CreatedAt time.Time
+	ExifStatus  ExifStatus
+	Exif        *Exif
+	CreatedAt   time.Time
+    UpdatedAt   time.Time
 }
