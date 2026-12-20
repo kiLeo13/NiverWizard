@@ -3,65 +3,117 @@ package main
 import (
 	"context"
 	"errors"
-	"github.com/labstack/echo/v5"
-	"gorm.io/gorm"
+	"fmt"
 	"log/slog"
 	nethttp "net/http"
+	s3store "niverwizard/internal/adapters/blobstore/aws/s3"
+	localstore "niverwizard/internal/adapters/blobstore/local"
+	imagemetaadapter "niverwizard/internal/adapters/exif/imagemeta"
 	googleplaces "niverwizard/internal/adapters/gcp/places"
 	"niverwizard/internal/adapters/hasher/password/argon2id"
 	"niverwizard/internal/adapters/hasher/token/sha256"
 	"niverwizard/internal/adapters/mysql"
 	"niverwizard/internal/adapters/sqlite"
 	"niverwizard/internal/adapters/viacep"
+	appatt "niverwizard/internal/app/attachment"
 	"niverwizard/internal/app/auth"
 	"niverwizard/internal/app/event"
 	"niverwizard/internal/app/location"
 	"niverwizard/internal/config"
+	"niverwizard/internal/domain/attachment"
 	eventsvc "niverwizard/internal/domain/event"
 	"niverwizard/internal/domain/session"
 	"niverwizard/internal/domain/user"
 	"niverwizard/internal/idgen"
+	"niverwizard/internal/transport/cron"
 	httptransport "niverwizard/internal/transport/http"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
+
+	"github.com/labstack/echo/v5"
+	"gorm.io/gorm"
 )
 
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	if err := run(ctx, logger); err != nil {
+		logger.Error("application exited with error", "error", err)
+		os.Exit(1)
+	}
+}
+
+func run(ctx context.Context, logger *slog.Logger) error {
 	cfg, err := config.Load()
 	if err != nil {
-		logger.Error("load config", "error", err)
-		os.Exit(1)
+		return fmt.Errorf("load config: %w", err)
 	}
 
 	db, err := openDB(cfg.Database)
 	if err != nil {
-		logger.Error("open database", "error", err)
-		os.Exit(1)
+		return fmt.Errorf("open database: %w", err)
 	}
 
 	ids, err := idgen.NewSnowflakeGenerator(cfg.IDs)
 	if err != nil {
-		logger.Error("init id generator", "error", err)
-		os.Exit(1)
+		return fmt.Errorf("init id generator: %w", err)
 	}
 
-	// Hashers
+	httpDeps, err := buildHTTPDeps(cfg, db, ids)
+	if err != nil {
+		return fmt.Errorf("build http dependencies: %w", err)
+	}
+
+	e, err := httptransport.NewServer(cfg.HTTP, logger, httpDeps)
+	if err != nil {
+		return fmt.Errorf("create http transport: %w", err)
+	}
+
+	if cfg.Environment == "dev" {
+		e.Static("/static", cfg.HTTP.StaticBasePath)
+	}
+
+	store, err := openBlobstore(ctx, cfg.BlobStore)
+	if err != nil {
+		return fmt.Errorf("open blobstore: %w", err)
+	}
+
+	cronRunner, err := newCronRunner(ctx, db, store, logger)
+	if err != nil {
+		return fmt.Errorf("create cron runner: %w", err)
+	}
+	cronRunner.Start()
+	defer func() {
+		if err := cronRunner.Shutdown(); err != nil {
+			logger.Error("cron shutdown error", "error", err)
+		}
+	}()
+	return serveHTTP(ctx, cfg, e)
+}
+
+func openDB(cfg config.DatabaseConfig) (*gorm.DB, error) {
+	if cfg.Driver == "sqlite" {
+		return sqlite.Open(cfg)
+	} else {
+		return mysql.Open(cfg)
+	}
+}
+
+func buildHTTPDeps(cfg *config.Config, db *gorm.DB, ids *idgen.SnowflakeGenerator) (*httptransport.Dependencies, error) {
 	pwdHasher := argon2id.NewHasher()
 	tokenHasher, err := sha256.NewHasher(cfg.Sess.TokenPepper)
 	if err != nil {
-		logger.Error("init token hasher", "error", err)
-		os.Exit(1)
+		return nil, fmt.Errorf("init token hasher: %w", err)
 	}
 
-	// Place Searcher
 	searcher, err := googleplaces.NewClient(cfg.Places)
 	if err != nil {
-		logger.Error("init googleplaces", "error", err)
-		os.Exit(1)
+		return nil, fmt.Errorf("init googleplaces: %w", err)
 	}
 
 	// Repos
@@ -69,46 +121,65 @@ func main() {
 	sessRepo := mysql.NewSessionRepository(db)
 	eventRepo := mysql.NewEventRepository(db)
 
-	// Service
+	// Services
 	userService := user.NewService(userRepo, pwdHasher, ids)
 	sessService := session.NewService(
 		sessRepo, cfg.Sess.Expiration, cfg.Sess.HardExpiration, cfg.Sess.SlideThreshold, tokenHasher, ids,
 	)
 	eventService := eventsvc.NewService(eventRepo, ids)
 
-	// Use Cases
-	loginUseCase := auth.NewLoginUseCase(userService, sessService)
-	postalCodeUseCase := location.NewGetPostalCodeUseCase(viacep.NewClient())
-	placeSearcherUseCase := location.NewSearchPlacesUseCase(searcher)
-	createEventUseCase := event.NewCreateUseCase(eventService, eventRepo)
-	updateEventUseCase := event.NewUpdateUseCase(eventService)
-	listEventUseCase := event.NewListUseCase(eventService, userRepo)
-	listEventMembersUseCase := event.NewListMembersUseCase(eventRepo, eventRepo, userRepo)
-
-	e, err := httptransport.NewServer(cfg.HTTP, logger, &httptransport.Dependencies{
+	return &httptransport.Dependencies{
 		Users:    userService,
-		Auth:     &auth.UseCases{Login: loginUseCase},
+		Auth:     &auth.UseCases{Login: auth.NewLoginUseCase(userService, sessService)},
 		Sessions: sessService,
 		Event:    eventService,
 		Events: &event.UseCases{
-			Create:      createEventUseCase,
-			Update:      updateEventUseCase,
-			List:        listEventUseCase,
-			ListMembers: listEventMembersUseCase,
+			Create:      event.NewCreateUseCase(eventService, eventRepo),
+			Update:      event.NewUpdateUseCase(eventService),
+			List:        event.NewListUseCase(eventService, userRepo),
+			ListMembers: event.NewListMembersUseCase(eventRepo, eventRepo, userRepo),
 		},
 		Location: &location.UseCases{
-			PlaceSearch: placeSearcherUseCase,
-			PostalCodes: postalCodeUseCase,
+			PlaceSearch: location.NewSearchPlacesUseCase(searcher),
+			PostalCodes: location.NewGetPostalCodeUseCase(viacep.NewClient()),
 		},
-	})
+	}, nil
+}
+
+func openBlobstore(ctx context.Context, cfg config.BlobStoreConfig) (attachment.Blobstore, error) {
+	switch {
+	case cfg.S3Bucket != "":
+		return s3store.New(ctx, cfg)
+	case cfg.LocalPath != "":
+		return localstore.New(cfg)
+	default:
+		return nil, errors.New("blobstore not configured: set either S3Bucket or LocalPath")
+	}
+}
+
+func newCronRunner(
+	ctx context.Context,
+	db *gorm.DB,
+	store attachment.Blobstore,
+	logger *slog.Logger,
+) (*cron.Runner, error) {
+	runner, err := cron.NewRunner(ctx, logger, time.UTC, 15*time.Second)
 	if err != nil {
-		logger.Error("create http transport", "error", err)
-		os.Exit(1)
+		return nil, err
 	}
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
+	attRepo := mysql.NewAttachmentRepository(db)
+	exifExtractor := imagemetaadapter.NewExtractor()
+	extractExifUC := appatt.NewExtractExifUseCase(attRepo, store, exifExtractor, logger)
 
+	if err := runner.Register(cron.NewExifJob(extractExifUC)); err != nil {
+		return nil, err
+	}
+
+	return runner, nil
+}
+
+func serveHTTP(ctx context.Context, cfg *config.Config, e *echo.Echo) error {
 	sc := echo.StartConfig{
 		Address:         cfg.HTTP.Addr,
 		HideBanner:      true,
@@ -122,20 +193,8 @@ func main() {
 		},
 	}
 
-	if cfg.Environment == "dev" {
-		e.Static("/static", cfg.HTTP.StaticBasePath)
+	if err := sc.Start(ctx, e); err != nil && !errors.Is(err, nethttp.ErrServerClosed) {
+		return fmt.Errorf("http server: %w", err)
 	}
-
-	if err = sc.Start(ctx, e); err != nil && !errors.Is(err, nethttp.ErrServerClosed) {
-		logger.Error("server exited with error", "error", err)
-		os.Exit(1)
-	}
-}
-
-func openDB(cfg config.DatabaseConfig) (*gorm.DB, error) {
-	if cfg.Driver == "sqlite" {
-		return sqlite.Open(cfg)
-	} else {
-		return mysql.Open(cfg)
-	}
+	return nil
 }
