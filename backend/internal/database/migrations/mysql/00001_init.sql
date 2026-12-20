@@ -18,14 +18,14 @@ CREATE TABLE users (
 );
 
 CREATE TABLE sessions (
-    id            BIGINT        NOT NULL PRIMARY KEY,
-    user_id       BIGINT        NOT NULL,
-    token_hash    VARCHAR(128)  NOT NULL,
-    user_agent    VARCHAR(512)  NOT NULL,
-    ip_address    VARBINARY(16) NOT NULL,
-    exp_at        BIGINT        NOT NULL,
-    hard_exp_at   BIGINT        NOT NULL,
-    created_at    BIGINT        NOT NULL,
+    id          BIGINT        NOT NULL PRIMARY KEY,
+    user_id     BIGINT        NOT NULL,
+    token_hash  VARCHAR(128)  NOT NULL,
+    user_agent  VARCHAR(512)  NOT NULL,
+    ip_address  VARBINARY(16) NOT NULL,
+    exp_at      BIGINT        NOT NULL,
+    hard_exp_at BIGINT        NOT NULL,
+    created_at  BIGINT        NOT NULL,
 
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
@@ -39,7 +39,7 @@ CREATE TABLE events (
     playlist_url      VARCHAR(128) NULL,
     is_draft          BOOLEAN      NOT NULL,
     starts_at         BIGINT       NOT NULL,
-    max_storage_bytes BIGINT       NOT NULL
+    max_storage_bytes BIGINT       NOT NULL,
     created_at        BIGINT       NOT NULL,
     updated_at        BIGINT       NOT NULL,
 
@@ -79,6 +79,31 @@ CREATE TABLE event_locations (
     UNIQUE (event_id),
     FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE
 );
+
+CREATE TABLE attachments (
+    id            BIGINT       NOT NULL PRIMARY KEY,
+    uploaded_by   BIGINT       NULL,
+    name          VARCHAR(255) NOT NULL,
+    storage_key   VARCHAR(512) NOT NULL,
+    content_type  VARCHAR(128) NOT NULL,
+    size_bytes    BIGINT       NOT NULL,
+    exif_status   VARCHAR(16)  NOT NULL,
+    camera_make   VARCHAR(128) NOT NULL DEFAULT '',
+    camera_model  VARCHAR(128) NOT NULL DEFAULT '',
+    lens_model    VARCHAR(255) NOT NULL DEFAULT '',
+    focal_length  DOUBLE       NOT NULL DEFAULT 0,
+    aperture      DOUBLE       NOT NULL DEFAULT 0,
+    shutter_speed VARCHAR(32)  NOT NULL DEFAULT '',
+    iso           INT          NOT NULL DEFAULT 0,
+    taken_at      BIGINT       NOT NULL DEFAULT 0,
+    created_at    BIGINT       NOT NULL,
+
+    UNIQUE (storage_key),
+    FOREIGN KEY (uploaded_by) REFERENCES users(id) ON DELETE SET NULL
+);
+
+CREATE INDEX idx_attachments_exif_status_id
+    ON attachments (exif_status, id);
 
 CREATE TABLE client_telemetry (
     id      BIGINT      NOT NULL PRIMARY KEY,
@@ -137,7 +162,9 @@ CREATE INDEX idx_client_telemetry_created
 
 -- +goose Down
 DROP TABLE client_telemetry;
+DROP TABLE attachments;
 DROP TABLE event_locations;
+DROP TABLE event_members;
 DROP TABLE sessions;
 DROP TABLE events;
 DROP TABLE users;
