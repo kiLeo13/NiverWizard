@@ -52,6 +52,11 @@ func (a *AttachmentModel) toDomain() *attachment.Attachment {
 }
 
 func fromAttachmentDomain(a *attachment.Attachment) *AttachmentModel {
+	exif := &attachment.Exif{}
+	if a.Exif != nil {
+		exif = a.Exif
+	}
+
 	return &AttachmentModel{
 		ID:           a.ID,
 		UploadedBy:   a.UploadedBy,
@@ -60,14 +65,14 @@ func fromAttachmentDomain(a *attachment.Attachment) *AttachmentModel {
 		ContentType:  a.ContentType,
 		SizeBytes:    a.SizeBytes,
 		ExifStatus:   string(a.ExifStatus),
-		CameraMake:   a.Exif.CameraMake,
-		CameraModel:  a.Exif.CameraModel,
-		LensModel:    a.Exif.LensModel,
-		FocalLength:  a.Exif.FocalLength,
-		Aperture:     a.Exif.Aperture,
-		ShutterSpeed: a.Exif.ShutterSpeed,
-		ISO:          a.Exif.ISO,
-		TakenAt:      toUnix(a.Exif.TakenAt),
+		CameraMake:   exif.CameraMake,
+		CameraModel:  exif.CameraModel,
+		LensModel:    exif.LensModel,
+		FocalLength:  exif.FocalLength,
+		Aperture:     exif.Aperture,
+		ShutterSpeed: exif.ShutterSpeed,
+		ISO:          exif.ISO,
+		TakenAt:      toUnix(exif.TakenAt),
 		CreatedAt:    toUnix(a.CreatedAt),
 	}
 }
