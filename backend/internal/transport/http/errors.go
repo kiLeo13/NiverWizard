@@ -13,7 +13,6 @@ import (
 	"niverwizard/internal/domain/session"
 	"niverwizard/internal/domain/user"
 	"niverwizard/internal/richtext"
-	"niverwizard/internal/transport/http/httperr"
 	"niverwizard/internal/transport/http/i18n"
 	"niverwizard/internal/transport/http/validation"
 )
@@ -78,9 +77,6 @@ func (h *errorHandler) resolve(lang string, err error) *apiError {
 		return ae
 	}
 	if ae, ok := h.bindTypeError(lang, err); ok {
-		return ae
-	}
-	if ae, ok := h.invalidParamError(lang, err); ok {
 		return ae
 	}
 
@@ -297,23 +293,6 @@ func (h *errorHandler) bindTypeError(lang string, err error) (*apiError, bool) {
 		}, true
 	}
 	return nil, false
-}
-
-func (h *errorHandler) invalidParamError(lang string, err error) (*apiError, bool) {
-	var paramErr *httperr.InvalidParamError
-	if !errors.As(err, &paramErr) {
-		return nil, false
-	}
-
-	expected := h.bundle.T(lang, "type."+string(paramErr.Expected))
-	return &apiError{
-		status:  nethttp.StatusBadRequest,
-		code:    errCodeInvalidParam,
-		message: h.bundle.T(lang, "error.invalid_parameter"),
-		fields: map[string]string{
-			paramErr.Param: h.bundle.T(lang, "error.expected_type", expected),
-		},
-	}, true
 }
 
 // isAny reports whether err matches any of the target sentinel errors via errors.Is.
