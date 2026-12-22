@@ -64,7 +64,12 @@ func run(ctx context.Context, logger *slog.Logger) error {
 		return fmt.Errorf("init id generator: %w", err)
 	}
 
-	httpDeps, err := buildHTTPDeps(cfg, db, ids)
+	store, err := openBlobstore(ctx, cfg.BlobStore)
+	if err != nil {
+		return fmt.Errorf("open blobstore: %w", err)
+	}
+
+	httpDeps, err := buildHTTPDeps(cfg, db, ids, store, logger)
 	if err != nil {
 		return fmt.Errorf("build http dependencies: %w", err)
 	}
@@ -76,11 +81,6 @@ func run(ctx context.Context, logger *slog.Logger) error {
 
 	if cfg.Environment == "dev" {
 		e.Static("/static", cfg.HTTP.StaticBasePath)
-	}
-
-	store, err := openBlobstore(ctx, cfg.BlobStore)
-	if err != nil {
-		return fmt.Errorf("open blobstore: %w", err)
 	}
 
 	cronRunner, err := newCronRunner(ctx, db, store, logger)
@@ -104,7 +104,13 @@ func openDB(cfg config.DatabaseConfig) (*gorm.DB, error) {
 	}
 }
 
-func buildHTTPDeps(cfg *config.Config, db *gorm.DB, ids *idgen.SnowflakeGenerator) (*httptransport.Dependencies, error) {
+func buildHTTPDeps(
+	cfg *config.Config,
+	db *gorm.DB,
+	ids *idgen.SnowflakeGenerator,
+	store attachment.Blobstore,
+	logger *slog.Logger,
+) (*httptransport.Dependencies, error) {
 	pwdHasher := argon2id.NewHasher()
 	tokenHasher, err := sha256.NewHasher(cfg.Sess.TokenPepper)
 	if err != nil {
@@ -120,6 +126,7 @@ func buildHTTPDeps(cfg *config.Config, db *gorm.DB, ids *idgen.SnowflakeGenerato
 	userRepo := mysql.NewUserRepository(db)
 	sessRepo := mysql.NewSessionRepository(db)
 	eventRepo := mysql.NewEventRepository(db)
+	attachmentRepo := mysql.NewAttachmentRepository(db)
 
 	// Services
 	userService := user.NewService(userRepo, pwdHasher, ids)
@@ -127,12 +134,14 @@ func buildHTTPDeps(cfg *config.Config, db *gorm.DB, ids *idgen.SnowflakeGenerato
 		sessRepo, cfg.Sess.Expiration, cfg.Sess.HardExpiration, cfg.Sess.SlideThreshold, tokenHasher, ids,
 	)
 	eventService := eventsvc.NewService(eventRepo, ids)
+	attachmentService := attachment.NewService(attachmentRepo, store, ids, logger)
 
 	return &httptransport.Dependencies{
-		Users:    userService,
-		Auth:     &auth.UseCases{Login: auth.NewLoginUseCase(userService, sessService)},
-		Sessions: sessService,
-		Event:    eventService,
+		Users:       userService,
+		Auth:        &auth.UseCases{Login: auth.NewLoginUseCase(userService, sessService)},
+		Sessions:    sessService,
+		Event:       eventService,
+		Attachments: event.NewUploadUseCase(eventRepo, attachmentService, logger),
 		Events: &event.UseCases{
 			Create:      event.NewCreateUseCase(eventService, eventRepo),
 			Update:      event.NewUpdateUseCase(eventService),
