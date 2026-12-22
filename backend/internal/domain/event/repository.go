@@ -14,7 +14,9 @@ type Repository interface {
 	ExistsEventMember(ctx context.Context, eventID, userID int64) (bool, error)
 	List(ctx context.Context, ownerID int64, afterID int64, limit int, includeDrafts bool) ([]*Event, error)
 	FindByID(ctx context.Context, eventID int64) (*Event, error)
+	UsedStorageBytes(ctx context.Context, eventID int64) (int64, error)
 	DeleteByID(ctx context.Context, eventID int64) error
 	AddMemberSafe(ctx context.Context, member *Member) error
 	DeleteMember(ctx context.Context, eventID, memberID int64) error
+	AddAttachment(ctx context.Context, eventID, attID, now int64) error
 }

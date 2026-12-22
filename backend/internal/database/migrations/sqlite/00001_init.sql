@@ -116,6 +116,16 @@ CREATE TABLE attachments (
 CREATE INDEX idx_attachments_exif_status
     ON attachments (exif_status);
 
+CREATE TABLE event_attachments (
+    event_id      BIGINT NOT NULL,
+    attachment_id BIGINT NOT NULL,
+    created_at    BIGINT NOT NULL,
+
+    PRIMARY KEY (event_id, attachment_id),
+    FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
+    FOREIGN KEY (attachment_id) REFERENCES attachments(id) ON DELETE CASCADE
+);
+
 CREATE TABLE client_telemetry (
     id      BIGINT NOT NULL PRIMARY KEY,
     user_id BIGINT NOT NULL,
@@ -173,6 +183,7 @@ CREATE INDEX idx_client_telemetry_created
 
 -- +goose Down
 DROP TABLE client_telemetry;
+DROP TABLE event_attachments;
 DROP TABLE attachments;
 DROP TABLE event_locations;
 DROP TABLE event_members;

@@ -5,9 +5,10 @@ import "time"
 type ExifStatus string
 
 const (
-	StatusPending ExifStatus = "pending"
-	StatusDone    ExifStatus = "done"
-	StatusFailed  ExifStatus = "failed"
+	StatusUnavailable ExifStatus = "unavailable"
+	StatusPending     ExifStatus = "pending"
+	StatusDone        ExifStatus = "done"
+	StatusFailed      ExifStatus = "failed"
 )
 
 type Attachment struct {
@@ -20,5 +21,5 @@ type Attachment struct {
 	ExifStatus  ExifStatus
 	Exif        *Exif
 	CreatedAt   time.Time
-    UpdatedAt   time.Time
+	UpdatedAt   time.Time
 }

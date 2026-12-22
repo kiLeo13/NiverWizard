@@ -2,12 +2,15 @@ package attachment
 
 import (
 	"context"
+	"encoding/hex"
 	"fmt"
 	"io"
+	"log/slog"
 	"niverwizard/internal/idgen"
 	"path/filepath"
 	"strings"
 	"time"
+	"uuid"
 )
 
 type UploadInput struct {
@@ -16,20 +19,23 @@ type UploadInput struct {
 	ContentType string
 	SizeBytes   int64
 	Compartment string
+	ExifStatus  ExifStatus
 	Reader      io.Reader
 }
 
 type Service struct {
-	repo  Repository
-	store Blobstore
-	ids   idgen.Generator
+	repo   Repository
+	store  Blobstore
+	ids    idgen.Generator
+	logger *slog.Logger
 }
 
-func NewService(repo Repository, store Blobstore, ids idgen.Generator) *Service {
+func NewService(repo Repository, store Blobstore, ids idgen.Generator, logger *slog.Logger) *Service {
 	return &Service{
-		repo:  repo,
-		store: store,
-		ids:   ids,
+		repo:   repo,
+		store:  store,
+		ids:    ids,
+		logger: logger,
 	}
 }
 
@@ -55,13 +61,18 @@ func (s *Service) Upload(ctx context.Context, in *UploadInput) (*Attachment, err
 		StorageKey:  key,
 		ContentType: in.ContentType,
 		SizeBytes:   res.SizeBytes,
-		ExifStatus:  StatusPending,
+		ExifStatus:  in.ExifStatus,
 		CreatedAt:   now,
 		UpdatedAt:   now,
 	}
 
 	if att, err = s.repo.Create(ctx, att); err != nil {
-		go s.store.Delete(context.Background(), key)
+		delCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+		defer cancel()
+
+		if delErr := s.store.Delete(delCtx, key); delErr != nil {
+			s.logger.Error("cleanup orphaned blob failed", "key", key, "error", delErr)
+		}
 		return nil, fmt.Errorf("save attachment: %w", err)
 	}
 	return att, nil
@@ -81,4 +92,9 @@ func (s *Service) Delete(ctx context.Context, id int64) error {
 		return fmt.Errorf("delete attachment from blobstore: %w", err)
 	}
 	return nil
+}
+
+func newStrippedUUIDv4() string {
+	id := uuid.New()
+	return hex.EncodeToString(id[:])
 }
