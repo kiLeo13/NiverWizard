@@ -187,8 +187,8 @@ func cloneUpdateValue[T any](value *T) *T {
 	if value == nil {
 		return nil
 	}
-	copy := *value
-	return &copy
+	cp := *value
+	return &cp
 }
 
 func (s *Service) persistUpdate(ctx context.Context, ev *Event) (*Event, error) {
