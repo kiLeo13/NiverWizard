@@ -5,4 +5,5 @@ type UseCases struct {
 	Update      *UpdateUseCase
 	List        *ListUseCase
 	ListMembers *ListMembersUseCase
+	Upload      *UploadUseCase
 }

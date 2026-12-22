@@ -6,7 +6,8 @@ import (
 )
 
 var (
-	ErrEventsTooClose = errors.New("events too close")
-	ErrSlugUsed       = domainevent.ErrSlugUsed
-	ErrEmptyUpdate    = domainevent.ErrEmptyUpdate
+	ErrEventsTooClose       = errors.New("events too close")
+	ErrSlugUsed             = domainevent.ErrSlugUsed
+	ErrEmptyUpdate          = domainevent.ErrEmptyUpdate
+	ErrStorageLimitExceeded = errors.New("event storage limit exceeded")
 )
