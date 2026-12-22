@@ -288,3 +288,17 @@ func (r EventRepository) AddAttachment(ctx context.Context, eventID, attID, now 
 	}
 	return nil
 }
+
+func (r EventRepository) HasAttachment(ctx context.Context, eventID, attachmentID int64) (bool, error) {
+	var exists int
+	err := r.db.WithContext(ctx).
+		Model(&eventAttachmentModel{}).
+		Select("1").
+		Where("event_id = ? AND attachment_id = ?", eventID, attachmentID).
+		Limit(1).
+		Scan(&exists).Error
+	if err != nil {
+		return false, fmt.Errorf("check attachment %d on event %d: %w", attachmentID, eventID, err)
+	}
+	return exists == 1, nil
+}
