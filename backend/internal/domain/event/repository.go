@@ -19,4 +19,5 @@ type Repository interface {
 	AddMemberSafe(ctx context.Context, member *Member) error
 	DeleteMember(ctx context.Context, eventID, memberID int64) error
 	AddAttachment(ctx context.Context, eventID, attID, now int64) error
+	HasAttachment(ctx context.Context, eventID, attachmentID int64) (bool, error)
 }
