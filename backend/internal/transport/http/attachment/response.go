@@ -28,6 +28,6 @@ func FromAttachmentDomain(a *attachment.Attachment, baseURL string) *AttachmentR
 		URL:        baseURL + a.StorageKey,
 		SizeBytes:  a.SizeBytes,
 		ExifStatus: string(a.ExifStatus),
-		UploadedAt: a.UpdatedAt.UTC().Format(time.RFC3339),
+		UploadedAt: a.CreatedAt.UTC().Format(time.RFC3339),
 	}
 }

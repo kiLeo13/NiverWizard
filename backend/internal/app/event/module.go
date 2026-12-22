@@ -7,4 +7,5 @@ type UseCases struct {
 	ListMembers      *ListMembersUseCase
 	Upload           *UploadUseCase
 	DeleteAttachment *DeleteAttachmentUseCase
+	ListAttachments  *ListAttachmentsUseCase
 }

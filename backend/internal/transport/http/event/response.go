@@ -140,6 +140,27 @@ func fromMemberListUserView(view appevent.MemberListUserView) *httpuser.UserResp
 	}
 }
 
+type eventGalleryListResponse struct {
+	Attachments []*GalleryAttachmentResponse `json:"attachments"`
+	HasMore     bool                         `json:"has_more"`
+}
+
+func fromGalleryListDomain(o *appevent.ListAttachmentsOutput, baseURL string) *eventGalleryListResponse {
+	if o == nil {
+		return nil
+	}
+
+	items := make([]*GalleryAttachmentResponse, len(o.Attachments))
+	for i, att := range o.Attachments {
+		items[i] = fromGalleryAttachmentDomain(att, baseURL)
+	}
+
+	return &eventGalleryListResponse{
+		Attachments: items,
+		HasMore:     o.HasMore,
+	}
+}
+
 func buildEmbedURL(l *event.Location) string {
 	q := buildLocationQuery(l)
 	if q == "" {

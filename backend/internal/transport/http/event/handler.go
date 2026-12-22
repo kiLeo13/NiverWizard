@@ -258,5 +258,28 @@ func (h *EventHandler) DeleteAttachment(c *echo.Context) error {
 }
 
 func (h *EventHandler) ListAttachments(c *echo.Context) error {
-	return nil
+	principal, ok := middleware.PrincipalFromContext(c)
+	if !ok {
+		return echo.ErrUnauthorized
+	}
+
+	req := eventGalleryListRequest{Limit: 20}
+	if err := c.Bind(&req); err != nil {
+		return err
+	}
+	if err := c.Validate(req); err != nil {
+		return err
+	}
+
+	result, err := h.events.ListAttachments.Execute(c.Request().Context(), &appevent.ListAttachmentsInput{
+		Namespace:   req.Namespace,
+		EventSlug:   req.EventSlug,
+		Limit:       req.Limit,
+		AfterID:     req.After,
+		RequesterID: principal.User.ID,
+	})
+	if err != nil {
+		return err
+	}
+	return c.JSON(http.StatusOK, fromGalleryListDomain(result, h.cdnBaseURL))
 }
