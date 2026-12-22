@@ -13,8 +13,9 @@ RUN go mod download
 COPY . .
 
 RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} CGO_ENABLED=${CGO_ENABLED} \
-    go build -trimpath -ldflags="-s -w" -o /app/server ./cmd/api && \
-    GOOS=${TARGETOS} GOARCH=${TARGETARCH} CGO_ENABLED=${CGO_ENABLED} \
+    go build -trimpath -ldflags="-s -w" -o /app/server ./cmd/api
+
+RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} CGO_ENABLED=${CGO_ENABLED} \
     go build -trimpath -ldflags="-s -w" -o /app/cli ./cmd/cli
 
 FROM gcr.io/distroless/base-debian13:nonroot
