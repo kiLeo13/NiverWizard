@@ -1,9 +1,10 @@
 package event
 
 type UseCases struct {
-	Create      *CreateUseCase
-	Update      *UpdateUseCase
-	List        *ListUseCase
-	ListMembers *ListMembersUseCase
-	Upload      *UploadUseCase
+	Create           *CreateUseCase
+	Update           *UpdateUseCase
+	List             *ListUseCase
+	ListMembers      *ListMembersUseCase
+	Upload           *UploadUseCase
+	DeleteAttachment *DeleteAttachmentUseCase
 }

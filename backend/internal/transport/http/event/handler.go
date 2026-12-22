@@ -233,7 +233,28 @@ func (h *EventHandler) CreateAttachment(c *echo.Context) error {
 }
 
 func (h *EventHandler) DeleteAttachment(c *echo.Context) error {
-	return nil
+	principal, ok := middleware.PrincipalFromContext(c)
+	if !ok {
+		return echo.ErrUnauthorized
+	}
+
+	eventID, err := strconv.ParseInt(c.Param("event_id"), 10, 64)
+	if err != nil || eventID < 1 {
+		return echo.ErrBadRequest
+	}
+	attachmentID, err := strconv.ParseInt(c.Param("att_id"), 10, 64)
+	if err != nil || attachmentID < 1 {
+		return echo.ErrBadRequest
+	}
+
+	if err = h.events.DeleteAttachment.Execute(c.Request().Context(), &appevent.DeleteAttachmentInput{
+		ActorID:      principal.User.ID,
+		EventID:      eventID,
+		AttachmentID: attachmentID,
+	}); err != nil {
+		return err
+	}
+	return c.NoContent(http.StatusNoContent)
 }
 
 func (h *EventHandler) ListAttachments(c *echo.Context) error {

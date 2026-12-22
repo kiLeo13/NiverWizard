@@ -137,16 +137,17 @@ func buildHTTPDeps(
 	attachmentService := attachment.NewService(attachmentRepo, store, ids, logger)
 
 	return &httptransport.Dependencies{
-		Users:       userService,
-		Auth:        &auth.UseCases{Login: auth.NewLoginUseCase(userService, sessService)},
-		Sessions:    sessService,
-		Event:       eventService,
-		Attachments: event.NewUploadUseCase(eventRepo, attachmentService, logger),
+		Users:    userService,
+		Auth:     &auth.UseCases{Login: auth.NewLoginUseCase(userService, sessService)},
+		Sessions: sessService,
+		Event:    eventService,
 		Events: &event.UseCases{
-			Create:      event.NewCreateUseCase(eventService, eventRepo),
-			Update:      event.NewUpdateUseCase(eventService),
-			List:        event.NewListUseCase(eventService, userRepo),
-			ListMembers: event.NewListMembersUseCase(eventRepo, eventRepo, userRepo),
+			Create:           event.NewCreateUseCase(eventService, eventRepo),
+			Update:           event.NewUpdateUseCase(eventService),
+			List:             event.NewListUseCase(eventService, userRepo),
+			ListMembers:      event.NewListMembersUseCase(eventRepo, eventRepo, userRepo),
+			Upload:           event.NewUploadUseCase(eventRepo, attachmentService, logger),
+			DeleteAttachment: event.NewDeleteAttachmentUseCase(eventRepo, attachmentService),
 		},
 		Location: &location.UseCases{
 			PlaceSearch: location.NewSearchPlacesUseCase(searcher),
