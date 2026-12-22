@@ -33,7 +33,7 @@ declare module '@tanstack/react-router' {
 }
 
 async function enableMocking() {
-  if (!import.meta.env.DEV) return
+  if (!import.meta.env.DEV || import.meta.env.VITE_ENABLE_MSW !== 'true') return
 
   const { worker } = await import('./api/mocks/browser')
 
