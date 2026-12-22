@@ -2,7 +2,6 @@ package attachment
 
 import (
 	"context"
-	"encoding/hex"
 	"fmt"
 	"io"
 	"log/slog"
@@ -10,7 +9,6 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
-	"uuid"
 )
 
 type UploadInput struct {
@@ -92,9 +90,4 @@ func (s *Service) Delete(ctx context.Context, id int64) error {
 		return fmt.Errorf("delete attachment from blobstore: %w", err)
 	}
 	return nil
-}
-
-func newStrippedUUIDv4() string {
-	id := uuid.New()
-	return hex.EncodeToString(id[:])
 }
