@@ -274,10 +274,12 @@ func (s *Service) AddMember(ctx context.Context, params *MemberToggleParams) err
 	}
 
 	now := time.Now().UTC()
+	isPast := ev.StartsAt.Before(now)
+	role := s.resolveRole(isPast)
 	m := &Member{
 		EventID:    ev.ID,
 		UserID:     params.MemberID,
-		Role:       RoleMember,
+		Role:       role,
 		RSVPStatus: StatusPending,
 		AddedAt:    now,
 	}
@@ -311,4 +313,11 @@ func (s *Service) RemoveMember(ctx context.Context, params *MemberToggleParams) 
 		return fmt.Errorf("remove member event: %w", err)
 	}
 	return nil
+}
+
+func (s *Service) resolveRole(isPast bool) Role {
+	if isPast {
+		return RoleViewer
+	}
+	return RoleMember
 }
