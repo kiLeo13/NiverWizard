@@ -62,6 +62,26 @@ func (r *AttachmentRepository) ListPendingExif(ctx context.Context, limit int) (
 	return items, nil
 }
 
+func (r *AttachmentRepository) ListByEvent(ctx context.Context, eventID int64, limit int, afterID int64) ([]*attachment.Attachment, error) {
+	var models []*AttachmentModel
+	err := r.db.WithContext(ctx).
+		Model(&AttachmentModel{}).
+		Joins("INNER JOIN event_attachments ea ON ea.attachment_id = attachments.id").
+		Where("ea.event_id = ? AND attachments.id > ?", eventID, afterID).
+		Order("attachments.id ASC").
+		Limit(limit).
+		Find(&models).Error
+	if err != nil {
+		return nil, fmt.Errorf("list attachments for event %d: %w", eventID, err)
+	}
+
+	items := make([]*attachment.Attachment, len(models))
+	for i := range models {
+		items[i] = models[i].toDomain()
+	}
+	return items, nil
+}
+
 func (r *AttachmentRepository) Update(ctx context.Context, a *attachment.Attachment) error {
 	if a == nil {
 		return errNilAttachmentProvided
