@@ -15,12 +15,13 @@ import (
 )
 
 type Dependencies struct {
-	Users    *user.Service
-	Sessions *session.Service
-	Location *location.UseCases
-	Events   *appevent.UseCases
-	Event    *event.Service
-	Auth     *auth.UseCases
+	Users       *user.Service
+	Sessions    *session.Service
+	Location    *location.UseCases
+	Events      *appevent.UseCases
+	Event       *event.Service
+	Auth        *auth.UseCases
+	Attachments *appevent.UploadUseCase
 }
 
 func NewServer(cfg config.HTTPConfig, logger *slog.Logger, deps *Dependencies) (*echo.Echo, error) {

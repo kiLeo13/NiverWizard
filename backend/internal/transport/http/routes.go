@@ -15,11 +15,11 @@ import (
 func registerRoutes(e *echo.Echo, cfg config.HTTPConfig, deps *Dependencies) {
 	userHandler := httpuser.NewUserHandler(deps.Users)
 	authHandler := httpauth.NewHandler(deps.Sessions, deps.Auth.Login)
-	eventHandler := httpevent.NewEventHandler(deps.Events, deps.Event)
+	eventHandler := httpevent.NewEventHandler(deps.Events, deps.Event, cfg.CDNBaseURL)
 	locationHandler := httplocation.NewHandler(deps.Location.PostalCodes, deps.Location.PlaceSearch)
 
 	textLimit := middleware.BodyLimit(cfg.MaxTextBodyBytes)
-	//blobLimit := middleware.BodyLimit(cfg.MaxMultipartBodyBytes)
+	blobLimit := middleware.BodyLimit(cfg.MaxMultipartBodyBytes)
 	reqSession := authmw.RequireSession(deps.Sessions, deps.Users)
 
 	// Public endpoints
@@ -42,9 +42,12 @@ func registerRoutes(e *echo.Echo, cfg config.HTTPConfig, deps *Dependencies) {
 	protected.DELETE("/events/:event_id", eventHandler.Delete)
 	protected.PUT("/events/:event_id/members/:member_id", eventHandler.AddMember)
 	protected.DELETE("/events/:event_id/members/:member_id", eventHandler.RemoveMember)
+	protected.POST("/events/:event_id/attachments", eventHandler.CreateAttachment, blobLimit)
+	protected.DELETE("/events/:event_id/attachments/:att_id", eventHandler.DeleteAttachment)
 
 	protected.GET("/namespaces/:namespace/events", eventHandler.ListByNamespace)
 	protected.GET("/namespaces/:namespace/events/:slug/members", eventHandler.ListMembers)
+	protected.GET("/namespaces/:namespace/events/:slug/attachments", eventHandler.ListAttachments)
 
 	protected.GET("/locations/search", locationHandler.SearchPlace)
 	protected.GET("/locations/cep/:cep", locationHandler.FindByCEP)

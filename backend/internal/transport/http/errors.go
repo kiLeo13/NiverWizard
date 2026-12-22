@@ -25,6 +25,7 @@ const (
 	errCodeForbidden        = "FORBIDDEN"
 	errCodeConflict         = "CONFLICT"
 	errCodeMethodNotAllowed = "METHOD_NOT_ALLOWED"
+	errCodePayloadTooLarge  = "PAYLOAD_TOO_LARGE"
 	errCodeEventIsDraft     = "EVENT_IS_DRAFT"
 	errCodeInternalServer   = "INTERNAL_SERVER_ERROR"
 )
@@ -81,6 +82,12 @@ func (h *errorHandler) resolve(lang string, err error) *apiError {
 	}
 
 	switch {
+	case errors.Is(err, appevent.ErrStorageLimitExceeded):
+		return &apiError{
+			status:  nethttp.StatusRequestEntityTooLarge,
+			code:    errCodePayloadTooLarge,
+			message: h.bundle.T(lang, "error.gallery_capacity_out"),
+		}
 	case errors.Is(err, domainevent.ErrEventIsDraft):
 		return &apiError{
 			status:  nethttp.StatusConflict,

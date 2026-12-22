@@ -6,15 +6,26 @@ import (
 	appevent "niverwizard/internal/app/event"
 	"niverwizard/internal/domain/event"
 	"niverwizard/internal/transport/http/middleware"
+	"strconv"
+	"strings"
 )
 
 type EventHandler struct {
-	events  *appevent.UseCases
-	service *event.Service
+	events     *appevent.UseCases
+	service    *event.Service
+	cdnBaseURL string
 }
 
-func NewEventHandler(events *appevent.UseCases, service *event.Service) *EventHandler {
-	return &EventHandler{events: events, service: service}
+func NewEventHandler(
+	events *appevent.UseCases,
+	service *event.Service,
+	cdnBaseURL string,
+) *EventHandler {
+	return &EventHandler{
+		events:     events,
+		service:    service,
+		cdnBaseURL: cdnBaseURL,
+	}
 }
 
 func (h *EventHandler) Create(c *echo.Context) error {
@@ -185,4 +196,46 @@ func (h *EventHandler) ListMembers(c *echo.Context) error {
 		return err
 	}
 	return c.JSON(http.StatusOK, fromMemberListView(view))
+}
+
+func (h *EventHandler) CreateAttachment(c *echo.Context) error {
+	principal, ok := middleware.PrincipalFromContext(c)
+	if !ok {
+		return echo.ErrUnauthorized
+	}
+
+	eventID, err := strconv.ParseInt(c.Param("event_id"), 10, 64)
+	if err != nil || eventID < 1 {
+		return echo.ErrBadRequest
+	}
+
+	filename := strings.TrimSpace(c.Request().Header.Get("X-Filename"))
+	contentType := strings.TrimSpace(c.Request().Header.Get("Content-Type"))
+	if filename == "" || contentType == "" || c.Request().ContentLength == 0 {
+		return echo.ErrBadRequest
+	}
+	if c.Request().ContentLength < 0 {
+		return echo.NewHTTPError(http.StatusLengthRequired, http.StatusText(http.StatusLengthRequired))
+	}
+
+	created, err := h.events.Upload.Execute(c.Request().Context(), &appevent.UploadInput{
+		ActorID:     principal.User.ID,
+		EventID:     eventID,
+		Filename:    filename,
+		ContentType: contentType,
+		SizeBytes:   c.Request().ContentLength,
+		Reader:      c.Request().Body,
+	})
+	if err != nil {
+		return err
+	}
+	return c.JSON(http.StatusCreated, fromGalleryAttachmentDomain(created, h.cdnBaseURL))
+}
+
+func (h *EventHandler) DeleteAttachment(c *echo.Context) error {
+	return nil
+}
+
+func (h *EventHandler) ListAttachments(c *echo.Context) error {
+	return nil
 }
