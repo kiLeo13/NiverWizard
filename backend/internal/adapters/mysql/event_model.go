@@ -81,10 +81,10 @@ func fromEventDomain(ev *event.Event) (*eventModel, error) {
 		draft = *ev.IsDraft
 	}
 
-    var maxStorage int64
-    if ev.MaxStorageBytes != nil {
-        maxStorage = *ev.MaxStorageBytes
-    }
+	var maxStorage int64
+	if ev.MaxStorageBytes != nil {
+		maxStorage = *ev.MaxStorageBytes
+	}
 
 	return &eventModel{
 		ID:              ev.ID,
@@ -163,4 +163,14 @@ func fromEventLocationDomain(ev *event.Event) *eventLocationModel {
 		Number:       ev.Location.Address.Number,
 		ZipCode:      ev.Location.Address.ZipCode,
 	}
+}
+
+type eventAttachmentModel struct {
+	EventID      int64 `gorm:"column:event_id;primary_key"`
+	AttachmentID int64 `gorm:"column:attachment_id;primary_key"`
+	CreatedAt    int64 `gorm:"column:created_at"`
+}
+
+func (*eventAttachmentModel) TableName() string {
+	return "event_attachments"
 }

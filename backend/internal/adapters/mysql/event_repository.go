@@ -261,3 +261,30 @@ func (r EventRepository) DeleteMember(ctx context.Context, eventID, memberID int
 	}
 	return nil
 }
+
+func (r EventRepository) UsedStorageBytes(ctx context.Context, eventID int64) (int64, error) {
+	var total int64
+	err := r.db.WithContext(ctx).
+		Table("event_attachments ea").
+		Select("COALESCE(SUM(a.size_bytes), 0)").
+		Joins("INNER JOIN attachments a ON a.id = ea.attachment_id").
+		Where("ea.event_id = ?", eventID).
+		Scan(&total).Error
+	if err != nil {
+		return 0, fmt.Errorf("sum used storage bytes for event %d: %w", eventID, err)
+	}
+	return total, nil
+}
+
+func (r EventRepository) AddAttachment(ctx context.Context, eventID, attID, now int64) error {
+	link := &eventAttachmentModel{
+		EventID:      eventID,
+		AttachmentID: attID,
+		CreatedAt:    now,
+	}
+
+	if err := r.db.WithContext(ctx).Create(link).Error; err != nil {
+		return fmt.Errorf("link attachment %d to event %d: %w", attID, eventID, err)
+	}
+	return nil
+}
