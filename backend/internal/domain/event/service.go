@@ -222,6 +222,7 @@ func (s *Service) Delete(ctx context.Context, actorID, eventID int64) error {
 		return ErrNotFound
 	}
 
+    // Trusting the db with my life that `CASCADE` will do its job
 	err = s.repo.DeleteByID(ctx, ev.ID)
 	if err != nil {
 		return fmt.Errorf("delete event: %w", err)
