@@ -65,6 +65,9 @@ func New(bundle *i18n.Bundle) (*Validator, error) {
 	if err := registerCustomTranslations(v, bundle); err != nil {
 		return nil, fmt.Errorf("register custom translations: %w", err)
 	}
+	if err := registerAliasTranslations(v, bundle); err != nil {
+		return nil, fmt.Errorf("register alias translations: %w", err)
+	}
 
 	return &Validator{validate: v, bundle: bundle}, nil
 }
