@@ -12,7 +12,7 @@ import (
 	httplocation "niverwizard/internal/transport/http/location"
 )
 
-const overviewMaxChars = 50_000
+const overviewMaxChars = 12_000
 
 type patchField[T any] struct {
 	Present bool
