@@ -20,7 +20,7 @@ func NewEventRepository(db *gorm.DB) *EventRepository {
 	return &EventRepository{db: db}
 }
 
-func (r EventRepository) Create(ctx context.Context, e *event.Event) (*event.Event, error) {
+func (r *EventRepository) Create(ctx context.Context, e *event.Event) (*event.Event, error) {
 	if e == nil {
 		return nil, errNilEventProvided
 	}
@@ -40,7 +40,7 @@ func (r EventRepository) Create(ctx context.Context, e *event.Event) (*event.Eve
 	return created, nil
 }
 
-func (r EventRepository) Update(ctx context.Context, e *event.Event) error {
+func (r *EventRepository) Update(ctx context.Context, e *event.Event) error {
 	if e == nil {
 		return errNilEventProvided
 	}
@@ -86,7 +86,7 @@ func (r EventRepository) Update(ctx context.Context, e *event.Event) error {
 	return nil
 }
 
-func (r EventRepository) HasEventsWithinWindow(ctx context.Context, ownerID int64, startsAt time.Time, window time.Duration) (bool, error) {
+func (r *EventRepository) HasEventsWithinWindow(ctx context.Context, ownerID int64, startsAt time.Time, window time.Duration) (bool, error) {
 	if window < 0 {
 		window = -window
 	}
@@ -107,7 +107,7 @@ func (r EventRepository) HasEventsWithinWindow(ctx context.Context, ownerID int6
 	return exists == 1, nil
 }
 
-func (r EventRepository) HasEventWithSlug(ctx context.Context, ownerID int64, slug string) (bool, error) {
+func (r *EventRepository) HasEventWithSlug(ctx context.Context, ownerID int64, slug string) (bool, error) {
 	var exists int
 	err := r.db.WithContext(ctx).
 		Model(&eventModel{}).
@@ -121,7 +121,7 @@ func (r EventRepository) HasEventWithSlug(ctx context.Context, ownerID int64, sl
 	return exists == 1, nil
 }
 
-func (r EventRepository) FindByOwnerAndSlug(ctx context.Context, ownerID int64, slug string) (*event.Event, error) {
+func (r *EventRepository) FindByOwnerAndSlug(ctx context.Context, ownerID int64, slug string) (*event.Event, error) {
 	var model eventModel
 	err := r.db.WithContext(ctx).
 		Where("owner_id = ? AND slug = ?", ownerID, slug).
@@ -140,7 +140,7 @@ func (r EventRepository) FindByOwnerAndSlug(ctx context.Context, ownerID int64, 
 	return found, nil
 }
 
-func (r EventRepository) ExistsEventMember(ctx context.Context, eventID, userID int64) (bool, error) {
+func (r *EventRepository) ExistsEventMember(ctx context.Context, eventID, userID int64) (bool, error) {
 	var exists int
 	err := r.db.WithContext(ctx).
 		Model(&eventMemberModel{}).
@@ -154,7 +154,7 @@ func (r EventRepository) ExistsEventMember(ctx context.Context, eventID, userID 
 	return exists == 1, nil
 }
 
-func (r EventRepository) ListPresent(ctx context.Context, ownerID, memberID, afterID int64, limit int, includeDrafts bool) ([]*event.Event, error) {
+func (r *EventRepository) ListPresent(ctx context.Context, ownerID, memberID, afterID int64, limit int, includeDrafts bool) ([]*event.Event, error) {
 	isMemberSubquery := r.db.
 		Table("event_members em").
 		Select("1").
@@ -187,7 +187,7 @@ func (r EventRepository) ListPresent(ctx context.Context, ownerID, memberID, aft
 	return events, nil
 }
 
-func (r EventRepository) FindByID(ctx context.Context, eventID int64) (*event.Event, error) {
+func (r *EventRepository) FindByID(ctx context.Context, eventID int64) (*event.Event, error) {
 	var model eventModel
 	err := r.db.WithContext(ctx).
 		Preload("Location").
@@ -207,7 +207,7 @@ func (r EventRepository) FindByID(ctx context.Context, eventID int64) (*event.Ev
 	return found, nil
 }
 
-func (r EventRepository) DeleteByID(ctx context.Context, eventID int64) error {
+func (r *EventRepository) DeleteByID(ctx context.Context, eventID int64) error {
 	err := r.db.WithContext(ctx).
 		Where("id = ?", eventID).
 		Delete(&eventModel{}).Error
@@ -217,7 +217,7 @@ func (r EventRepository) DeleteByID(ctx context.Context, eventID int64) error {
 	return nil
 }
 
-func (r EventRepository) AddMemberSafe(ctx context.Context, member *event.Member) error {
+func (r *EventRepository) AddMemberSafe(ctx context.Context, member *event.Member) error {
 	model := fromEventMemberDomain(member)
 
 	err := r.db.WithContext(ctx).
@@ -232,7 +232,7 @@ func (r EventRepository) AddMemberSafe(ctx context.Context, member *event.Member
 	return nil
 }
 
-func (r EventRepository) ListMembers(ctx context.Context, eventID int64) ([]*appevent.MemberListItemView, error) {
+func (r *EventRepository) ListMembers(ctx context.Context, eventID int64) ([]*appevent.MemberListItemView, error) {
 	var models []*eventMemberModel
 	err := r.db.WithContext(ctx).
 		Preload("User").
@@ -253,7 +253,7 @@ func (r EventRepository) ListMembers(ctx context.Context, eventID int64) ([]*app
 	return views, nil
 }
 
-func (r EventRepository) DeleteMember(ctx context.Context, eventID, memberID int64) error {
+func (r *EventRepository) DeleteMember(ctx context.Context, eventID, memberID int64) error {
 	err := r.db.WithContext(ctx).
 		Where("event_id = ? AND user_id = ?", eventID, memberID).
 		Delete(&eventMemberModel{}).Error
@@ -263,7 +263,7 @@ func (r EventRepository) DeleteMember(ctx context.Context, eventID, memberID int
 	return nil
 }
 
-func (r EventRepository) UsedStorageBytes(ctx context.Context, eventID int64) (int64, error) {
+func (r *EventRepository) UsedStorageBytes(ctx context.Context, eventID int64) (int64, error) {
 	var total int64
 	err := r.db.WithContext(ctx).
 		Table("event_attachments ea").
@@ -277,7 +277,7 @@ func (r EventRepository) UsedStorageBytes(ctx context.Context, eventID int64) (i
 	return total, nil
 }
 
-func (r EventRepository) AddAttachment(ctx context.Context, eventID, attID, now int64) error {
+func (r *EventRepository) AddAttachment(ctx context.Context, eventID, attID, now int64) error {
 	link := &eventAttachmentModel{
 		EventID:      eventID,
 		AttachmentID: attID,
@@ -290,7 +290,7 @@ func (r EventRepository) AddAttachment(ctx context.Context, eventID, attID, now 
 	return nil
 }
 
-func (r EventRepository) HasAttachment(ctx context.Context, eventID, attachmentID int64) (bool, error) {
+func (r *EventRepository) HasAttachment(ctx context.Context, eventID, attachmentID int64) (bool, error) {
 	var exists int
 	err := r.db.WithContext(ctx).
 		Model(&eventAttachmentModel{}).
