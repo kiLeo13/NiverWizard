@@ -319,6 +319,7 @@ func (s *Service) AddMember(ctx context.Context, params *MemberToggleParams) err
 		Role:       role,
 		RSVPStatus: StatusPending,
 		AddedAt:    now,
+		UpdatedAt:  now,
 	}
 
 	err = s.repo.AddMemberSafe(ctx, m)
@@ -371,6 +372,8 @@ func (s *Service) UpdateMember(ctx context.Context, params *UpdateMemberParams) 
 		return nil, fmt.Errorf("find event: %w", err)
 	}
 
+	now := time.Now().UTC()
+	m.UpdatedAt = now
 	if params.RSVPStatus != nil {
 		m.RSVPStatus = RSVPStatus(*params.RSVPStatus)
 	}

@@ -101,6 +101,7 @@ type eventMemberResponse struct {
 	Role       string `json:"role"`
 	RSVPStatus string `json:"rsvp_status"`
 	AddedAt    string `json:"added_at"`
+	UpdatedAt  string `json:"updated_at"`
 }
 
 func fromMemberDomain(m *event.Member) *eventMemberResponse {
@@ -113,6 +114,7 @@ func fromMemberDomain(m *event.Member) *eventMemberResponse {
 		Role:       string(m.Role),
 		RSVPStatus: string(m.RSVPStatus),
 		AddedAt:    m.AddedAt.UTC().Format(time.RFC3339),
+		UpdatedAt:  m.UpdatedAt.UTC().Format(time.RFC3339),
 	}
 }
 

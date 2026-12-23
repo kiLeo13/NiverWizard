@@ -30,6 +30,7 @@ type MemberListItemView struct {
 	Role       domainevent.Role
 	RSVPStatus domainevent.RSVPStatus
 	AddedAt    time.Time
+	UpdatedAt  time.Time
 	User       MemberListUserView
 }
 

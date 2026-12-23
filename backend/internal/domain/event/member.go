@@ -24,6 +24,7 @@ type Member struct {
 	Role       Role
 	RSVPStatus RSVPStatus
 	AddedAt    time.Time
+	UpdatedAt  time.Time
 }
 
 func (m *Member) CanAddMembers() bool {

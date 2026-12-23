@@ -15,6 +15,7 @@ type eventMemberModel struct {
 	Role       event.Role       `gorm:"column:role"`
 	RSVPStatus event.RSVPStatus `gorm:"column:rsvp_status"`
 	AddedAt    int64            `gorm:"column:added_at"`
+	UpdatedAt  int64            `gorm:"column:updated_at"`
 
 	User *UserModel `gorm:"foreignKey:UserID;references:ID"`
 }
@@ -58,10 +59,13 @@ func (m *eventMemberModel) toMemberListView() (*appevent.MemberListItemView, err
 
 	return &appevent.MemberListItemView{
 		EventID:    m.EventID,
+		UserID:     m.UserID,
 		Role:       m.Role,
 		RSVPStatus: m.RSVPStatus,
 		AddedAt:    time.UnixMilli(m.AddedAt).UTC(),
-		User:       toMemberListUserView(m.User),
+		UpdatedAt:  time.UnixMilli(m.UpdatedAt).UTC(),
+
+		User: toMemberListUserView(m.User),
 	}, nil
 }
 
