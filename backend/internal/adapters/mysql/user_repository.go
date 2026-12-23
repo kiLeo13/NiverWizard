@@ -41,6 +41,7 @@ func (r *UserRepository) ExistsByUsername(ctx context.Context, username string) 
 	err := r.db.WithContext(ctx).
 		Model(&UserModel{}).
 		Select("1").
+		Where("deleted_at IS NULL").
 		Where("username = ?", username).
 		Limit(1).
 		Scan(&exists).
@@ -61,6 +62,7 @@ func (r *UserRepository) Update(ctx context.Context, u *user.User) (*user.User, 
 	result := r.db.WithContext(ctx).
 		Model(&UserModel{}).
 		Where("id = ?", u.ID).
+		Where("deleted_at IS NULL").
 		Select("*").
 		Omit("id", "created_at").
 		Updates(model)
@@ -78,6 +80,7 @@ func (r *UserRepository) Update(ctx context.Context, u *user.User) (*user.User, 
 func (r *UserRepository) findOneUser(ctx context.Context, query string, args ...any) (*user.User, error) {
 	var model UserModel
 	err := r.db.WithContext(ctx).
+		Where("deleted_at IS NULL").
 		Where(query, args...).
 		Take(&model).
 		Error
@@ -97,6 +100,7 @@ func (r *UserRepository) Search(ctx context.Context, query string, limit int, af
 	var models []*UserModel
 	err := r.db.WithContext(ctx).
 		Model(&UserModel{}).
+		Where("deleted_at IS NULL").
 		Where("id > ?", afterID).
 		Where("username LIKE ? OR display_name LIKE ?", pattern, pattern).
 		Order("id ASC").
