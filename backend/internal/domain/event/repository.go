@@ -8,6 +8,7 @@ import (
 type Repository interface {
 	Create(ctx context.Context, event *Event) (*Event, error)
 	Update(ctx context.Context, event *Event) error
+	UpdateMember(ctx context.Context, member *Member) error
 	HasEventsWithinWindow(ctx context.Context, ownerID int64, startsAt time.Time, window time.Duration) (bool, error)
 	HasEventWithSlug(ctx context.Context, ownerID int64, slug string) (bool, error)
 	FindByOwnerAndSlug(ctx context.Context, ownerID int64, slug string) (*Event, error)
@@ -18,6 +19,8 @@ type Repository interface {
 	DeleteByID(ctx context.Context, eventID int64) error
 	AddMemberSafe(ctx context.Context, member *Member) error
 	DeleteMember(ctx context.Context, eventID, memberID int64) error
+	FindMemberByID(ctx context.Context, eventID, memberID int64) (*Member, error)
 	AddAttachment(ctx context.Context, eventID, attID, now int64) error
+	FindByNamespaceAndSlug(ctx context.Context, namespace, slug string) (*Event, error)
 	HasAttachment(ctx context.Context, eventID, attachmentID int64) (bool, error)
 }

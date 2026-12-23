@@ -86,6 +86,24 @@ func (r *EventRepository) Update(ctx context.Context, e *event.Event) error {
 	return nil
 }
 
+func (r *EventRepository) UpdateMember(ctx context.Context, m *event.Member) error {
+	if m == nil {
+		return errNilEventProvided
+	}
+
+	model := fromEventMemberDomain(m)
+	err := r.db.WithContext(ctx).
+		Model(&eventMemberModel{}).
+		Where("event_id = ? AND user_id = ?", m.EventID, m.UserID).
+		Select("*").
+		Omit("id", "added_at").
+		Updates(model).Error
+	if err != nil {
+		return fmt.Errorf("update event member: %w", err)
+	}
+	return nil
+}
+
 func (r *EventRepository) HasEventsWithinWindow(ctx context.Context, ownerID int64, startsAt time.Time, window time.Duration) (bool, error) {
 	if window < 0 {
 		window = -window
@@ -277,6 +295,23 @@ func (r *EventRepository) UsedStorageBytes(ctx context.Context, eventID int64) (
 	return total, nil
 }
 
+func (r *EventRepository) FindByNamespaceAndSlug(ctx context.Context, namespace, slug string) (*event.Event, error) {
+	var model eventModel
+	err := r.db.WithContext(ctx).
+		Model(&eventModel{}).
+		Select("events.*").
+		Joins("INNER JOIN users u ON u.id = events.owner_id").
+		Where("u.username = ? AND events.slug = ? AND u.deleted_at IS NULL", namespace, slug).
+		Take(&model).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, event.ErrNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("find event %s/%s: %w", namespace, slug, err)
+	}
+	return model.toDomain()
+}
+
 func (r *EventRepository) AddAttachment(ctx context.Context, eventID, attID, now int64) error {
 	link := &eventAttachmentModel{
 		EventID:      eventID,
@@ -302,4 +337,18 @@ func (r *EventRepository) HasAttachment(ctx context.Context, eventID, attachment
 		return false, fmt.Errorf("check attachment %d on event %d: %w", attachmentID, eventID, err)
 	}
 	return exists == 1, nil
+}
+
+func (r *EventRepository) FindMemberByID(ctx context.Context, eventID, memberID int64) (*event.Member, error) {
+	var model eventMemberModel
+	err := r.db.WithContext(ctx).
+		Where("event_id = ? AND user_id = ?", eventID, memberID).
+		Take(&model).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, event.ErrMemberNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("find member by id: %w", err)
+	}
+	return model.toDomain(), nil
 }
