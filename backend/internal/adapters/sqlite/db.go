@@ -8,6 +8,7 @@ import (
 
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
+	_ "modernc.org/sqlite"
 )
 
 func Open(cfg config.DatabaseConfig) (*gorm.DB, error) {
@@ -15,8 +16,11 @@ func Open(cfg config.DatabaseConfig) (*gorm.DB, error) {
 		return nil, fmt.Errorf("create sqlite directory: %w", err)
 	}
 
-	dsn := fmt.Sprintf("file:%s?_fk=1", cfg.SQLitePath)
-	db, err := gorm.Open(sqlite.Open(dsn))
+	dsn := fmt.Sprintf("file:%s?_pragma=foreign_keys(1)", cfg.SQLitePath)
+	db, err := gorm.Open(sqlite.New(sqlite.Config{
+		DriverName: "sqlite",
+		DSN:        dsn,
+	}), &gorm.Config{})
 	if err != nil {
 		return nil, err
 	}

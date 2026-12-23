@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 
 	"github.com/go-sql-driver/mysql"
-	_ "github.com/mattn/go-sqlite3"
+	_ "modernc.org/sqlite"
 )
 
 // NewSQLDB opens a standard *sql.DB connection for running migrations.
@@ -22,8 +22,8 @@ func NewSQLDB(cfg config.DatabaseConfig) (*sql.DB, error) {
 		if err := os.MkdirAll(filepath.Dir(cfg.SQLitePath), 0o755); err != nil {
 			return nil, fmt.Errorf("create sqlite directory: %w", err)
 		}
-		driverName = "sqlite3"
-		dsn = fmt.Sprintf("file:%s?_fk=1", cfg.SQLitePath)
+		driverName = "sqlite"
+		dsn = fmt.Sprintf("file:%s?_pragma=foreign_keys(1)", cfg.SQLitePath)
 
 	case "mysql":
 		mysqlCfg := mysql.NewConfig()

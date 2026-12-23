@@ -3,7 +3,7 @@ LABEL maintainer="Leonardo"
 
 ARG TARGETOS="linux"
 ARG TARGETARCH="amd64"
-ARG CGO_ENABLED=1
+ARG CGO_ENABLED=0
 WORKDIR /src
 
 COPY go.mod go.sum ./
