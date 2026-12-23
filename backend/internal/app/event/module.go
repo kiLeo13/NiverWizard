@@ -8,4 +8,5 @@ type UseCases struct {
 	Upload           *UploadUseCase
 	DeleteAttachment *DeleteAttachmentUseCase
 	ListAttachments  *ListAttachmentsUseCase
+	Get              *GetUseCase
 }

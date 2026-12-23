@@ -20,6 +20,12 @@ type ListResult struct {
 	HasMore bool
 }
 
+type GetParams struct {
+	Slug    string
+	OwnerID int64
+	ActorID int64
+}
+
 type MemberToggleParams struct {
 	ActorID  int64
 	EventID  int64
@@ -251,6 +257,32 @@ func (s *Service) List(ctx context.Context, params *ListParams) (*ListResult, er
 		Events:  list,
 		HasMore: hasMore,
 	}, nil
+}
+
+func (s *Service) Get(ctx context.Context, params *GetParams) (*Event, error) {
+	ev, err := s.repo.FindByOwnerAndSlug(ctx, params.OwnerID, params.Slug)
+	if err != nil {
+		return nil, fmt.Errorf("find event: %w", err)
+	}
+
+	if ev.OwnerID == params.ActorID {
+		return ev, nil
+	}
+
+	isMember, err := s.repo.ExistsEventMember(ctx, ev.ID, params.ActorID)
+	if err != nil {
+		return nil, fmt.Errorf("check event membership: %w", err)
+	}
+	if !isMember {
+		return nil, ErrNotFound
+	}
+
+	if ev.IsDraft != nil && *ev.IsDraft {
+		return nil, ErrNotFound
+	}
+
+	s.obfuscateFields(ev)
+	return ev, nil
 }
 
 func (s *Service) AddMember(ctx context.Context, params *MemberToggleParams) error {
