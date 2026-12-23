@@ -19,7 +19,7 @@ func NewHandler(postalcodes *location.GetPostalCodeUseCase, places *location.Sea
 func (h *Handler) FindByCEP(c *echo.Context) error {
 	cep := c.Param("cep")
 
-	details, err := h.postalcodes.Execute(c.Request().Context(), &location.GetPostalCodeQuery{
+	details, err := h.postalcodes.Execute(c.Request().Context(), &location.GetPostalCodeInput{
 		PostalCode: location.PostalCode(cep),
 	})
 	if err != nil {
@@ -40,7 +40,7 @@ func (h *Handler) SearchPlace(c *echo.Context) error {
 		return err
 	}
 
-	results, err := h.places.Execute(c.Request().Context(), &location.SearchPlacesQuery{
+	results, err := h.places.Execute(c.Request().Context(), &location.SearchPlacesInput{
 		Query: req.Query,
 		Limit: req.Limit,
 	})

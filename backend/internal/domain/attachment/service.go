@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-type UploadInput struct {
+type UploadParams struct {
 	UploadedBy  int64
 	Filename    string
 	ContentType string
@@ -37,7 +37,7 @@ func NewService(repo Repository, store Blobstore, ids idgen.Generator, logger *s
 	}
 }
 
-func (s *Service) Upload(ctx context.Context, in *UploadInput) (*Attachment, error) {
+func (s *Service) Upload(ctx context.Context, in *UploadParams) (*Attachment, error) {
 	if in == nil || in.Reader == nil || in.Filename == "" {
 		return nil, ErrInvalidAttachment
 	}

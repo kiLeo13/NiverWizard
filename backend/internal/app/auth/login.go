@@ -14,7 +14,7 @@ var (
 	ErrAccountInactive    = errors.New("account is inactive")
 )
 
-type LoginCommand struct {
+type LoginInput struct {
 	Username  string
 	Password  string
 	UserAgent string
@@ -30,7 +30,7 @@ func NewLoginUseCase(users *user.Service, sessions *session.Service) *LoginUseCa
 	return &LoginUseCase{users: users, sessions: sessions}
 }
 
-func (uc *LoginUseCase) Execute(ctx context.Context, cmd *LoginCommand) (*session.IssuedSession, error) {
+func (uc *LoginUseCase) Execute(ctx context.Context, cmd *LoginInput) (*session.IssuedSession, error) {
 	u, err := uc.users.VerifyPassword(ctx, cmd.Username, cmd.Password)
 	if err != nil {
 		if errors.Is(err, user.ErrNotFound) || errors.Is(err, user.ErrInvalidPassword) {

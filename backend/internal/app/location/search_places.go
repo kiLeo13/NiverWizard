@@ -27,7 +27,7 @@ type PlaceCandidate struct {
 	Longitude    *float64
 }
 
-type SearchPlacesQuery struct {
+type SearchPlacesInput struct {
 	Query string
 	Limit int
 }
@@ -40,7 +40,7 @@ func NewSearchPlacesUseCase(searcher PlaceSearcher) *SearchPlacesUseCase {
 	return &SearchPlacesUseCase{searcher: searcher}
 }
 
-func (uc *SearchPlacesUseCase) Execute(ctx context.Context, q *SearchPlacesQuery) ([]*PlaceCandidate, error) {
+func (uc *SearchPlacesUseCase) Execute(ctx context.Context, q *SearchPlacesInput) ([]*PlaceCandidate, error) {
 	query := strings.TrimSpace(q.Query)
 	if query == "" {
 		return nil, ErrEmptyPlaceQuery

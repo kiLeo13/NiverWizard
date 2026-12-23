@@ -29,7 +29,7 @@ func (h *Handler) CreateSession(c *echo.Context) error {
 		return err
 	}
 
-	sess, err := h.login.Execute(c.Request().Context(), &auth.LoginCommand{
+	sess, err := h.login.Execute(c.Request().Context(), &auth.LoginInput{
 		Username:  req.Username,
 		Password:  req.Password,
 		UserAgent: c.Request().UserAgent(),

@@ -63,7 +63,7 @@ func (uc *UploadUseCase) Execute(ctx context.Context, in *UploadInput) (*attachm
 		return nil, ErrStorageLimitExceeded
 	}
 
-	att, err := uc.service.Upload(ctx, &attachment.UploadInput{
+	att, err := uc.service.Upload(ctx, &attachment.UploadParams{
 		UploadedBy:  in.ActorID,
 		Filename:    in.Filename,
 		ContentType: in.ContentType,

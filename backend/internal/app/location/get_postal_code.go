@@ -34,7 +34,7 @@ type PostalCodeDetails struct {
 	Complement   string
 }
 
-type GetPostalCodeQuery struct {
+type GetPostalCodeInput struct {
 	PostalCode PostalCode
 }
 
@@ -46,7 +46,7 @@ func NewGetPostalCodeUseCase(finder PostalCodeFinder) *GetPostalCodeUseCase {
 	return &GetPostalCodeUseCase{finder: finder}
 }
 
-func (uc *GetPostalCodeUseCase) Execute(ctx context.Context, q *GetPostalCodeQuery) (*PostalCodeDetails, error) {
+func (uc *GetPostalCodeUseCase) Execute(ctx context.Context, q *GetPostalCodeInput) (*PostalCodeDetails, error) {
 	cep := normalizeCEP(q.PostalCode)
 	if len(cep) != postalCodeLength {
 		return nil, ErrInvalidPostalCode

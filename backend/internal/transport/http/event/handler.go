@@ -187,7 +187,7 @@ func (h *EventHandler) ListMembers(c *echo.Context) error {
 		return err
 	}
 
-	view, err := h.events.ListMembers.Execute(c.Request().Context(), &appevent.MemberListParams{
+	view, err := h.events.ListMembers.Execute(c.Request().Context(), &appevent.ListMembersInput{
 		Namespace:   req.Namespace,
 		EventSlug:   req.EventSlug,
 		RequesterID: principal.User.ID,

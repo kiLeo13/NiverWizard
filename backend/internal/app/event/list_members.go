@@ -9,7 +9,7 @@ import (
 	"niverwizard/internal/domain/user"
 )
 
-type MemberListParams struct {
+type ListMembersInput struct {
 	Namespace   string
 	EventSlug   string
 	RequesterID int64
@@ -55,7 +55,7 @@ func NewListMembersUseCase(
 	return &ListMembersUseCase{eventRepo: eventRepo, reader: reader, userRepo: userRepo}
 }
 
-func (uc *ListMembersUseCase) Execute(ctx context.Context, params *MemberListParams) (*MemberListView, error) {
+func (uc *ListMembersUseCase) Execute(ctx context.Context, params *ListMembersInput) (*MemberListView, error) {
 	owner, err := uc.userRepo.FindByUsername(ctx, params.Namespace)
 	if err != nil {
 		return nil, fmt.Errorf("find event namespace: %w", err)
