@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-type EventHandler struct {
+type Handler struct {
 	events     *appevent.UseCases
 	service    *event.Service
 	cdnBaseURL string
@@ -20,15 +20,15 @@ func NewEventHandler(
 	events *appevent.UseCases,
 	service *event.Service,
 	cdnBaseURL string,
-) *EventHandler {
-	return &EventHandler{
+) *Handler {
+	return &Handler{
 		events:     events,
 		service:    service,
 		cdnBaseURL: cdnBaseURL,
 	}
 }
 
-func (h *EventHandler) Create(c *echo.Context) error {
+func (h *Handler) Create(c *echo.Context) error {
 	principal, ok := middleware.PrincipalFromContext(c)
 	if !ok {
 		return echo.ErrUnauthorized
@@ -51,7 +51,7 @@ func (h *EventHandler) Create(c *echo.Context) error {
 	return c.JSON(http.StatusOK, ev)
 }
 
-func (h *EventHandler) Update(c *echo.Context) error {
+func (h *Handler) Update(c *echo.Context) error {
 	principal, ok := middleware.PrincipalFromContext(c)
 	if !ok {
 		return echo.ErrUnauthorized
@@ -76,7 +76,7 @@ func (h *EventHandler) Update(c *echo.Context) error {
 	return c.JSON(http.StatusOK, fromEventDomain(updated))
 }
 
-func (h *EventHandler) Delete(c *echo.Context) error {
+func (h *Handler) Delete(c *echo.Context) error {
 	principal, ok := middleware.PrincipalFromContext(c)
 	if !ok {
 		return echo.ErrUnauthorized
@@ -97,7 +97,7 @@ func (h *EventHandler) Delete(c *echo.Context) error {
 	return c.NoContent(http.StatusNoContent)
 }
 
-func (h *EventHandler) ListByNamespace(c *echo.Context) error {
+func (h *Handler) ListByNamespace(c *echo.Context) error {
 	principal, ok := middleware.PrincipalFromContext(c)
 	if !ok {
 		return echo.ErrUnauthorized
@@ -123,7 +123,7 @@ func (h *EventHandler) ListByNamespace(c *echo.Context) error {
 	return c.JSON(http.StatusOK, fromListResultDomain(res))
 }
 
-func (h *EventHandler) GetByID(c *echo.Context) error {
+func (h *Handler) GetByID(c *echo.Context) error {
 	principal, ok := middleware.PrincipalFromContext(c)
 	if !ok {
 		return echo.ErrUnauthorized
@@ -148,7 +148,7 @@ func (h *EventHandler) GetByID(c *echo.Context) error {
 	return c.JSON(http.StatusOK, fromEventDomain(ev))
 }
 
-func (h *EventHandler) AddMember(c *echo.Context) error {
+func (h *Handler) AddMember(c *echo.Context) error {
 	principal, ok := middleware.PrincipalFromContext(c)
 	if !ok {
 		return echo.ErrUnauthorized
@@ -173,7 +173,7 @@ func (h *EventHandler) AddMember(c *echo.Context) error {
 	return c.NoContent(http.StatusNoContent)
 }
 
-func (h *EventHandler) RemoveMember(c *echo.Context) error {
+func (h *Handler) RemoveMember(c *echo.Context) error {
 	principal, ok := middleware.PrincipalFromContext(c)
 	if !ok {
 		return echo.ErrUnauthorized
@@ -198,7 +198,7 @@ func (h *EventHandler) RemoveMember(c *echo.Context) error {
 	return c.NoContent(http.StatusNoContent)
 }
 
-func (h *EventHandler) ListMembers(c *echo.Context) error {
+func (h *Handler) ListMembers(c *echo.Context) error {
 	principal, ok := middleware.PrincipalFromContext(c)
 	if !ok {
 		return echo.ErrUnauthorized
@@ -223,7 +223,7 @@ func (h *EventHandler) ListMembers(c *echo.Context) error {
 	return c.JSON(http.StatusOK, fromMemberListView(view))
 }
 
-func (h *EventHandler) CreateAttachment(c *echo.Context) error {
+func (h *Handler) CreateAttachment(c *echo.Context) error {
 	principal, ok := middleware.PrincipalFromContext(c)
 	if !ok {
 		return echo.ErrUnauthorized
@@ -257,7 +257,7 @@ func (h *EventHandler) CreateAttachment(c *echo.Context) error {
 	return c.JSON(http.StatusCreated, fromGalleryAttachmentDomain(created, h.cdnBaseURL))
 }
 
-func (h *EventHandler) DeleteAttachment(c *echo.Context) error {
+func (h *Handler) DeleteAttachment(c *echo.Context) error {
 	principal, ok := middleware.PrincipalFromContext(c)
 	if !ok {
 		return echo.ErrUnauthorized
@@ -282,7 +282,7 @@ func (h *EventHandler) DeleteAttachment(c *echo.Context) error {
 	return c.NoContent(http.StatusNoContent)
 }
 
-func (h *EventHandler) ListAttachments(c *echo.Context) error {
+func (h *Handler) ListAttachments(c *echo.Context) error {
 	principal, ok := middleware.PrincipalFromContext(c)
 	if !ok {
 		return echo.ErrUnauthorized

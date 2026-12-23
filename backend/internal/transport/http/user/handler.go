@@ -8,15 +8,15 @@ import (
 	"strings"
 )
 
-type UserHandler struct {
+type Handler struct {
 	service *user.Service
 }
 
-func NewUserHandler(service *user.Service) *UserHandler {
-	return &UserHandler{service: service}
+func NewUserHandler(service *user.Service) *Handler {
+	return &Handler{service: service}
 }
 
-func (h *UserHandler) CreateUser(c *echo.Context) error {
+func (h *Handler) CreateUser(c *echo.Context) error {
 	var req CreateUserRequest
 	if err := c.Bind(&req); err != nil {
 		return err
@@ -32,7 +32,7 @@ func (h *UserHandler) CreateUser(c *echo.Context) error {
 	return c.JSON(http.StatusCreated, FromDomain(created))
 }
 
-func (h *UserHandler) Me(c *echo.Context) error {
+func (h *Handler) Me(c *echo.Context) error {
 	principal, ok := middleware.PrincipalFromContext(c)
 	if !ok {
 		return echo.ErrUnauthorized
@@ -40,7 +40,7 @@ func (h *UserHandler) Me(c *echo.Context) error {
 	return c.JSON(http.StatusOK, FromDomain(principal.User))
 }
 
-func (h *UserHandler) FindByID(c *echo.Context) error {
+func (h *Handler) FindByID(c *echo.Context) error {
 	var req GetUserRequest
 	if err := c.Bind(&req); err != nil {
 		return err
@@ -57,7 +57,7 @@ func (h *UserHandler) FindByID(c *echo.Context) error {
 	return c.JSON(http.StatusOK, FromDomain(resp))
 }
 
-func (h *UserHandler) UpdateMe(c *echo.Context) error {
+func (h *Handler) UpdateMe(c *echo.Context) error {
 	principal, ok := middleware.PrincipalFromContext(c)
 	if !ok {
 		return echo.ErrUnauthorized
@@ -78,7 +78,7 @@ func (h *UserHandler) UpdateMe(c *echo.Context) error {
 	return c.JSON(http.StatusOK, FromDomain(updated))
 }
 
-func (h *UserHandler) Search(c *echo.Context) error {
+func (h *Handler) Search(c *echo.Context) error {
 	req := SearchUserRequest{
 		Limit: 20,
 	}
