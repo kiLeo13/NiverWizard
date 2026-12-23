@@ -67,6 +67,7 @@ backend/server
 # Test binaries and coverage reports
 *.test
 *.out
+*.ps1
 coverage.txt
 coverage.html
 
