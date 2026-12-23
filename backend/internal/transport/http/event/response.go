@@ -41,16 +41,17 @@ func fromEventDomain(e *event.Event) *EventResponse {
 	}
 
 	return &EventResponse{
-		ID:          strconv.FormatInt(e.ID, 10),
-		OwnerID:     strconv.FormatInt(e.OwnerID, 10),
-		Slug:        e.Slug,
-		Name:        e.Name,
-		Overview:    e.Overview,
-		PlaylistURL: e.PlaylistURL,
-		IsDraft:     e.IsDraft,
-		StartsAt:    e.StartsAt.UTC().Format(time.RFC3339),
-		CreatedAt:   e.CreatedAt.UTC().Format(time.RFC3339),
-		UpdatedAt:   e.UpdatedAt.UTC().Format(time.RFC3339),
+		ID:              strconv.FormatInt(e.ID, 10),
+		OwnerID:         strconv.FormatInt(e.OwnerID, 10),
+		Slug:            e.Slug,
+		Name:            e.Name,
+		Overview:        e.Overview,
+		PlaylistURL:     e.PlaylistURL,
+		IsDraft:         e.IsDraft,
+		MaxStorageBytes: e.MaxStorageBytes,
+		StartsAt:        e.StartsAt.UTC().Format(time.RFC3339),
+		CreatedAt:       e.CreatedAt.UTC().Format(time.RFC3339),
+		UpdatedAt:       e.UpdatedAt.UTC().Format(time.RFC3339),
 
 		Location: fromLocationDomain(e.Location),
 	}
