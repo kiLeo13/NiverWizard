@@ -3,11 +3,13 @@ package event
 import "errors"
 
 var (
-	ErrNotFound          = errors.New("not found")
-	ErrEventIsDraft      = errors.New("event is draft")
-	ErrSlugRequiresDraft = errors.New("event slug can only change while draft")
-	ErrCannotRedraft     = errors.New("published event cannot become a draft")
-	ErrSlugUsed          = errors.New("event slug is already used")
-	ErrEmptyUpdate       = errors.New("no event fields to update")
-	ErrInvalidUpdate     = errors.New("invalid event update")
+	ErrNotFound           = errors.New("not found")
+	ErrMemberNotFound     = errors.New("member not found")
+	ErrEventIsDraft       = errors.New("event is draft")
+	ErrSlugRequiresDraft  = errors.New("event slug can only change while draft")
+	ErrCannotRedraft      = errors.New("published event cannot become a draft")
+	ErrSlugUsed           = errors.New("event slug is already used")
+	ErrEmptyUpdate        = errors.New("no fields to update")
+	ErrInvalidUpdate      = errors.New("invalid event update")
+	ErrMemberUpdateMember = errors.New("member update hierarchy member")
 )

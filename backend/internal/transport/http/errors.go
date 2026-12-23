@@ -82,6 +82,12 @@ func (h *errorHandler) resolve(lang string, err error) *apiError {
 	}
 
 	switch {
+	case errors.Is(err, domainevent.ErrMemberUpdateMember):
+		return &apiError{
+			status:  nethttp.StatusForbidden,
+			code:    errCodeForbidden,
+			message: h.bundle.T(lang, "error.member_cannot_update_member"),
+		}
 	case errors.Is(err, appevent.ErrStorageLimitExceeded):
 		return &apiError{
 			status:  nethttp.StatusRequestEntityTooLarge,
@@ -125,11 +131,6 @@ func (h *errorHandler) resolve(lang string, err error) *apiError {
 			message: h.bundle.T(lang, "error.invalid_postal_code"),
 		}
 	case errors.Is(err, user.ErrEmptyUpdate):
-		return &apiError{
-			status:  nethttp.StatusBadRequest,
-			code:    errCodeInvalidBody,
-			message: h.bundle.T(lang, "error.empty_update"),
-		}
 	case errors.Is(err, appevent.ErrEmptyUpdate):
 		return &apiError{
 			status:  nethttp.StatusBadRequest,
