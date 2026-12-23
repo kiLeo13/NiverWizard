@@ -231,23 +231,15 @@ func (s *Service) Delete(ctx context.Context, actorID, eventID int64) error {
 
 func (s *Service) List(ctx context.Context, params *ListParams) (*ListResult, error) {
 	includeDrafts := params.OwnerID == params.RequesterID
-	list, err := s.repo.List(ctx, params.OwnerID, params.AfterID, params.Limit+1, includeDrafts)
+	list, err := s.repo.ListPresent(ctx, params.OwnerID, params.RequesterID, params.AfterID, params.Limit+1, includeDrafts)
 	if err != nil {
 		return nil, fmt.Errorf("fetch event list: %w", err)
 	}
 
 	for _, e := range list {
-		if e.OwnerID == params.RequesterID {
-			continue
+		if e.OwnerID != params.RequesterID {
+			s.obfuscateFields(e)
 		}
-
-		// Hiding some fields
-		if e.Location != nil {
-			e.Location.IsSensitive = nil
-		}
-
-		e.IsDraft = nil
-		e.MaxStorageBytes = nil
 	}
 
 	hasMore := len(list) > params.Limit
@@ -320,4 +312,12 @@ func (s *Service) resolveRole(isPast bool) Role {
 		return RoleViewer
 	}
 	return RoleMember
+}
+
+func (s *Service) obfuscateFields(ev *Event) {
+	if ev.Location != nil {
+		ev.Location.IsSensitive = nil
+	}
+	ev.IsDraft = nil
+	ev.MaxStorageBytes = nil
 }

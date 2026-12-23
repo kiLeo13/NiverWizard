@@ -154,36 +154,37 @@ func (r EventRepository) ExistsEventMember(ctx context.Context, eventID, userID 
 	return exists == 1, nil
 }
 
-func (r EventRepository) List(ctx context.Context, ownerID, afterID int64, limit int, includeDrafts bool) ([]*event.Event, error) {
-	query := buildEventListQuery(r.db.WithContext(ctx), ownerID, afterID, includeDrafts)
+func (r EventRepository) ListPresent(ctx context.Context, ownerID, memberID, afterID int64, limit int, includeDrafts bool) ([]*event.Event, error) {
+	isMemberSubquery := r.db.
+		Table("event_members em").
+		Select("1").
+		Where("em.event_id = e.id AND em.user_id = ?", memberID)
+
+	query := r.db.WithContext(ctx).
+		Table("events e").
+		Select("e.*").
+		Preload("Location").
+		Where("e.id > ?", afterID).
+		Where("e.owner_id = ? OR EXISTS (?)", ownerID, isMemberSubquery)
+
+	if !includeDrafts {
+		query = query.Where("e.is_draft = ?", false)
+	}
 
 	var models []*eventModel
-	err := query.
-		Order("id ASC").
-		Limit(limit).
-		Find(&models).Error
-	if err != nil {
+	if err := query.Order("e.id ASC").Limit(limit).Find(&models).Error; err != nil {
 		return nil, fmt.Errorf("list events: %w", err)
 	}
 
 	events := make([]*event.Event, len(models))
 	for i, model := range models {
+		var err error
 		events[i], err = model.toDomain()
 		if err != nil {
 			return nil, fmt.Errorf("map event to domain: %w", err)
 		}
 	}
 	return events, nil
-}
-
-func buildEventListQuery(db *gorm.DB, ownerID, afterID int64, includeDrafts bool) *gorm.DB {
-	query := db.
-		Preload("Location").
-		Where("owner_id = ? AND id > ?", ownerID, afterID)
-	if !includeDrafts {
-		query = query.Where("is_draft = ?", false)
-	}
-	return query
 }
 
 func (r EventRepository) FindByID(ctx context.Context, eventID int64) (*event.Event, error) {
