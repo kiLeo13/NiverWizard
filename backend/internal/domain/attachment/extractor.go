@@ -17,5 +17,5 @@ type Exif struct {
 }
 
 type MetadataExtractor interface {
-    Extract(r io.ReadSeeker) (*Exif, error)
+	Extract(r io.ReadSeeker) (*Exif, error)
 }

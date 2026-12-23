@@ -68,49 +68,49 @@ func (s *Store) Put(ctx context.Context, key string, r io.Reader, sizeBytes int6
 		func(o *awss3.Options) {
 			o.RetryMaxAttempts = 1
 		},
-    )
-    if err != nil {
-        return nil, fmt.Errorf("s3 put %q: %w", key, err)
-    }
+	)
+	if err != nil {
+		return nil, fmt.Errorf("s3 put %q: %w", key, err)
+	}
 
-    return &attachment.PutResult{
-        SizeBytes: cr.n,
-        ETag: strings.Trim(aws.ToString(out.ETag), `"`),
-    }, nil
+	return &attachment.PutResult{
+		SizeBytes: cr.n,
+		ETag:      strings.Trim(aws.ToString(out.ETag), `"`),
+	}, nil
 }
 
 func (s *Store) OpenReaderAt(ctx context.Context, key string, sizeBytes int64) (io.ReaderAt, io.Closer, error) {
-    if sizeBytes <= 0 {
-        return nil, nil, fmt.Errorf("invalid object size %d for %q", sizeBytes, key)
-    }
+	if sizeBytes <= 0 {
+		return nil, nil, fmt.Errorf("invalid object size %d for %q", sizeBytes, key)
+	}
 
-    rr := &rangeReaderAt{
-        ctx:       ctx,
-        client:    s.client,
-        bucket:    s.bucket,
-        key:       key,
-        size:      sizeBytes,
-        chunkSize: defaultRangeChunkBytes,
-        maxBytes:  defaultRangeMaxBytes,
-        winStart:  -1,
-    }
-    return rr, rr, nil
+	rr := &rangeReaderAt{
+		ctx:       ctx,
+		client:    s.client,
+		bucket:    s.bucket,
+		key:       key,
+		size:      sizeBytes,
+		chunkSize: defaultRangeChunkBytes,
+		maxBytes:  defaultRangeMaxBytes,
+		winStart:  -1,
+	}
+	return rr, rr, nil
 }
 
 func (s *Store) Delete(ctx context.Context, key string) error {
-    _, err := s.client.DeleteObject(ctx, &awss3.DeleteObjectInput{
-        Bucket: aws.String(s.bucket),
-        Key: aws.String(key),
-    })
-    if err != nil {
-        var noSuchKey *types.NoSuchKey
-        var notFound *types.NotFound
-        if errors.As(err, &noSuchKey) || errors.As(err, &notFound) {
-            return nil
-        }
-        return fmt.Errorf("s3 delete %q: %w", key, err)
-    }
-    return nil
+	_, err := s.client.DeleteObject(ctx, &awss3.DeleteObjectInput{
+		Bucket: aws.String(s.bucket),
+		Key:    aws.String(key),
+	})
+	if err != nil {
+		var noSuchKey *types.NoSuchKey
+		var notFound *types.NotFound
+		if errors.As(err, &noSuchKey) || errors.As(err, &notFound) {
+			return nil
+		}
+		return fmt.Errorf("s3 delete %q: %w", key, err)
+	}
+	return nil
 }
 
 type countingReader struct {
