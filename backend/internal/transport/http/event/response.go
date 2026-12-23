@@ -98,8 +98,8 @@ func fromListResultDomain(l *event.ListResult) *eventListResponse {
 type eventMemberResponse struct {
 	EventID    string                 `json:"event_id"`
 	Role       string                 `json:"role"`
-	RSVPStatus string                 `json:"rsvpStatus"`
-	AddedAt    string                 `json:"addedAt"`
+	RSVPStatus string                 `json:"rsvp_status"`
+	AddedAt    string                 `json:"added_at"`
 	User       *httpuser.UserResponse `json:"user"`
 }
 
