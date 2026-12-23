@@ -142,25 +142,15 @@ func fromMemberListView(view *appevent.MemberListView) *eventMemberListResponse 
 				Role:       string(member.Role),
 				RSVPStatus: string(member.RSVPStatus),
 				AddedAt:    member.AddedAt.UTC().Format(time.RFC3339),
+				UpdatedAt:  member.UpdatedAt.UTC().Format(time.RFC3339),
 			},
-			User: fromMemberListUserView(member.User),
+			User: httpuser.FromDomain(member.User),
 		}
 	}
 
 	return &eventMemberListResponse{
 		Members: members,
 		Owner:   httpuser.FromDomain(view.Owner),
-	}
-}
-
-func fromMemberListUserView(view appevent.MemberListUserView) *httpuser.UserResponse {
-	return &httpuser.UserResponse{
-		ID:          strconv.FormatInt(view.ID, 10),
-		Bio:         view.Bio,
-		Username:    view.Username,
-		DisplayName: view.DisplayName,
-		CreatedAt:   view.CreatedAt.UTC().Format(time.RFC3339),
-		UpdatedAt:   view.UpdatedAt.UTC().Format(time.RFC3339),
 	}
 }
 

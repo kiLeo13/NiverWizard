@@ -2,6 +2,7 @@ package mysql
 
 import (
 	"fmt"
+	"niverwizard/internal/domain/user"
 	"time"
 
 	appevent "niverwizard/internal/app/event"
@@ -52,25 +53,26 @@ func fromEventMemberDomain(m *event.Member) *eventMemberModel {
 	}
 }
 
-func (m *eventMemberModel) toMemberListView() (*appevent.MemberListItemView, error) {
+func (m *eventMemberModel) toMemberListView() (*appevent.MemberView, error) {
 	if m.User == nil {
 		return nil, fmt.Errorf("event member %d has no preloaded user", m.ID)
 	}
 
-	return &appevent.MemberListItemView{
-		EventID:    m.EventID,
-		UserID:     m.UserID,
-		Role:       m.Role,
-		RSVPStatus: m.RSVPStatus,
-		AddedAt:    time.UnixMilli(m.AddedAt).UTC(),
-		UpdatedAt:  time.UnixMilli(m.UpdatedAt).UTC(),
-
+	return &appevent.MemberView{
+		Member: &event.Member{
+			EventID:    m.EventID,
+			UserID:     m.UserID,
+			Role:       m.Role,
+			RSVPStatus: m.RSVPStatus,
+			AddedAt:    time.UnixMilli(m.AddedAt).UTC(),
+			UpdatedAt:  time.UnixMilli(m.UpdatedAt).UTC(),
+		},
 		User: toMemberListUserView(m.User),
 	}, nil
 }
 
-func toMemberListUserView(m *UserModel) appevent.MemberListUserView {
-	return appevent.MemberListUserView{
+func toMemberListUserView(m *UserModel) *user.User {
+	return &user.User{
 		ID:          m.ID,
 		Bio:         m.Bio,
 		Username:    m.Username,

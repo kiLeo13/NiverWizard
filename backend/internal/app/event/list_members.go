@@ -3,10 +3,8 @@ package event
 import (
 	"context"
 	"fmt"
-	"time"
-
 	domainevent "niverwizard/internal/domain/event"
-	"niverwizard/internal/domain/user"
+	domainuser "niverwizard/internal/domain/user"
 )
 
 type ListMembersInput struct {
@@ -15,44 +13,30 @@ type ListMembersInput struct {
 	RequesterID int64
 }
 
-type MemberListUserView struct {
-	ID          int64
-	Bio         string
-	Username    string
-	DisplayName string
-	CreatedAt   time.Time
-	UpdatedAt   time.Time
-}
-
-type MemberListItemView struct {
-	EventID    int64
-	UserID     int64
-	Role       domainevent.Role
-	RSVPStatus domainevent.RSVPStatus
-	AddedAt    time.Time
-	UpdatedAt  time.Time
-	User       MemberListUserView
+type MemberView struct {
+	*domainevent.Member
+	User *domainuser.User
 }
 
 type MemberListView struct {
-	Members []*MemberListItemView
-	Owner   *user.User
+	Members []*MemberView
+	Owner   *domainuser.User
 }
 
 type MemberListReader interface {
-	ListMembers(ctx context.Context, eventID int64) ([]*MemberListItemView, error)
+	ListMembers(ctx context.Context, eventID int64) ([]*MemberView, error)
 }
 
 type ListMembersUseCase struct {
 	reader    MemberListReader
 	eventRepo domainevent.Repository
-	userRepo  user.Repository
+	userRepo  domainuser.Repository
 }
 
 func NewListMembersUseCase(
 	eventRepo domainevent.Repository,
 	reader MemberListReader,
-	userRepo user.Repository,
+	userRepo domainuser.Repository,
 ) *ListMembersUseCase {
 	return &ListMembersUseCase{eventRepo: eventRepo, reader: reader, userRepo: userRepo}
 }

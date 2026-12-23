@@ -250,7 +250,7 @@ func (r *EventRepository) AddMemberSafe(ctx context.Context, member *event.Membe
 	return nil
 }
 
-func (r *EventRepository) ListMembers(ctx context.Context, eventID int64) ([]*appevent.MemberListItemView, error) {
+func (r *EventRepository) ListMembers(ctx context.Context, eventID int64) ([]*appevent.MemberView, error) {
 	var models []*eventMemberModel
 	err := r.db.WithContext(ctx).
 		Preload("User").
@@ -261,7 +261,7 @@ func (r *EventRepository) ListMembers(ctx context.Context, eventID int64) ([]*ap
 		return nil, fmt.Errorf("list event members: %w", err)
 	}
 
-	views := make([]*appevent.MemberListItemView, len(models))
+	views := make([]*appevent.MemberView, len(models))
 	for i := range models {
 		views[i], err = models[i].toMemberListView()
 		if err != nil {
