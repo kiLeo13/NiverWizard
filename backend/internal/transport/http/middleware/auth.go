@@ -46,6 +46,10 @@ func RequireSession(
 				}
 				return err
 			}
+			if !currentUser.IsActive() {
+				return echo.ErrUnauthorized
+			}
+
 			c.Set(principalKey, Principal{User: currentUser, Session: sess})
 			return next(c)
 		}

@@ -18,7 +18,7 @@ type User struct {
 }
 
 func (u *User) IsActive() bool {
-	return u.DeletedAt == nil
+	return u.ApprovedAt != nil && u.DeletedAt == nil
 }
 
 type CreateParams struct {
