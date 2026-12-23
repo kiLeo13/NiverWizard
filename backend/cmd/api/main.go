@@ -149,6 +149,7 @@ func buildHTTPDeps(
 			Upload:           event.NewUploadUseCase(eventRepo, attachmentService, logger),
 			DeleteAttachment: event.NewDeleteAttachmentUseCase(eventRepo, attachmentService),
 			ListAttachments:  event.NewListAttachmentsUseCase(eventRepo, userRepo, attachmentRepo),
+			Get:              event.NewGetUseCase(eventService, userRepo),
 		},
 		Location: &location.UseCases{
 			PlaceSearch: location.NewSearchPlacesUseCase(searcher),

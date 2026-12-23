@@ -123,6 +123,31 @@ func (h *EventHandler) ListByNamespace(c *echo.Context) error {
 	return c.JSON(http.StatusOK, fromListResultDomain(res))
 }
 
+func (h *EventHandler) GetByID(c *echo.Context) error {
+	principal, ok := middleware.PrincipalFromContext(c)
+	if !ok {
+		return echo.ErrUnauthorized
+	}
+
+	var req eventGetRequest
+	if err := c.Bind(&req); err != nil {
+		return err
+	}
+	if err := c.Validate(req); err != nil {
+		return err
+	}
+
+	ev, err := h.events.Get.Execute(c.Request().Context(), &appevent.GetInput{
+		Namespace: req.Namespace,
+		Slug:      req.Slug,
+		ActorID:   principal.User.ID,
+	})
+	if err != nil {
+		return err
+	}
+	return c.JSON(http.StatusOK, fromEventDomain(ev))
+}
+
 func (h *EventHandler) AddMember(c *echo.Context) error {
 	principal, ok := middleware.PrincipalFromContext(c)
 	if !ok {

@@ -46,6 +46,7 @@ func registerRoutes(e *echo.Echo, cfg config.HTTPConfig, deps *Dependencies) {
 	protected.DELETE("/events/:event_id/attachments/:att_id", eventHandler.DeleteAttachment)
 
 	protected.GET("/namespaces/:namespace/events", eventHandler.ListByNamespace)
+	protected.GET("/namespaces/:namespace/events/:slug", eventHandler.GetByID)
 	protected.GET("/namespaces/:namespace/events/:slug/members", eventHandler.ListMembers)
 	protected.GET("/namespaces/:namespace/events/:slug/attachments", eventHandler.ListAttachments)
 

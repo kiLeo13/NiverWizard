@@ -40,6 +40,11 @@ type eventListRequest struct {
 	After     int64  `query:"after" validate:"omitempty,gte=0"`
 }
 
+type eventGetRequest struct {
+	Namespace string `param:"namespace" validate:"required,username"`
+	Slug      string `param:"slug" validate:"required,eventslug"`
+}
+
 type eventDeleteRequest struct {
 	EventID int64 `param:"event_id" validate:"required"`
 }
