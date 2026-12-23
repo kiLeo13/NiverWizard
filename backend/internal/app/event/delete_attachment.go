@@ -16,10 +16,10 @@ type DeleteAttachmentInput struct {
 
 type DeleteAttachmentUseCase struct {
 	eventRepo  domainevent.Repository
-	attService attachment.Service
+	attService *attachment.Service
 }
 
-func NewDeleteAttachmentUseCase(eventRepo domainevent.Repository, attService attachment.Service) *DeleteAttachmentUseCase {
+func NewDeleteAttachmentUseCase(eventRepo domainevent.Repository, attService *attachment.Service) *DeleteAttachmentUseCase {
 	return &DeleteAttachmentUseCase{eventRepo: eventRepo, attService: attService}
 }
 
