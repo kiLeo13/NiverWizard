@@ -66,6 +66,12 @@ type eventGalleryListRequest struct {
 	After     int64  `query:"after" validate:"omitempty,gte=0"`
 }
 
+type eventSelfUpdateRequest struct {
+	Namespace  string  `param:"namespace" validate:"required,username"`
+	EventSlug  string  `param:"slug" validate:"required,eventslug"`
+	RSVPStatus *string `param:"rsvp_status" validate:"omitnil,rsvpstatus"`
+}
+
 func toTime(s string) time.Time {
 	parsed, _ := time.Parse(time.RFC3339, s)
 	return parsed // Validation already performed

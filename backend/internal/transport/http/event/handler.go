@@ -308,3 +308,30 @@ func (h *Handler) ListAttachments(c *echo.Context) error {
 	}
 	return c.JSON(http.StatusOK, fromGalleryListDomain(result, h.cdnBaseURL))
 }
+
+func (h *Handler) UpdateMe(c *echo.Context) error {
+	principal, ok := middleware.PrincipalFromContext(c)
+	if !ok {
+		return echo.ErrUnauthorized
+	}
+
+	var req eventSelfUpdateRequest
+	if err := c.Bind(&req); err != nil {
+		return err
+	}
+	if err := c.Validate(req); err != nil {
+		return err
+	}
+
+	member, err := h.service.UpdateMember(c.Request().Context(), &event.UpdateMemberParams{
+		Namespace:  req.Namespace,
+		Slug:       req.EventSlug,
+		RSVPStatus: req.RSVPStatus,
+		MemberID:   principal.User.ID,
+		ActorID:    principal.User.ID,
+	})
+	if err != nil {
+		return err
+	}
+	return c.JSON(http.StatusOK, fromMemberDomain(member))
+}

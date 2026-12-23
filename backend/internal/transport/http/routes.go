@@ -49,6 +49,7 @@ func registerRoutes(e *echo.Echo, cfg config.HTTPConfig, deps *Dependencies) {
 	protected.GET("/namespaces/:namespace/events/:slug", eventHandler.GetByID)
 	protected.GET("/namespaces/:namespace/events/:slug/members", eventHandler.ListMembers)
 	protected.GET("/namespaces/:namespace/events/:slug/attachments", eventHandler.ListAttachments)
+	protected.PATCH("/namespaces/:namespace/events/:slug/members/me", eventHandler.UpdateMe, textLimit)
 
 	protected.GET("/locations/search", locationHandler.SearchPlace)
 	protected.GET("/locations/cep/:cep", locationHandler.FindByCEP)

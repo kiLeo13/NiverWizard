@@ -32,6 +32,18 @@ type MemberToggleParams struct {
 	MemberID int64
 }
 
+type UpdateMemberParams struct {
+	Namespace  string
+	Slug       string
+	RSVPStatus *string
+	MemberID   int64
+	ActorID    int64
+}
+
+func (u *UpdateMemberParams) isEmpty() bool {
+	return u.RSVPStatus == nil
+}
+
 type Service struct {
 	repo Repository
 	ids  idgen.Generator
@@ -338,6 +350,36 @@ func (s *Service) RemoveMember(ctx context.Context, params *MemberToggleParams) 
 		return fmt.Errorf("remove member event: %w", err)
 	}
 	return nil
+}
+
+func (s *Service) UpdateMember(ctx context.Context, params *UpdateMemberParams) (*Member, error) {
+	if params.isEmpty() {
+		return nil, ErrEmptyUpdate
+	}
+
+	ev, err := s.repo.FindByNamespaceAndSlug(ctx, params.Namespace, params.Slug)
+	if err != nil {
+		return nil, fmt.Errorf("find event: %w", err)
+	}
+
+	if params.MemberID != params.ActorID && params.ActorID != ev.OwnerID {
+		return nil, ErrMemberUpdateMember
+	}
+
+	m, err := s.repo.FindMemberByID(ctx, ev.ID, params.MemberID)
+	if err != nil {
+		return nil, fmt.Errorf("find event: %w", err)
+	}
+
+	if params.RSVPStatus != nil {
+		m.RSVPStatus = RSVPStatus(*params.RSVPStatus)
+	}
+
+	err = s.repo.UpdateMember(ctx, m)
+	if err != nil {
+		return nil, fmt.Errorf("update member: %w", err)
+	}
+	return m, nil
 }
 
 func (s *Service) resolveRole(isPast bool) Role {

@@ -26,6 +26,7 @@ type MemberListUserView struct {
 
 type MemberListItemView struct {
 	EventID    int64
+	UserID     int64
 	Role       domainevent.Role
 	RSVPStatus domainevent.RSVPStatus
 	AddedAt    time.Time
