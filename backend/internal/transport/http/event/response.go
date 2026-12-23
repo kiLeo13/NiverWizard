@@ -96,15 +96,33 @@ func fromListResultDomain(l *event.ListResult) *eventListResponse {
 }
 
 type eventMemberResponse struct {
-	EventID    string                 `json:"event_id"`
-	Role       string                 `json:"role"`
-	RSVPStatus string                 `json:"rsvp_status"`
-	AddedAt    string                 `json:"added_at"`
-	User       *httpuser.UserResponse `json:"user"`
+	EventID    string `json:"event_id"`
+	UserID     string `json:"user_id"`
+	Role       string `json:"role"`
+	RSVPStatus string `json:"rsvp_status"`
+	AddedAt    string `json:"added_at"`
+}
+
+func fromMemberDomain(m *event.Member) *eventMemberResponse {
+	if m == nil {
+		return nil
+	}
+	return &eventMemberResponse{
+		EventID:    strconv.FormatInt(m.EventID, 10),
+		UserID:     strconv.FormatInt(m.UserID, 10),
+		Role:       string(m.Role),
+		RSVPStatus: string(m.RSVPStatus),
+		AddedAt:    m.AddedAt.UTC().Format(time.RFC3339),
+	}
+}
+
+type eventMemberView struct {
+	*eventMemberResponse
+	User *httpuser.UserResponse `json:"user"`
 }
 
 type eventMemberListResponse struct {
-	Members []*eventMemberResponse `json:"members"`
+	Members []*eventMemberView     `json:"members"`
 	Owner   *httpuser.UserResponse `json:"owner"`
 }
 
@@ -113,14 +131,17 @@ func fromMemberListView(view *appevent.MemberListView) *eventMemberListResponse 
 		return nil
 	}
 
-	members := make([]*eventMemberResponse, len(view.Members))
+	members := make([]*eventMemberView, len(view.Members))
 	for i, member := range view.Members {
-		members[i] = &eventMemberResponse{
-			EventID:    strconv.FormatInt(member.EventID, 10),
-			Role:       string(member.Role),
-			RSVPStatus: string(member.RSVPStatus),
-			AddedAt:    member.AddedAt.UTC().Format(time.RFC3339),
-			User:       fromMemberListUserView(member.User),
+		members[i] = &eventMemberView{
+			eventMemberResponse: &eventMemberResponse{
+				EventID:    strconv.FormatInt(member.EventID, 10),
+				UserID:     strconv.FormatInt(member.UserID, 10),
+				Role:       string(member.Role),
+				RSVPStatus: string(member.RSVPStatus),
+				AddedAt:    member.AddedAt.UTC().Format(time.RFC3339),
+			},
+			User: fromMemberListUserView(member.User),
 		}
 	}
 
