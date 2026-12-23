@@ -13,10 +13,9 @@ const (
 	StatusDeclined  RSVPStatus = "declined"
 	StatusConfirmed RSVPStatus = "confirmed"
 
-	RoleOwner     Role = "owner"
-	RoleOrganizer Role = "organizer"
-	RoleMember    Role = "member"
-	RoleViewer    Role = "viewer"
+	RoleOwner  Role = "owner"
+	RoleMember Role = "member"
+	RoleViewer Role = "viewer"
 )
 
 type Member struct {
@@ -25,10 +24,6 @@ type Member struct {
 	Role       Role
 	RSVPStatus RSVPStatus
 	AddedAt    time.Time
-}
-
-func (m *Member) CanUpload() bool {
-	return m.Role == RoleOwner || m.Role == RoleOrganizer
 }
 
 func (m *Member) CanAddMembers() bool {
