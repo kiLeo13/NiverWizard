@@ -28,7 +28,7 @@ func Load() (*Config, error) {
 		HTTP: HTTPConfig{
 			Addr:             getEnv("HTTP_ADDR", ":8080"),
 			CDNBaseURL:       reqEnv("CDN_BASE_URL"),
-			StaticBasePath:   getEnv("STATIC_BASE_PATH", "./local/static"),
+			StaticBasePath:   getEnv("STATIC_BASE_PATH", "./.local/static"),
 			MaxTextBodyBytes: 1024 * 16, // 16 KiB
 
 			// Set to 22 MiB; the frontend will enforce 20 MiB limit.
@@ -73,7 +73,7 @@ func LoadDatabase() (DatabaseConfig, error) {
 	case "sqlite", "sqlite3":
 		return DatabaseConfig{
 			Driver:     "sqlite",
-			SQLitePath: getEnv("SQLITE_PATH", "./data/niverwizard.db"),
+			SQLitePath: getEnv("SQLITE_PATH", "./.local/data/niverwizard.db"),
 		}, nil
 
 	case "mysql":
