@@ -15,9 +15,15 @@ func fromGalleryAttachmentDomain(a *attachment.Attachment, baseURL string) *Gall
 	if a == nil {
 		return nil
 	}
+
+	exif := fromExifDomain(a.Exif)
+	if a.ExifStatus != attachment.StatusDone {
+		exif = nil
+	}
+
 	return &GalleryAttachmentResponse{
 		AttachmentResponse: httpatt.FromAttachmentDomain(a, baseURL),
-		Exif:               fromExifDomain(a.Exif),
+		Exif:               exif,
 	}
 }
 
