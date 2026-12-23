@@ -6,6 +6,7 @@ import (
 	"niverwizard/internal/domain/attachment"
 
 	im "github.com/evanoberholster/imagemeta"
+	"github.com/evanoberholster/imagemeta/meta/exif"
 )
 
 type Extractor struct{}
@@ -23,12 +24,25 @@ func (e *Extractor) Extract(r io.ReadSeeker) (*attachment.Exif, error) {
 		return nil, err
 	}
 
-	out := &attachment.Exif{
-		CameraMake:  ex.IFD0.Make,
-		CameraModel: ex.IFD0.Model,
-		TakenAt:     ex.ExifIFD.DateTimeOriginal,
+	return toAttachmentExif(ex), nil
+}
+
+func toAttachmentExif(ex exif.Exif) *attachment.Exif {
+	iso := int(ex.ExifIFD.ISOSpeedRatings)
+	if ex.MakerNote.Nikon != nil && ex.MakerNote.Nikon.ISO > 0 {
+		iso = int(ex.MakerNote.Nikon.ISO)
 	}
-	return out, nil
+
+	return &attachment.Exif{
+		CameraMake:   ex.IFD0.Make,
+		CameraModel:  ex.IFD0.Model,
+		LensModel:    ex.ExifIFD.LensModel,
+		FocalLength:  float64(ex.ExifIFD.FocalLength),
+		Aperture:     float64(ex.ExifIFD.ApertureValue),
+		ShutterSpeed: ex.ExifIFD.ShutterSpeedValue.String(),
+		ISO:          iso,
+		TakenAt:      ex.ExifIFD.DateTimeOriginal,
+	}
 }
 
 func isMissingMetadata(err error) bool {

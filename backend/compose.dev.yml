@@ -32,3 +32,4 @@ services:
 
     volumes:
       - ./.local/data:/data
+      - ./.local/static:/static

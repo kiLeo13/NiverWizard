@@ -28,7 +28,7 @@ func Load() (*Config, error) {
 		HTTP: HTTPConfig{
 			Addr:             getEnv("HTTP_ADDR", ":8080"),
 			CDNBaseURL:       reqEnv("CDN_BASE_URL"),
-			StaticBasePath:   getEnv("STATIC_BASE_PATH", "./data/static"),
+			StaticBasePath:   getEnv("STATIC_BASE_PATH", "./local/static"),
 			MaxTextBodyBytes: 1024 * 16, // 16 KiB
 
 			// Set to 22 MiB; the frontend will enforce 20 MiB limit.
@@ -44,7 +44,7 @@ func Load() (*Config, error) {
 		Database: dbCfg,
 
 		BlobStore: BlobStoreConfig{
-			LocalPath: getEnv("BLOBSTORE_LOCAL_PATH", "./data/blobs"),
+			LocalPath: getEnv("BLOBSTORE_LOCAL_PATH", "./local/static"),
 			S3Bucket:  getEnv("S3_BUCKET", ""),
 			S3Region:  getEnv("S3_REGION", ""),
 		},
