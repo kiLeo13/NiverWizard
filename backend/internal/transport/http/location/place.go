@@ -3,7 +3,7 @@ package httplocation
 import "niverwizard/internal/domain/event"
 
 type Place struct {
-	Name        string   `json:"name,omitempty" validate:"omitempty,gte=3,lte=128"`
+	Name        string   `json:"name" validate:"required,gte=3,lte=128"`
 	Address     *Address `json:"address" validate:"required"`
 	Latitude    *float64 `json:"latitude,omitempty" validate:"required_with=Longitude,omitnil"`
 	Longitude   *float64 `json:"longitude,omitempty" validate:"required_with=Latitude,omitnil"`
