@@ -36,7 +36,7 @@ func (e *EventCreateRequest) toDomain(ownerID int64) *event.CreateParams {
 
 type eventListRequest struct {
 	Namespace string `param:"namespace" validate:"required,username"`
-	Limit     int    `query:"limit" validate:"omitempty,gte=1,lte=100"`
+	Limit     int    `query:"limit" validate:"gte=1,lte=100"`
 	After     int64  `query:"after" validate:"omitempty,gte=0"`
 }
 
@@ -62,7 +62,7 @@ type eventMemberListRequest struct {
 type eventGalleryListRequest struct {
 	Namespace string `param:"namespace" validate:"required,username"`
 	EventSlug string `param:"slug" validate:"required,eventslug"`
-	Limit     int    `query:"limit" validate:"omitempty,gte=1,lte=100"`
+	Limit     int    `query:"limit" validate:"gte=1,lte=100"`
 	After     int64  `query:"after" validate:"omitempty,gte=0"`
 }
 
