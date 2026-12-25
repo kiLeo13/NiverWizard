@@ -1,5 +1,4 @@
 import { z } from 'zod'
-import { userResponseSchema } from './user'
 
 export const signupRequestSchema = z.object({
   username: z.string(),
@@ -13,8 +12,12 @@ export const loginRequestSchema = z.object({
 })
 
 export const loginResponseSchema = z.object({
+  id: z.string(),
+  userId: z.string(),
   token: z.string(),
-  user: userResponseSchema
+  durationMins: z.int(),
+  hardExpAt: z.iso.datetime(),
+  createdAt: z.iso.datetime()
 })
 
 export type SignupRequest = z.infer<typeof signupRequestSchema>

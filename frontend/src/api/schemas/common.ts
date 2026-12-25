@@ -1,19 +1,35 @@
 import { z } from 'zod'
 
+export const exifStatusSchema = z.enum(['unavailable', 'pending', 'done', 'failed'])
+
 export const voidSchema = z
   .undefined()
   .or(z.null())
   .or(z.literal(''))
   .transform(() => undefined)
 
-export const addressSchema = z.object({
-  city: z.string(),
-  state: z.string(),
-  street: z.string(),
-  number: z.string(),
-  zipCode: z.string()
+export const attachmentSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  authorId: z.string(),
+  url: z.url(),
+  sizeBytes: z.bigint(),
+  exifStatus: exifStatusSchema,
+  uploadedAt: z.iso.datetime()
+})
+
+export const exifSchema = z.object({
+  cameraMake: z.string(),
+  cameraModel: z.string(),
+  lensModel: z.string(),
+  focalLength: z.float64(),
+  aperture: z.float64(),
+  shutterSpeed: z.string(),
+  iso: z.int(),
+  takenAt: z.iso.datetime()
 })
 
 export type Void = z.infer<typeof voidSchema>
 
-export type Address = z.infer<typeof addressSchema>
+export type Attachment = z.infer<typeof attachmentSchema>
+export type Exif = z.infer<typeof exifSchema>

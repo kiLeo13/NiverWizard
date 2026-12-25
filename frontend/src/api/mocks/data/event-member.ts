@@ -1,11 +1,11 @@
-import type { ListEventMemberResponse } from '@/api/schemas/event-member'
+import type { ListEventMembersResponse } from '@/api/schemas/event-member'
 
 import { mockUsers } from './users'
 import { expectDefined } from '@/utils/assertions'
 import { createMockMembers } from './mock-factories'
 
 // EventSlug -> Member list
-export const mockEventMembers: Record<string, ListEventMemberResponse> = {
+export const mockEventMembers: Record<string, ListEventMembersResponse> = {
   // Niver 2026 - Maria
   '2026': {
     members: createMockMembers(5, 1),

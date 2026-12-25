@@ -3,10 +3,19 @@ import apiClient from '../client'
 import { queryOptions } from '@tanstack/react-query'
 import {
   eventResponseSchema,
+  listEventAttachmentsResponseSchema,
   listEventsResponseSchema,
   type EventResponse,
+  type ListEventAttachmentsResponse,
   type ListEventsResponse
 } from '../schemas/event'
+
+type GetGalleryParams = {
+  namespace: string
+  eventSlug: string
+  limit?: number
+  afterId?: string
+}
 
 export const eventKeys = {
   all: ['events'] as const,
@@ -25,6 +34,19 @@ export const eventService = {
   getEventsByNamespace: async (namespace: string): Promise<ListEventsResponse> => {
     const resp = await apiClient.get(`/namespaces/${namespace}/events`)
     return listEventsResponseSchema.parse(resp.data)
+  },
+
+  getGallery: async (params: GetGalleryParams): Promise<ListEventAttachmentsResponse> => {
+    const resp = await apiClient.get(
+      `/namespaces/${params.namespace}/events/${params.eventSlug}/attachments`,
+      {
+        params: {
+          limit: params.limit,
+          after: params.afterId
+        }
+      }
+    )
+    return listEventAttachmentsResponseSchema.parse(resp.data)
   }
 }
 

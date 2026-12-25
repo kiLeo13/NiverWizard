@@ -11,7 +11,7 @@ import {
 
 export const authService = {
   signup: async (body: SignupRequest): Promise<void> => {
-    const resp = await apiClient.post('/auth/signup', body)
+    const resp = await apiClient.post('/users', body)
     return voidSchema.parse(resp.data)
   },
 

@@ -1,12 +1,12 @@
 import type { JSX } from 'react/jsx-runtime'
-import type { ListEventMemberResponse } from '@/api/schemas/event-member'
+import type { ListEventMembersResponse } from '@/api/schemas/event-member'
 
 import { MemberListItem } from './MemberListItem'
 
 import styles from './MemberList.module.css'
 
 type MemberListProps = {
-  members: ListEventMemberResponse | undefined
+  members: ListEventMembersResponse | undefined
 }
 
 export function MemberList({ members }: MemberListProps): JSX.Element {
