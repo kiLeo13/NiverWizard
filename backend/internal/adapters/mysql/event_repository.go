@@ -183,6 +183,7 @@ func (r *EventRepository) ListPresent(ctx context.Context, ownerID, memberID, af
 		Select("e.*").
 		Preload("Location").
 		Where("e.id > ?", afterID).
+		Where("e.owner_id = ?", ownerID).
 		Where("e.owner_id = ? OR EXISTS (?)", ownerID, isMemberSubquery)
 
 	if !includeDrafts {
