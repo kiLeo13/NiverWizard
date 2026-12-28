@@ -24,8 +24,8 @@ type GetUseCase struct {
 	eventRepo domainevent.Repository
 }
 
-func NewGetUseCase(events *domainevent.Service, userRepo user.Repository) *GetUseCase {
-	return &GetUseCase{events: events, userRepo: userRepo}
+func NewGetUseCase(events *domainevent.Service, userRepo user.Repository, eventRepo domainevent.Repository) *GetUseCase {
+	return &GetUseCase{events: events, userRepo: userRepo, eventRepo: eventRepo}
 }
 
 func (uc *GetUseCase) Execute(ctx context.Context, in *GetInput) (*GetOutput, error) {
