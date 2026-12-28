@@ -16,7 +16,7 @@ type tagAlias struct {
 	translationTag string
 }
 
-var tagAlises = []tagAlias{
+var tagAliases = []tagAlias{
 	{alias: "password", tags: "gte=8,lte=64,hasdigit,haslower,hasupper"},
 	{alias: "username", tags: "gte=2,lte=16,lowercase,nospace,username_chars"},
 	{alias: "eventslug", tags: "gte=2,lte=64,lowercase,nospace,eventslug_chars"},
@@ -24,7 +24,7 @@ var tagAlises = []tagAlias{
 }
 
 func registerAliases(v *validator.Validate) {
-	for _, a := range tagAlises {
+	for _, a := range tagAliases {
 		v.RegisterAlias(a.alias, a.tags)
 	}
 }
@@ -33,7 +33,7 @@ func registerAliases(v *validator.Validate) {
 // rule's translation because validator/v10's alias fallback includes the parameters.
 func registerAliasTranslations(v *validator.Validate, bundle *i18n.Bundle) error {
 	return bundle.Each(func(_ string, trans ut.Translator) error {
-		for _, a := range tagAlises {
+		for _, a := range tagAliases {
 			if a.translationTag == "" {
 				continue
 			}
