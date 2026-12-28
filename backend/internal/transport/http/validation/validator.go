@@ -7,7 +7,9 @@ import (
 	"github.com/go-playground/validator/v10"
 	entrans "github.com/go-playground/validator/v10/translations/en"
 	ptbrtrans "github.com/go-playground/validator/v10/translations/pt_BR"
+	"niverwizard/internal/optional"
 	"niverwizard/internal/transport/http/i18n"
+	httplocation "niverwizard/internal/transport/http/location"
 	"reflect"
 	"strings"
 )
@@ -15,6 +17,10 @@ import (
 var defaultRegistrars = map[string]func(*validator.Validate, ut.Translator) error{
 	"pt_BR": ptbrtrans.RegisterDefaultTranslations,
 	"en":    entrans.RegisterDefaultTranslations,
+}
+
+type optionalUnwrapper interface {
+	Unwrap() any
 }
 
 type Validator struct {
@@ -36,7 +42,7 @@ func New(bundle *i18n.Bundle) (*Validator, error) {
 		for _, tagKey := range []string{"json", "query", "param", "form"} {
 			name, _, _ := strings.Cut(fld.Tag.Get(tagKey), ",")
 			if name == "-" {
-				return ""
+				continue
 			}
 			if name != "" {
 				return name
@@ -55,6 +61,13 @@ func New(bundle *i18n.Bundle) (*Validator, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	v.RegisterCustomTypeFunc(
+		unwrapOptional,
+		optional.Value[string]{},
+		optional.Value[bool]{},
+		optional.Value[httplocation.Place]{},
+	)
 
 	if err := registerCustomRules(v); err != nil {
 		return nil, fmt.Errorf("register custom rules: %w", err)
@@ -88,9 +101,18 @@ func (v *Validator) FormatFields(err error, acceptLang string) (map[string]strin
 	trans := v.bundle.TranslatorFor(acceptLang)
 	fields := make(map[string]string, len(ve))
 	for _, fe := range ve {
-		fields[fe.Field()] = fe.Translate(trans)
+		fields[fieldPath(fe)] = fe.Translate(trans)
 	}
 	return fields, true
+}
+
+// fieldPath strips the root Go struct name from fe.Namespace(), turning
+// "EventUpdateRequest.location.address.zip_code" into "location.address.zip_code".
+func fieldPath(fe validator.FieldError) string {
+	if _, path, ok := strings.Cut(fe.Namespace(), "."); ok {
+		return path
+	}
+	return fe.Field()
 }
 
 // registerCustomTranslations verifies that every custom rule has a "validation.<tag>"
@@ -131,4 +153,11 @@ func registerCustomTranslations(v *validator.Validate, bundle *i18n.Bundle) erro
 		}
 		return nil
 	})
+}
+
+func unwrapOptional(field reflect.Value) any {
+	if u, ok := field.Interface().(optionalUnwrapper); ok {
+		return u.Unwrap()
+	}
+	return nil
 }
