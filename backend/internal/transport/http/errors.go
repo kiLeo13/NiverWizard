@@ -234,6 +234,8 @@ func statusToCode(status int) string {
 		return errCodeInvalidBody
 	case nethttp.StatusMethodNotAllowed:
 		return errCodeMethodNotAllowed
+	case nethttp.StatusRequestEntityTooLarge:
+		return errCodePayloadTooLarge
 	default:
 		return "UNKNOWN"
 	}
