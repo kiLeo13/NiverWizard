@@ -46,8 +46,9 @@ func (uc *UploadUseCase) Execute(ctx context.Context, in *UploadInput) (*attachm
 	if err != nil {
 		return nil, fmt.Errorf("find upload event: %w", err)
 	}
-	if ev.OwnerID != in.ActorID {
-		return nil, event.ErrNotFound
+
+	if err := uc.checkPermission(ctx, ev, in.ActorID); err != nil {
+		return nil, err
 	}
 
 	usedBytes, err := uc.eventRepo.UsedStorageBytes(ctx, ev.ID)
@@ -88,4 +89,23 @@ func (uc *UploadUseCase) Execute(ctx context.Context, in *UploadInput) (*attachm
 		return nil, fmt.Errorf("attach to event: %w", err)
 	}
 	return att, nil
+}
+
+func (uc *UploadUseCase) checkPermission(ctx context.Context, ev *event.Event, actorID int64) error {
+	if ev.OwnerID == actorID {
+		return nil
+	}
+
+	if !ev.AllowsUploads {
+		return event.ErrNotFound
+	}
+
+	isMember, err := uc.eventRepo.ExistsEventMember(ctx, ev.ID, actorID)
+	if err != nil {
+		return fmt.Errorf("check event membership: %w", err)
+	}
+	if !isMember {
+		return event.ErrNotFound
+	}
+	return nil
 }
