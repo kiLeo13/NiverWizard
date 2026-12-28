@@ -1,6 +1,7 @@
 package validation
 
 import (
+	"reflect"
 	"regexp"
 	"strings"
 	"time"
@@ -14,8 +15,9 @@ var spotifyPlaylistRegex = regexp.MustCompile(
 )
 
 type customRule struct {
-	tag string
-	fn  validator.Func
+	tag       string
+	fn        validator.Func
+	callOnNil bool
 }
 
 // extraTranslationTags registers builtin go-validator tags
@@ -25,6 +27,8 @@ var extraTranslationTags = []string{
 }
 
 var customRules = []customRule{
+	{tag: "notnil", fn: notNil, callOnNil: true},
+	{tag: "nonenil", fn: noNilItems},
 	{tag: "nospace", fn: noSpace},
 	{tag: "hasdigit", fn: hasDigit},
 	{tag: "haslower", fn: hasLower},
@@ -91,4 +95,55 @@ func spotifyPlaylist(fl validator.FieldLevel) bool {
 func iso8601(fl validator.FieldLevel) bool {
 	_, err := time.Parse(time.RFC3339, fl.Field().String())
 	return err == nil
+}
+
+type nilChecker interface {
+	IsNil() bool
+}
+
+func notNil(fl validator.FieldLevel) bool {
+	parent := fl.Parent()
+	if !parent.IsValid() {
+		return true
+	}
+	if parent.Kind() == reflect.Ptr {
+		if parent.IsNil() {
+			return true
+		}
+		parent = parent.Elem()
+	}
+	if parent.Kind() != reflect.Struct {
+		return true
+	}
+
+	raw := parent.FieldByName(fl.StructFieldName())
+	if !raw.IsValid() || !raw.CanInterface() {
+		return true
+	}
+	if nc, ok := raw.Interface().(nilChecker); ok {
+		return !nc.IsNil()
+	}
+	return true
+}
+
+func noNilItems(fl validator.FieldLevel) bool {
+	field := fl.Field()
+
+	switch field.Kind() {
+	case reflect.Slice, reflect.Array:
+		for i := 0; i < field.Len(); i++ {
+			if nc, ok := field.Index(i).Interface().(nilChecker); ok && nc.IsNil() {
+				return false
+			}
+		}
+	case reflect.Map:
+		iter := field.MapRange()
+		for iter.Next() {
+			if nc, ok := iter.Value().Interface().(nilChecker); ok && nc.IsNil() {
+				return false
+			}
+		}
+	default:
+	}
+	return true
 }
