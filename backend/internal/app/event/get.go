@@ -13,24 +13,46 @@ type GetInput struct {
 	ActorID   int64
 }
 
+type GetOutput struct {
+	Event            *domainevent.Event
+	GalleryUsedBytes *int64
+}
+
 type GetUseCase struct {
-	events   *domainevent.Service
-	userRepo user.Repository
+	events    *domainevent.Service
+	userRepo  user.Repository
+	eventRepo domainevent.Repository
 }
 
 func NewGetUseCase(events *domainevent.Service, userRepo user.Repository) *GetUseCase {
 	return &GetUseCase{events: events, userRepo: userRepo}
 }
 
-func (uc *GetUseCase) Execute(ctx context.Context, in *GetInput) (*domainevent.Event, error) {
+func (uc *GetUseCase) Execute(ctx context.Context, in *GetInput) (*GetOutput, error) {
 	owner, err := uc.userRepo.FindByUsername(ctx, in.Namespace)
 	if err != nil {
 		return nil, fmt.Errorf("find user by username %s: %w", in.Namespace, err)
 	}
 
-	return uc.events.Get(ctx, &domainevent.GetParams{
+	ev, err := uc.events.Get(ctx, &domainevent.GetParams{
 		Slug:    in.Slug,
 		OwnerID: owner.ID,
 		ActorID: in.ActorID,
 	})
+	if err != nil {
+		return nil, fmt.Errorf("get event by slug %s: %w", in.Slug, err)
+	}
+
+	var usedBytes *int64
+	if ev.AllowsUploads || ev.OwnerID == in.ActorID {
+		bytes, err := uc.eventRepo.UsedStorageBytes(ctx, ev.ID)
+		if err != nil {
+			return nil, fmt.Errorf("calculate used bytes: %w", err)
+		}
+		usedBytes = &bytes
+	}
+	return &GetOutput{
+		Event:            ev,
+		GalleryUsedBytes: usedBytes,
+	}, nil
 }

@@ -47,7 +47,8 @@ func (h *Handler) Create(c *echo.Context) error {
 		return err
 	}
 
-	ev := fromEventDomain(created)
+	zero := int64(0)
+	ev := fromEventDomain(created, &zero)
 	return c.JSON(http.StatusOK, ev)
 }
 
@@ -73,7 +74,7 @@ func (h *Handler) Update(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	return c.JSON(http.StatusOK, fromEventDomain(updated))
+	return c.JSON(http.StatusOK, fromEventDomain(updated, nil))
 }
 
 func (h *Handler) Delete(c *echo.Context) error {
@@ -137,7 +138,7 @@ func (h *Handler) GetByID(c *echo.Context) error {
 		return err
 	}
 
-	ev, err := h.events.Get.Execute(c.Request().Context(), &appevent.GetInput{
+	result, err := h.events.Get.Execute(c.Request().Context(), &appevent.GetInput{
 		Namespace: req.Namespace,
 		Slug:      req.Slug,
 		ActorID:   principal.User.ID,
@@ -145,7 +146,9 @@ func (h *Handler) GetByID(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	return c.JSON(http.StatusOK, fromEventDomain(ev))
+
+	resp := fromEventDomain(result.Event, result.GalleryUsedBytes)
+	return c.JSON(http.StatusOK, resp)
 }
 
 func (h *Handler) AddMember(c *echo.Context) error {

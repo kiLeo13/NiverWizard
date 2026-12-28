@@ -20,42 +20,58 @@ const (
 )
 
 type EventResponse struct {
-	ID              string             `json:"id"`
-	OwnerID         string             `json:"owner_id"`
-	Slug            string             `json:"slug"`
-	Name            string             `json:"name"`
-	Overview        *richtext.Document `json:"overview"`
-	PlaylistURL     *string            `json:"playlist_url"`
-	IsDraft         *bool              `json:"is_draft,omitempty"`
-	MaxStorageBytes *int64             `json:"max_storage_bytes,omitempty"`
-	AllowsUploads   bool               `json:"allows_uploads"`
-	StartsAt        string             `json:"starts_at"`
-	CreatedAt       string             `json:"created_at"`
-	UpdatedAt       string             `json:"updated_at"`
+	ID            string                 `json:"id"`
+	OwnerID       string                 `json:"owner_id"`
+	Slug          string                 `json:"slug"`
+	Name          string                 `json:"name"`
+	Overview      *richtext.Document     `json:"overview"`
+	PlaylistURL   *string                `json:"playlist_url"`
+	IsDraft       *bool                  `json:"is_draft,omitempty"`
+	GalleryStatus *galleryStatusResponse `json:"gallery_status,omitempty"`
+	AllowsUploads bool                   `json:"allows_uploads"`
+	StartsAt      string                 `json:"starts_at"`
+	CreatedAt     string                 `json:"created_at"`
+	UpdatedAt     string                 `json:"updated_at"`
 
 	Location *LocationResponse `json:"location"`
 }
 
-func fromEventDomain(e *event.Event) *EventResponse {
+func fromEventDomain(e *event.Event, usedBytes *int64) *EventResponse {
 	if e == nil {
 		return nil
 	}
 
 	return &EventResponse{
-		ID:              strconv.FormatInt(e.ID, 10),
-		OwnerID:         strconv.FormatInt(e.OwnerID, 10),
-		Slug:            e.Slug,
-		Name:            e.Name,
-		Overview:        e.Overview,
-		PlaylistURL:     e.PlaylistURL,
-		IsDraft:         e.IsDraft,
-		MaxStorageBytes: e.MaxStorageBytes,
-		AllowsUploads:   e.AllowsUploads,
-		StartsAt:        e.StartsAt.UTC().Format(time.RFC3339),
-		CreatedAt:       e.CreatedAt.UTC().Format(time.RFC3339),
-		UpdatedAt:       e.UpdatedAt.UTC().Format(time.RFC3339),
+		ID:            strconv.FormatInt(e.ID, 10),
+		OwnerID:       strconv.FormatInt(e.OwnerID, 10),
+		Slug:          e.Slug,
+		Name:          e.Name,
+		Overview:      e.Overview,
+		PlaylistURL:   e.PlaylistURL,
+		IsDraft:       e.IsDraft,
+		GalleryStatus: fromGalleryStatusDomain(e, usedBytes),
+		AllowsUploads: e.AllowsUploads,
+		StartsAt:      e.StartsAt.UTC().Format(time.RFC3339),
+		CreatedAt:     e.CreatedAt.UTC().Format(time.RFC3339),
+		UpdatedAt:     e.UpdatedAt.UTC().Format(time.RFC3339),
 
 		Location: fromLocationDomain(e.Location),
+	}
+}
+
+type galleryStatusResponse struct {
+	UsedBytes int64 `json:"used_bytes,omitempty"`
+	MaxBytes  int64 `json:"max_bytes,omitempty"`
+}
+
+func fromGalleryStatusDomain(e *event.Event, usedBytes *int64) *galleryStatusResponse {
+	if e == nil || e.MaxStorageBytes == nil || usedBytes == nil {
+		return nil
+	}
+
+	return &galleryStatusResponse{
+		UsedBytes: *usedBytes,
+		MaxBytes:  *e.MaxStorageBytes,
 	}
 }
 
@@ -89,7 +105,7 @@ func fromListResultDomain(l *event.ListResult) *eventListResponse {
 
 	events := make([]*EventResponse, len(l.Events))
 	for i, e := range l.Events {
-		events[i] = fromEventDomain(e)
+		events[i] = fromEventDomain(e, nil)
 	}
 	return &eventListResponse{
 		Events:  events,
