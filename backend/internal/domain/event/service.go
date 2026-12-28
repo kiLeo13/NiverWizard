@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"niverwizard/internal/idgen"
+	"niverwizard/internal/optional"
 	"time"
 )
 
@@ -35,13 +36,13 @@ type MemberToggleParams struct {
 type UpdateMemberParams struct {
 	Namespace  string
 	Slug       string
-	RSVPStatus *string
+	RSVPStatus optional.Value[string]
 	MemberID   int64
 	ActorID    int64
 }
 
 func (u *UpdateMemberParams) isEmpty() bool {
-	return u.RSVPStatus == nil
+	return !u.RSVPStatus.IsSet()
 }
 
 type Service struct {
@@ -108,26 +109,17 @@ func validateUpdateParams(params *UpdateParams) error {
 	if params == nil || !hasUpdateFields(params) {
 		return ErrEmptyUpdate
 	}
-	if isMissingUpdateValue(params.Slug) {
+	if params.Slug.IsNil() ||
+		params.Name.IsNil() ||
+		params.IsDraft.IsNil() ||
+		params.StartsAt.IsNil() {
 		return ErrInvalidUpdate
 	}
-	if isMissingUpdateValue(params.Name) {
-		return ErrInvalidUpdate
-	}
-	if isMissingUpdateValue(params.IsDraft) {
-		return ErrInvalidUpdate
-	}
-	if isMissingUpdateValue(params.StartsAt) {
-		return ErrInvalidUpdate
-	}
-	if params.Location.Set && params.Location.Value != nil && params.Location.Value.Address == nil {
+
+	if loc, ok := params.Location.Get(); ok && loc.Address == nil {
 		return ErrInvalidUpdate
 	}
 	return nil
-}
-
-func isMissingUpdateValue[T any](field UpdateField[T]) bool {
-	return field.Set && field.Value == nil
 }
 
 func (s *Service) findOwnedEvent(ctx context.Context, actorID, eventID int64) (*Event, error) {
@@ -141,53 +133,54 @@ func (s *Service) findOwnedEvent(ctx context.Context, actorID, eventID int64) (*
 	return ev, nil
 }
 
-func (s *Service) applySlug(ctx context.Context, ev *Event, field UpdateField[string]) error {
-	if !field.Set || *field.Value == ev.Slug {
+func (s *Service) applySlug(ctx context.Context, ev *Event, field optional.Value[string]) error {
+	slug, ok := field.Get()
+	if !ok || slug == ev.Slug {
 		return nil
 	}
 	if !eventIsDraft(ev) {
 		return ErrSlugRequiresDraft
 	}
 
-	exists, err := s.repo.HasEventWithSlug(ctx, ev.OwnerID, *field.Value)
+	exists, err := s.repo.HasEventWithSlug(ctx, ev.OwnerID, slug)
 	if err != nil {
 		return fmt.Errorf("check event slug: %w", err)
 	}
 	if exists {
 		return ErrSlugUsed
 	}
-	ev.Slug = *field.Value
+	ev.Slug = slug
 	return nil
 }
 
-func applyDraftState(ev *Event, field UpdateField[bool]) error {
-	if !field.Set {
+func applyDraftState(ev *Event, field optional.Value[bool]) error {
+	draft, ok := field.Get()
+	if !ok {
 		return nil
 	}
-	if !eventIsDraft(ev) && *field.Value {
+	if !eventIsDraft(ev) && draft {
 		return ErrCannotRedraft
 	}
 
-	draft := *field.Value
 	ev.IsDraft = &draft
 	return nil
 }
 
 func applyUpdateFields(ev *Event, params *UpdateParams) error {
-	if params.Name.Set {
-		ev.Name = *params.Name.Value
+	if name, ok := params.Name.Get(); ok {
+		ev.Name = name
 	}
-	if params.StartsAt.Set {
-		ev.StartsAt = *params.StartsAt.Value
+	if startsAt, ok := params.StartsAt.Get(); ok {
+		ev.StartsAt = startsAt
 	}
-	if params.PlaylistURL.Set {
-		ev.PlaylistURL = sanitizePlaylistURL(params.PlaylistURL.Value)
+	if params.PlaylistURL.IsSet() {
+		ev.PlaylistURL = sanitizePlaylistURL(params.PlaylistURL.Ptr())
 	}
-	if params.Location.Set {
-		ev.Location = cloneUpdateValue(params.Location.Value)
+	if params.Location.IsSet() {
+		ev.Location = params.Location.Ptr()
 	}
-	if params.Overview.Set {
-		ev.Overview = cloneUpdateValue(params.Overview.Value)
+	if params.Overview.IsSet() {
+		ev.Overview = params.Overview.Ptr()
 	}
 	return nil
 }
@@ -196,17 +189,9 @@ func sanitizePlaylistURL(value *string) *string {
 	if value == nil {
 		return nil
 	}
-	params := CreateParams{PlaylistURL: cloneUpdateValue(value)}
+	params := CreateParams{PlaylistURL: value}
 	params.Sanitize()
 	return params.PlaylistURL
-}
-
-func cloneUpdateValue[T any](value *T) *T {
-	if value == nil {
-		return nil
-	}
-	cp := *value
-	return &cp
 }
 
 func (s *Service) persistUpdate(ctx context.Context, ev *Event) (*Event, error) {
@@ -227,8 +212,8 @@ func eventIsDraft(ev *Event) bool {
 }
 
 func hasUpdateFields(params *UpdateParams) bool {
-	return params.Slug.Set || params.Name.Set || params.IsDraft.Set || params.PlaylistURL.Set ||
-		params.StartsAt.Set || params.Location.Set || params.Overview.Set
+	return params.Slug.IsSet() || params.Name.IsSet() || params.IsDraft.IsNil() ||
+		params.PlaylistURL.IsSet() || params.StartsAt.IsSet() || params.Location.IsSet() || params.Overview.IsSet()
 }
 
 func (s *Service) Delete(ctx context.Context, actorID, eventID int64) error {
@@ -354,7 +339,7 @@ func (s *Service) RemoveMember(ctx context.Context, params *MemberToggleParams) 
 }
 
 func (s *Service) UpdateMember(ctx context.Context, params *UpdateMemberParams) (*Member, error) {
-	if params.isEmpty() {
+	if params == nil || params.isEmpty() {
 		return nil, ErrEmptyUpdate
 	}
 
@@ -374,8 +359,8 @@ func (s *Service) UpdateMember(ctx context.Context, params *UpdateMemberParams) 
 
 	now := time.Now().UTC()
 	m.UpdatedAt = now
-	if params.RSVPStatus != nil {
-		m.RSVPStatus = RSVPStatus(*params.RSVPStatus)
+	if status, ok := params.RSVPStatus.Get(); ok {
+		m.RSVPStatus = RSVPStatus(status)
 	}
 
 	err = s.repo.UpdateMember(ctx, m)

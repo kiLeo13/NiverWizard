@@ -1,6 +1,7 @@
 package event
 
 import (
+	"niverwizard/internal/optional"
 	"niverwizard/internal/richtext"
 	"regexp"
 	"strings"
@@ -47,24 +48,17 @@ type CreateParams struct {
 	Location *Location
 }
 
-// UpdateField distinguishes an omitted field from an explicit null value.
-// A nil Value clears nullable event fields when Set is true.
-type UpdateField[T any] struct {
-	Set   bool
-	Value *T
-}
-
 type UpdateParams struct {
 	ActorID int64
 	EventID int64
 
-	Slug        UpdateField[string]
-	Name        UpdateField[string]
-	IsDraft     UpdateField[bool]
-	PlaylistURL UpdateField[string]
-	StartsAt    UpdateField[time.Time]
-	Location    UpdateField[Location]
-	Overview    UpdateField[richtext.Document]
+	Slug        optional.Value[string]
+	Name        optional.Value[string]
+	IsDraft     optional.Value[bool]
+	PlaylistURL optional.Value[string]
+	StartsAt    optional.Value[time.Time]
+	Location    optional.Value[Location]
+	Overview    optional.Value[richtext.Document]
 }
 
 // Sanitize normalizes PlaylistURL to its canonical Spotify playlist URL when valid.
