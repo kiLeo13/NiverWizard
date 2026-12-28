@@ -7,12 +7,6 @@ import (
 	"niverwizard/internal/domain/user"
 )
 
-type GetInput struct {
-	Namespace string
-	Slug      string
-	ActorID   int64
-}
-
 type GetOutput struct {
 	Event            *domainevent.Event
 	GalleryUsedBytes *int64
@@ -28,17 +22,8 @@ func NewGetUseCase(events *domainevent.Service, userRepo user.Repository, eventR
 	return &GetUseCase{events: events, userRepo: userRepo, eventRepo: eventRepo}
 }
 
-func (uc *GetUseCase) Execute(ctx context.Context, in *GetInput) (*GetOutput, error) {
-	owner, err := uc.userRepo.FindByUsername(ctx, in.Namespace)
-	if err != nil {
-		return nil, fmt.Errorf("find user by username %s: %w", in.Namespace, err)
-	}
-
-	ev, err := uc.events.Get(ctx, &domainevent.GetParams{
-		Slug:    in.Slug,
-		OwnerID: owner.ID,
-		ActorID: in.ActorID,
-	})
+func (uc *GetUseCase) Execute(ctx context.Context, in *domainevent.GetParams) (*GetOutput, error) {
+	ev, err := uc.events.Get(ctx, in)
 	if err != nil {
 		return nil, fmt.Errorf("get event by slug %s: %w", in.Slug, err)
 	}

@@ -138,7 +138,7 @@ func (h *Handler) GetByID(c *echo.Context) error {
 		return err
 	}
 
-	result, err := h.events.Get.Execute(c.Request().Context(), &appevent.GetInput{
+	result, err := h.events.Get.Execute(c.Request().Context(), &event.GetParams{
 		Namespace: req.Namespace,
 		Slug:      req.Slug,
 		ActorID:   principal.User.ID,

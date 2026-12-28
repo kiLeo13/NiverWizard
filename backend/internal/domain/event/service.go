@@ -22,9 +22,9 @@ type ListResult struct {
 }
 
 type GetParams struct {
-	Slug    string
-	OwnerID int64
-	ActorID int64
+	Namespace string
+	Slug      string
+	ActorID   int64
 }
 
 type MemberToggleParams struct {
@@ -261,7 +261,7 @@ func (s *Service) List(ctx context.Context, params *ListParams) (*ListResult, er
 }
 
 func (s *Service) Get(ctx context.Context, params *GetParams) (*Event, error) {
-	ev, err := s.repo.FindByOwnerAndSlug(ctx, params.OwnerID, params.Slug)
+	ev, err := s.repo.FindByNamespaceAndSlug(ctx, params.Namespace, params.Slug)
 	if err != nil {
 		return nil, fmt.Errorf("find event: %w", err)
 	}
