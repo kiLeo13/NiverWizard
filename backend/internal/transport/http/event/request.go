@@ -13,9 +13,9 @@ const overviewMaxChars = 12_000
 type EventCreateRequest struct {
 	Slug          string              `json:"slug" validate:"required,eventslug"`
 	Name          string              `json:"name" validate:"required,gte=3,lte=64"`
-	IsDraft       bool                `json:"is_draft"`
+	IsDraft       *bool               `json:"is_draft" validate:"required"`
 	PlaylistURL   *string             `json:"playlist_url" validate:"omitnil,spotify_playlist"`
-	AllowsUploads bool                `json:"allows_uploads"`
+	AllowsUploads *bool               `json:"allows_uploads" validate:"required"`
 	StartsAt      string              `json:"starts_at" validate:"required,iso8601"`
 	Location      *httplocation.Place `json:"location" validate:"omitnil"`
 }
@@ -30,9 +30,9 @@ func (e *EventCreateRequest) toDomain(ownerID int64) *event.CreateParams {
 		OwnerID:       ownerID,
 		Slug:          e.Slug,
 		Name:          e.Name,
-		IsDraft:       e.IsDraft,
+		IsDraft:       *e.IsDraft,
 		PlaylistURL:   e.PlaylistURL,
-		AllowsUploads: e.AllowsUploads,
+		AllowsUploads: *e.AllowsUploads,
 		StartsAt:      toTime(e.StartsAt),
 
 		Location: loc,

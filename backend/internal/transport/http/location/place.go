@@ -7,7 +7,7 @@ type Place struct {
 	Address     *Address `json:"address" validate:"required"`
 	Latitude    *float64 `json:"latitude,omitempty" validate:"required_with=Longitude,omitnil"`
 	Longitude   *float64 `json:"longitude,omitempty" validate:"required_with=Latitude,omitnil"`
-	IsSensitive *bool    `json:"is_sensitive,omitempty"`
+	IsSensitive *bool    `json:"is_sensitive,omitempty" validate:"required"`
 }
 
 func (p *Place) ToDomain() *event.Location {
