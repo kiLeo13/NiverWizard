@@ -1,6 +1,9 @@
 package user
 
-import "time"
+import (
+	"niverwizard/internal/optional"
+	"time"
+)
 
 type User struct {
 	ID              int64
@@ -28,11 +31,14 @@ type CreateParams struct {
 }
 
 type UpdateParams struct {
-	Bio         *string
-	Username    *string
-	DisplayName *string
+	Bio         optional.Value[string]
+	Username    optional.Value[string]
+	DisplayName optional.Value[string]
 }
 
 func (u *UpdateParams) IsEmpty() bool {
-	return u.Bio == nil && u.Username == nil && u.DisplayName == nil
+	if u == nil {
+		return true
+	}
+	return !u.Bio.IsSet() && !u.Username.IsSet() && !u.DisplayName.IsSet()
 }

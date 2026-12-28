@@ -96,7 +96,7 @@ func (s *Service) FindByID(ctx context.Context, id int64) (*User, error) {
 }
 
 func (s *Service) UpdateProfile(ctx context.Context, userID int64, params *UpdateParams) (*User, error) {
-	if params.IsEmpty() {
+	if params == nil || params.IsEmpty() {
 		return nil, ErrEmptyUpdate
 	}
 
@@ -105,24 +105,24 @@ func (s *Service) UpdateProfile(ctx context.Context, userID int64, params *Updat
 		return nil, fmt.Errorf("find user by id %d: %w", userID, err)
 	}
 
-	if params.Bio != nil {
-		user.Bio = *params.Bio
+	if params.Bio.IsSet() {
+		user.Bio = params.Bio.ValueOr("")
 	}
-	if params.DisplayName != nil {
-		user.DisplayName = *params.DisplayName
+	if displayName, ok := params.DisplayName.Get(); ok {
+		user.DisplayName = displayName
 	}
-	if params.Username != nil && *params.Username != user.Username {
-		exists, err := s.repo.ExistsByUsername(ctx, *params.Username)
+	if username, ok := params.Username.Get(); ok && username != user.Username {
+		exists, err := s.repo.ExistsByUsername(ctx, username)
 		if err != nil {
 			return nil, fmt.Errorf("check same-username exists: %w", err)
 		}
 		if exists {
 			return nil, ErrUsernameTaken
 		}
-		user.Username = *params.Username
+		user.Username = username
 	}
-	user.UpdatedAt = time.Now().UTC()
 
+	user.UpdatedAt = time.Now().UTC()
 	updated, err := s.repo.Update(ctx, user)
 	if err != nil {
 		return nil, fmt.Errorf("update user: %w", err)
