@@ -43,7 +43,7 @@ var customRules = []customRule{
 // customRules to v.
 func registerCustomRules(v *validator.Validate) error {
 	for _, r := range customRules {
-		if err := v.RegisterValidation(r.tag, r.fn); err != nil {
+		if err := v.RegisterValidation(r.tag, r.fn, r.callOnNil); err != nil {
 			return err
 		}
 	}
