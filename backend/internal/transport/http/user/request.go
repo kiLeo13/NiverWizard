@@ -2,6 +2,7 @@ package httpuser
 
 import (
 	"niverwizard/internal/domain/user"
+	"niverwizard/internal/optional"
 	"time"
 )
 
@@ -20,9 +21,22 @@ func (c *CreateUserRequest) toDomain() *user.CreateParams {
 }
 
 type UpdateMeRequest struct {
-	Bio         *string `json:"bio" validate:"omitnil,lte=200"`
-	Username    *string `json:"username" validate:"omitnil,username"`
-	DisplayName *string `json:"display_name" validate:"omitnil,gte=2,lte=64"`
+	Bio         optional.Value[string] `json:"bio" validate:"notnil,omitnil,lte=200"`
+	Username    optional.Value[string] `json:"username" validate:"notnil,omitnil,username"`
+	DisplayName optional.Value[string] `json:"display_name" validate:"notnil,omitnil,gte=2,lte=64"`
+}
+
+func (c *UpdateMeRequest) UmarshalJSON(data []byte) error {
+	var decoded UpdateMeRequest
+	if err := optional.UnmarshalObject(data,
+		optional.Field("bio", &decoded.Bio),
+		optional.Field("username", &decoded.Username),
+		optional.Field("display_name", &decoded.DisplayName),
+	); err != nil {
+		return err
+	}
+	*c = decoded
+	return nil
 }
 
 func (c *UpdateMeRequest) toDomain() *user.UpdateParams {
