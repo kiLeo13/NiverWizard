@@ -41,7 +41,7 @@ func (e *EventCreateRequest) toDomain(ownerID int64) *event.CreateParams {
 
 type EventUpdateRequest struct {
 	EventID       int64                              `json:"-" param:"event_id" validate:"required"`
-	Slug          optional.Value[string]             `json:"slug" validate:"notnil,omitnil,eventSlug"`
+	Slug          optional.Value[string]             `json:"slug" validate:"notnil,omitnil,eventslug"`
 	Name          optional.Value[string]             `json:"name" validate:"notnil,omitnil,gte=3,lte=64"`
 	IsDraft       optional.Value[bool]               `json:"is_draft" validate:"notnil"`
 	PlaylistURL   optional.Value[string]             `json:"playlist_url" validate:"omitnil,spotify_playlist"`
