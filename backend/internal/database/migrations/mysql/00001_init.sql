@@ -38,6 +38,7 @@ CREATE TABLE events (
     overview          JSON         NULL,
     playlist_url      VARCHAR(128) NULL,
     is_draft          BOOLEAN      NOT NULL,
+    allows_uploads    BOOLEAN      NOT NULL,
     starts_at         BIGINT       NOT NULL,
     max_storage_bytes BIGINT       NOT NULL,
     created_at        BIGINT       NOT NULL,

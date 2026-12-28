@@ -30,6 +30,7 @@ type Event struct {
 	PlaylistURL     *string
 	IsDraft         *bool
 	MaxStorageBytes *int64
+	AllowsUploads   bool
 	StartsAt        time.Time
 	CreatedAt       time.Time
 	UpdatedAt       time.Time
@@ -38,12 +39,13 @@ type Event struct {
 }
 
 type CreateParams struct {
-	OwnerID     int64
-	Slug        string
-	Name        string
-	IsDraft     bool
-	PlaylistURL *string
-	StartsAt    time.Time
+	OwnerID       int64
+	Slug          string
+	Name          string
+	IsDraft       bool
+	PlaylistURL   *string
+	AllowsUploads bool
+	StartsAt      time.Time
 
 	Location *Location
 }
@@ -52,13 +54,14 @@ type UpdateParams struct {
 	ActorID int64
 	EventID int64
 
-	Slug        optional.Value[string]
-	Name        optional.Value[string]
-	IsDraft     optional.Value[bool]
-	PlaylistURL optional.Value[string]
-	StartsAt    optional.Value[time.Time]
-	Location    optional.Value[Location]
-	Overview    optional.Value[richtext.Document]
+	Slug          optional.Value[string]
+	Name          optional.Value[string]
+	IsDraft       optional.Value[bool]
+	PlaylistURL   optional.Value[string]
+	AllowsUploads optional.Value[bool]
+	StartsAt      optional.Value[time.Time]
+	Location      optional.Value[Location]
+	Overview      optional.Value[richtext.Document]
 }
 
 // Sanitize normalizes PlaylistURL to its canonical Spotify playlist URL when valid.

@@ -20,6 +20,7 @@ type eventModel struct {
 	PlaylistURL     *string        `gorm:"column:playlist_url"`
 	IsDraft         bool           `gorm:"column:is_draft"`
 	MaxStorageBytes int64          `gorm:"column:max_storage_bytes"`
+	AllowsUploads   bool           `gorm:"column:allows_uploads"`
 	StartsAt        int64          `gorm:"column:starts_at"`
 	CreatedAt       int64          `gorm:"column:created_at"`
 	UpdatedAt       int64          `gorm:"column:updated_at"`
@@ -54,6 +55,7 @@ func (e *eventModel) toDomain() (*event.Event, error) {
 		PlaylistURL:     e.PlaylistURL,
 		IsDraft:         &e.IsDraft,
 		MaxStorageBytes: &e.MaxStorageBytes,
+		AllowsUploads:   e.AllowsUploads,
 		StartsAt:        time.UnixMilli(e.StartsAt),
 		CreatedAt:       time.UnixMilli(e.CreatedAt),
 		UpdatedAt:       time.UnixMilli(e.UpdatedAt),
@@ -95,6 +97,7 @@ func fromEventDomain(ev *event.Event) (*eventModel, error) {
 		PlaylistURL:     ev.PlaylistURL,
 		IsDraft:         draft,
 		MaxStorageBytes: maxStorage,
+		AllowsUploads:   ev.AllowsUploads,
 		StartsAt:        ev.StartsAt.UTC().UnixMilli(),
 		CreatedAt:       ev.CreatedAt.UTC().UnixMilli(),
 		UpdatedAt:       ev.UpdatedAt.UTC().UnixMilli(),

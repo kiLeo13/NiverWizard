@@ -26,7 +26,3 @@ type Member struct {
 	AddedAt    time.Time
 	UpdatedAt  time.Time
 }
-
-func (m *Member) CanAddMembers() bool {
-	return m.Role == RoleOwner
-}

@@ -28,6 +28,7 @@ type EventResponse struct {
 	PlaylistURL     *string            `json:"playlist_url"`
 	IsDraft         *bool              `json:"is_draft,omitempty"`
 	MaxStorageBytes *int64             `json:"max_storage_bytes,omitempty"`
+	AllowsUploads   bool               `json:"allows_uploads"`
 	StartsAt        string             `json:"starts_at"`
 	CreatedAt       string             `json:"created_at"`
 	UpdatedAt       string             `json:"updated_at"`
@@ -49,6 +50,7 @@ func fromEventDomain(e *event.Event) *EventResponse {
 		PlaylistURL:     e.PlaylistURL,
 		IsDraft:         e.IsDraft,
 		MaxStorageBytes: e.MaxStorageBytes,
+		AllowsUploads:   e.AllowsUploads,
 		StartsAt:        e.StartsAt.UTC().Format(time.RFC3339),
 		CreatedAt:       e.CreatedAt.UTC().Format(time.RFC3339),
 		UpdatedAt:       e.UpdatedAt.UTC().Format(time.RFC3339),

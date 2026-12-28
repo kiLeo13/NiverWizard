@@ -11,12 +11,13 @@ import (
 const overviewMaxChars = 12_000
 
 type EventCreateRequest struct {
-	Slug        string              `json:"slug" validate:"required,eventslug"`
-	Name        string              `json:"name" validate:"required,gte=3,lte=64"`
-	IsDraft     bool                `json:"is_draft"`
-	PlaylistURL *string             `json:"playlist_url" validate:"omitnil,spotify_playlist"`
-	StartsAt    string              `json:"starts_at" validate:"required,iso8601"`
-	Location    *httplocation.Place `json:"location" validate:"omitnil"`
+	Slug          string              `json:"slug" validate:"required,eventslug"`
+	Name          string              `json:"name" validate:"required,gte=3,lte=64"`
+	IsDraft       bool                `json:"is_draft"`
+	PlaylistURL   *string             `json:"playlist_url" validate:"omitnil,spotify_playlist"`
+	AllowsUploads bool                `json:"allows_uploads"`
+	StartsAt      string              `json:"starts_at" validate:"required,iso8601"`
+	Location      *httplocation.Place `json:"location" validate:"omitnil"`
 }
 
 func (e *EventCreateRequest) toDomain(ownerID int64) *event.CreateParams {
@@ -26,37 +27,40 @@ func (e *EventCreateRequest) toDomain(ownerID int64) *event.CreateParams {
 	}
 
 	return &event.CreateParams{
-		OwnerID:     ownerID,
-		Slug:        e.Slug,
-		Name:        e.Name,
-		IsDraft:     e.IsDraft,
-		PlaylistURL: e.PlaylistURL,
-		StartsAt:    toTime(e.StartsAt),
+		OwnerID:       ownerID,
+		Slug:          e.Slug,
+		Name:          e.Name,
+		IsDraft:       e.IsDraft,
+		PlaylistURL:   e.PlaylistURL,
+		AllowsUploads: e.AllowsUploads,
+		StartsAt:      toTime(e.StartsAt),
 
 		Location: loc,
 	}
 }
 
 type EventUpdateRequest struct {
-	EventID     int64                              `json:"-" param:"event_id" validate:"required"`
-	Slug        optional.Value[string]             `json:"slug" validate:"notnil,omitnil,eventSlug"`
-	Name        optional.Value[string]             `json:"name" validate:"notnil,omitnil,gte=3,lte=64"`
-	IsDraft     optional.Value[bool]               `json:"is_draft" validate:"notnil"`
-	PlaylistURL optional.Value[string]             `json:"playlist_url" validate:"omitnil,spotify_playlist"`
-	StartsAt    optional.Value[string]             `json:"starts_at" validate:"notnil,omitnil,iso8601"`
-	Location    optional.Value[httplocation.Place] `json:"location" validate:"omitnil"`
-	Overview    optional.Value[richtext.Document]  `json:"overview"`
+	EventID       int64                              `json:"-" param:"event_id" validate:"required"`
+	Slug          optional.Value[string]             `json:"slug" validate:"notnil,omitnil,eventSlug"`
+	Name          optional.Value[string]             `json:"name" validate:"notnil,omitnil,gte=3,lte=64"`
+	IsDraft       optional.Value[bool]               `json:"is_draft" validate:"notnil"`
+	PlaylistURL   optional.Value[string]             `json:"playlist_url" validate:"omitnil,spotify_playlist"`
+	AllowsUploads optional.Value[bool]               `json:"allows_uploads" validate:"notnil"`
+	StartsAt      optional.Value[string]             `json:"starts_at" validate:"notnil,omitnil,iso8601"`
+	Location      optional.Value[httplocation.Place] `json:"location" validate:"omitnil"`
+	Overview      optional.Value[richtext.Document]  `json:"overview"`
 }
 
 func (r *EventUpdateRequest) toDomain(actorID int64) (*event.UpdateParams, error) {
 	params := &event.UpdateParams{
-		ActorID:     actorID,
-		EventID:     r.EventID,
-		Slug:        r.Slug,
-		Name:        r.Name,
-		IsDraft:     r.IsDraft,
-		PlaylistURL: r.PlaylistURL,
-		StartsAt:    optional.Map(r.StartsAt, toTime),
+		ActorID:       actorID,
+		EventID:       r.EventID,
+		Slug:          r.Slug,
+		Name:          r.Name,
+		IsDraft:       r.IsDraft,
+		PlaylistURL:   r.PlaylistURL,
+		AllowsUploads: r.AllowsUploads,
+		StartsAt:      optional.Map(r.StartsAt, toTime),
 		Location: optional.Map(r.Location, func(p httplocation.Place) event.Location {
 			if loc := p.ToDomain(); loc != nil {
 				return *loc
@@ -82,6 +86,7 @@ func (r *EventUpdateRequest) UnmarshalJSON(data []byte) error {
 		optional.Field("name", &decoded.Name),
 		optional.Field("is_draft", &decoded.IsDraft),
 		optional.Field("playlist_url", &decoded.PlaylistURL),
+		optional.Field("allows_uploads", &decoded.AllowsUploads),
 		optional.Field("starts_at", &decoded.StartsAt),
 		optional.Field("location", &decoded.Location),
 		optional.Field("overview", &decoded.Overview),

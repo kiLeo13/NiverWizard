@@ -69,6 +69,7 @@ func (s *Service) Create(ctx context.Context, in *CreateParams) (*Event, error) 
 		PlaylistURL:     in.PlaylistURL,
 		IsDraft:         &in.IsDraft,
 		MaxStorageBytes: &maxStorage,
+		AllowsUploads:   in.AllowsUploads,
 		StartsAt:        in.StartsAt,
 		CreatedAt:       now,
 		UpdatedAt:       now,
@@ -175,6 +176,9 @@ func applyUpdateFields(ev *Event, params *UpdateParams) error {
 	}
 	if params.PlaylistURL.IsSet() {
 		ev.PlaylistURL = sanitizePlaylistURL(params.PlaylistURL.Ptr())
+	}
+	if allowsUploads, ok := params.AllowsUploads.Get(); ok {
+		ev.AllowsUploads = allowsUploads
 	}
 	if params.Location.IsSet() {
 		ev.Location = params.Location.Ptr()
@@ -381,6 +385,11 @@ func (s *Service) obfuscateFields(ev *Event) {
 	if ev.Location != nil {
 		ev.Location.IsSensitive = nil
 	}
+
+	// If normal members can upload files to the gallery,
+	// then we allow them to see the storage status.
+	if !ev.AllowsUploads {
+		ev.MaxStorageBytes = nil
+	}
 	ev.IsDraft = nil
-	ev.MaxStorageBytes = nil
 }

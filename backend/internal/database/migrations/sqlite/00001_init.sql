@@ -42,6 +42,7 @@ CREATE TABLE events (
     overview          TEXT    NULL,
     playlist_url      TEXT    NULL,
     is_draft          INTEGER NOT NULL,
+    allows_uploads    INTEGER NOT NULL,
     starts_at         BIGINT  NOT NULL,
     max_storage_bytes BIGINT  NOT NULL,
     created_at        BIGINT  NOT NULL,
