@@ -9,6 +9,7 @@ import (
 	"niverwizard/internal/app/auth"
 	appevent "niverwizard/internal/app/event"
 	"niverwizard/internal/app/location"
+	"niverwizard/internal/domain/attachment"
 	domainevent "niverwizard/internal/domain/event"
 	"niverwizard/internal/domain/session"
 	"niverwizard/internal/domain/user"
@@ -26,6 +27,8 @@ const (
 	errCodeConflict         = "CONFLICT"
 	errCodeMethodNotAllowed = "METHOD_NOT_ALLOWED"
 	errCodePayloadTooLarge  = "PAYLOAD_TOO_LARGE"
+	errCodeUnsupportedMedia = "UNSUPPORTED_MEDIA_TYPE"
+	errCodeBadGateway       = "BAD_GATEWAY"
 	errCodeEventIsDraft     = "EVENT_IS_DRAFT"
 	errCodeInternalServer   = "INTERNAL_SERVER_ERROR"
 )
@@ -93,6 +96,50 @@ func (h *errorHandler) resolve(lang string, err error) *apiError {
 			status:  nethttp.StatusRequestEntityTooLarge,
 			code:    errCodePayloadTooLarge,
 			message: h.bundle.T(lang, "error.gallery_capacity_out"),
+		}
+	case errors.Is(err, attachment.ErrFilenameTooLong):
+		return &apiError{
+			status:  nethttp.StatusUnprocessableEntity,
+			code:    errCodeInvalidBody,
+			message: h.bundle.T(lang, "error.filename_too_long"),
+		}
+	case errors.Is(err, attachment.ErrContentLengthTooLarge),
+		errors.Is(err, attachment.ErrSizeExceeded):
+		return &apiError{
+			status:  nethttp.StatusRequestEntityTooLarge,
+			code:    errCodePayloadTooLarge,
+			message: h.bundle.T(lang, "error.content_length_too_large"),
+		}
+	case errors.Is(err, attachment.ErrContentLengthTooSmall):
+		return &apiError{
+			status:  nethttp.StatusBadRequest,
+			code:    errCodeInvalidBody,
+			message: h.bundle.T(lang, "error.content_length_too_small"),
+		}
+	case errors.Is(err, attachment.ErrTruncatedPayload):
+		return &apiError{
+			status:  nethttp.StatusBadRequest,
+			code:    errCodeInvalidBody,
+			message: h.bundle.T(lang, "error.truncated_payload"),
+		}
+	case errors.Is(err, attachment.ErrContentTypeMismatch):
+		return &apiError{
+			status:  nethttp.StatusUnsupportedMediaType,
+			code:    errCodeUnsupportedMedia,
+			message: h.bundle.T(lang, "error.content_type_mismatch"),
+		}
+	case errors.Is(err, attachment.ErrInvalidAttachment):
+		return &apiError{
+			status:  nethttp.StatusBadRequest,
+			code:    errCodeInvalidBody,
+			message: h.bundle.T(lang, "error.invalid_attachment"),
+		}
+	case errors.Is(err, attachment.ErrUploadIncomplete),
+		errors.Is(err, attachment.ErrObjectNotUploaded):
+		return &apiError{
+			status:  nethttp.StatusBadGateway,
+			code:    errCodeBadGateway,
+			message: h.bundle.T(lang, "error.upload_incomplete"),
 		}
 	case errors.Is(err, domainevent.ErrEventIsDraft):
 		return &apiError{
@@ -236,6 +283,8 @@ func statusToCode(status int) string {
 		return errCodeMethodNotAllowed
 	case nethttp.StatusRequestEntityTooLarge:
 		return errCodePayloadTooLarge
+	case nethttp.StatusUnsupportedMediaType:
+		return errCodeUnsupportedMedia
 	default:
 		return "UNKNOWN"
 	}
@@ -316,7 +365,7 @@ func isAny(err error, targets ...error) bool {
 }
 
 func isNotFound(err error) bool {
-	return isAny(err, location.ErrNotFound, user.ErrNotFound, domainevent.ErrNotFound)
+	return isAny(err, location.ErrNotFound, user.ErrNotFound, domainevent.ErrNotFound, attachment.ErrNotFound)
 }
 
 func isConflict(err error) bool {
@@ -325,6 +374,7 @@ func isConflict(err error) bool {
 		user.ErrUsernameTaken,
 		appevent.ErrSlugUsed,
 		domainevent.ErrEventIsDraft,
+		attachment.ErrAlreadyReady,
 	)
 }
 
