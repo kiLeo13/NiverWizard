@@ -9,6 +9,8 @@ const (
 	StatusPending     ExifStatus = "pending"
 	StatusDone        ExifStatus = "done"
 	StatusFailed      ExifStatus = "failed"
+
+	maxFilenameLength = 255
 )
 
 type Attachment struct {
