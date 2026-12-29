@@ -2,6 +2,7 @@ package local
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
@@ -32,9 +33,12 @@ func New(cfg config.BlobStoreConfig) (*Store, error) {
 	return &Store{baseDir: absBase}, nil
 }
 
-func (s *Store) Put(ctx context.Context, key string, r io.Reader, _ int64, _ string) (*attachment.PutResult, error) {
+func (s *Store) Put(ctx context.Context, key string, r io.Reader, sizeBytes int64, _ string) (*attachment.PutResult, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
+	}
+	if sizeBytes <= 0 {
+		return nil, fmt.Errorf("local put %q: %w", key, attachment.ErrInvalidAttachment)
 	}
 
 	target, err := s.resolvePath(key)
@@ -42,23 +46,44 @@ func (s *Store) Put(ctx context.Context, key string, r io.Reader, _ int64, _ str
 		return nil, err
 	}
 
-	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+	dir := filepath.Dir(target)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil, fmt.Errorf("create parent dir for %q: %w", key, err)
 	}
 
-	f, err := os.Create(target)
+	f, err := os.CreateTemp(dir, ".upload-*")
 	if err != nil {
-		return nil, fmt.Errorf("create file for %q: %w", key, err)
+		return nil, fmt.Errorf("create temp file for %q: %w", key, err)
 	}
+	tmpPath := f.Name()
+	committed := false
+	defer func() {
+		if !committed {
+			_ = os.Remove(tmpPath)
+		}
+	}()
 
-	n, err := io.Copy(f, r)
+	n, err := io.Copy(f, io.LimitReader(r, sizeBytes+1))
 	if closeErr := f.Close(); err == nil {
 		err = closeErr
 	}
 	if err != nil {
-		_ = os.Remove(target)
+		if errors.Is(err, io.ErrUnexpectedEOF) {
+			return nil, fmt.Errorf("write file for %q: %w", key, attachment.ErrContentLengthTooLarge)
+		}
 		return nil, fmt.Errorf("write file for %q: %w", key, err)
 	}
+	if n < sizeBytes {
+		return nil, fmt.Errorf("write file for %q: %w", key, attachment.ErrContentLengthTooLarge)
+	}
+	if n > sizeBytes {
+		return nil, fmt.Errorf("write file for %q: %w", key, attachment.ErrContentLengthTooSmall)
+	}
+
+	if err := os.Rename(tmpPath, target); err != nil {
+		return nil, fmt.Errorf("commit file for %q: %w", key, err)
+	}
+	committed = true
 	return &attachment.PutResult{SizeBytes: n}, nil
 }
 
