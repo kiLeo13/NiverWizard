@@ -38,7 +38,7 @@ func NewUploadUseCase(
 }
 
 func (uc *UploadUseCase) Execute(ctx context.Context, in *UploadInput) (*attachment.Attachment, error) {
-	if in == nil || in.SizeBytes < 0 {
+	if in == nil || in.SizeBytes <= 0 {
 		return nil, attachment.ErrInvalidAttachment
 	}
 
