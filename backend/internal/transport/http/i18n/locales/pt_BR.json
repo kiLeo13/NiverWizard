@@ -33,7 +33,14 @@
   "error.event_slug_requires_draft": "O slug do evento só pode ser alterado enquanto ele estiver em rascunho",
   "error.event_cannot_redraft": "Um evento publicado não pode voltar a ser um rascunho",
   "error.gallery_capacity_out": "Armazenamento insuficiente na galeria",
+  "error.content_length_too_large": "O Content-Length informado é maior que o corpo enviado",
+  "error.content_length_too_small": "O corpo enviado é maior que o Content-Length informado",
+  "error.truncated_payload": "O arquivo enviado está incompleto ou truncado",
+  "error.content_type_mismatch": "O Content-Type informado não corresponde ao arquivo enviado",
+  "error.invalid_attachment": "Anexo inválido",
+  "error.upload_incomplete": "O envio do anexo não foi concluído",
   "error.member_cannot_update_member": "Um membro não pode editar outro membro",
+  "error.filename_too_long": "O nome do arquivo não pode exceder 255 caracteres",
   "type.int": "número inteiro",
   "type.bigint": "número inteiro"
 }

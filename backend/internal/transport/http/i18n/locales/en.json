@@ -33,7 +33,14 @@
   "error.event_slug_requires_draft": "The event slug can only be changed while the event is a draft",
   "error.event_cannot_redraft": "A published event cannot be changed back to a draft",
   "error.gallery_capacity_out": "Gallery is out of space",
+  "error.content_length_too_large": "Declared Content-Length exceeds the uploaded body size",
+  "error.content_length_too_small": "Uploaded body size exceeds the declared Content-Length",
+  "error.truncated_payload": "Uploaded file is incomplete or truncated",
+  "error.content_type_mismatch": "Declared Content-Type does not match the uploaded file",
+  "error.invalid_attachment": "Invalid attachment",
+  "error.upload_incomplete": "Attachment upload failed to complete",
   "error.member_cannot_update_member": "One member cannot update the other",
+  "error.filename_too_long": "Filename cannot exceed 255 characters",
   "type.int": "integer",
   "type.bigint": "big integer"
 }
