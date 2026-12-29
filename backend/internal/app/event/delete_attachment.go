@@ -10,7 +10,8 @@ import (
 
 type DeleteAttachmentInput struct {
 	ActorID      int64
-	EventID      int64
+	Namespace    string
+	Slug         string
 	AttachmentID int64
 }
 
@@ -24,11 +25,11 @@ func NewDeleteAttachmentUseCase(eventRepo domainevent.Repository, attService *at
 }
 
 func (uc *DeleteAttachmentUseCase) Execute(ctx context.Context, in *DeleteAttachmentInput) error {
-	if in == nil || in.ActorID < 1 || in.EventID < 1 || in.AttachmentID < 1 {
+	if in == nil {
 		return attachment.ErrInvalidAttachment
 	}
 
-	ev, err := uc.eventRepo.FindByID(ctx, in.EventID)
+	ev, err := uc.eventRepo.FindByNamespaceAndSlug(ctx, in.Namespace, in.Slug)
 	if err != nil {
 		return fmt.Errorf("find attachment event: %w", err)
 	}
@@ -36,7 +37,7 @@ func (uc *DeleteAttachmentUseCase) Execute(ctx context.Context, in *DeleteAttach
 		return domainevent.ErrNotFound
 	}
 
-	linked, err := uc.eventRepo.HasAttachment(ctx, in.EventID, in.AttachmentID)
+	linked, err := uc.eventRepo.HasAttachment(ctx, ev.ID, in.AttachmentID)
 	if err != nil {
 		return fmt.Errorf("check event attachment: %w", err)
 	}

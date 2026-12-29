@@ -268,8 +268,9 @@ func (h *Handler) DeleteAttachment(c *echo.Context) error {
 		return echo.ErrUnauthorized
 	}
 
-	eventID, err := strconv.ParseInt(c.Param("event_id"), 10, 64)
-	if err != nil || eventID < 1 {
+	namespace := strings.TrimSpace(c.Param("namespace"))
+	eventSlug := strings.TrimSpace(c.Param("slug"))
+	if namespace == "" || eventSlug == "" {
 		return echo.ErrBadRequest
 	}
 	attachmentID, err := strconv.ParseInt(c.Param("att_id"), 10, 64)
@@ -279,7 +280,8 @@ func (h *Handler) DeleteAttachment(c *echo.Context) error {
 
 	if err = h.events.DeleteAttachment.Execute(c.Request().Context(), &appevent.DeleteAttachmentInput{
 		ActorID:      principal.User.ID,
-		EventID:      eventID,
+		Namespace:    namespace,
+		Slug:         eventSlug,
 		AttachmentID: attachmentID,
 	}); err != nil {
 		return err
