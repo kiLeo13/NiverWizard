@@ -42,9 +42,9 @@ func registerRoutes(e *echo.Echo, cfg config.HTTPConfig, deps *Dependencies) {
 	protected.DELETE("/events/:event_id", eventHandler.Delete)
 	protected.PUT("/events/:event_id/members/:member_id", eventHandler.AddMember)
 	protected.DELETE("/events/:event_id/members/:member_id", eventHandler.RemoveMember)
-	protected.POST("/events/:event_id/attachments", eventHandler.CreateAttachment, blobLimit)
 	protected.DELETE("/events/:event_id/attachments/:att_id", eventHandler.DeleteAttachment)
 
+	protected.POST("/namespaces/:namespace/events/:slug/attachments", eventHandler.CreateAttachment, blobLimit)
 	protected.GET("/namespaces/:namespace/events", eventHandler.ListByNamespace)
 	protected.GET("/namespaces/:namespace/events/:slug", eventHandler.GetByID)
 	protected.GET("/namespaces/:namespace/events/:slug/members", eventHandler.ListMembers)

@@ -12,7 +12,8 @@ import (
 
 type UploadInput struct {
 	ActorID     int64
-	EventID     int64
+	Namespace   string
+	Slug        string
 	Filename    string
 	ContentType string
 	SizeBytes   int64
@@ -42,7 +43,7 @@ func (uc *UploadUseCase) Execute(ctx context.Context, in *UploadInput) (*attachm
 		return nil, attachment.ErrInvalidAttachment
 	}
 
-	ev, err := uc.eventRepo.FindByID(ctx, in.EventID)
+	ev, err := uc.eventRepo.FindByNamespaceAndSlug(ctx, in.Namespace, in.Slug)
 	if err != nil {
 		return nil, fmt.Errorf("find upload event: %w", err)
 	}

@@ -232,8 +232,9 @@ func (h *Handler) CreateAttachment(c *echo.Context) error {
 		return echo.ErrUnauthorized
 	}
 
-	eventID, err := strconv.ParseInt(c.Param("event_id"), 10, 64)
-	if err != nil || eventID < 1 {
+	namespace := strings.TrimSpace(c.Param("namespace"))
+	eventSlug := strings.TrimSpace(c.Param("slug"))
+	if namespace == "" || eventSlug == "" {
 		return echo.ErrBadRequest
 	}
 
@@ -248,7 +249,8 @@ func (h *Handler) CreateAttachment(c *echo.Context) error {
 
 	created, err := h.events.Upload.Execute(c.Request().Context(), &appevent.UploadInput{
 		ActorID:     principal.User.ID,
-		EventID:     eventID,
+		Namespace:   namespace,
+		Slug:        eventSlug,
 		Filename:    filename,
 		ContentType: contentType,
 		SizeBytes:   c.Request().ContentLength,
