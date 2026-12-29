@@ -26,8 +26,16 @@ export const eventResponseSchema = z.object({
   location: eventLocationResponseSchema
 })
 
+export const eventSummaryResponseSchema = eventResponseSchema.pick({
+  id: true,
+  slug: true,
+  name: true,
+  isDraft: true,
+  startsAt: true
+})
+
 export const listEventsResponseSchema = z.object({
-  events: z.array(eventResponseSchema),
+  events: z.array(eventSummaryResponseSchema),
   hasMore: z.boolean()
 })
 
@@ -42,6 +50,7 @@ export const listEventAttachmentsResponseSchema = z.object({
 
 // ---------- Type Exports ----------
 export type EventResponse = z.infer<typeof eventResponseSchema>
+export type EventSummaryResponse = z.infer<typeof eventSummaryResponseSchema>
 export type ListEventsResponse = z.infer<typeof listEventsResponseSchema>
 export type EventAttachment = z.infer<typeof eventAttachmentSchema>
 export type ListEventAttachmentsResponse = z.infer<typeof listEventAttachmentsResponseSchema>
