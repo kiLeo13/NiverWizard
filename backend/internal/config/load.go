@@ -44,7 +44,7 @@ func Load() (*Config, error) {
 		Database: dbCfg,
 
 		BlobStore: BlobStoreConfig{
-			LocalPath: getEnv("BLOBSTORE_LOCAL_PATH", "./local/static"),
+			LocalPath: getEnv("BLOBSTORE_LOCAL_PATH", "./.local/static"),
 			S3Bucket:  getEnv("S3_BUCKET", ""),
 			S3Region:  getEnv("S3_REGION", ""),
 		},
