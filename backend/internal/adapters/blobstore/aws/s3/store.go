@@ -5,9 +5,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"niverwizard/internal/config"
 	"niverwizard/internal/domain/attachment"
+	"os"
 	"strings"
+	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	v4 "github.com/aws/aws-sdk-go-v2/aws/signer/v4"
@@ -47,7 +50,7 @@ func New(ctx context.Context, cfg config.BlobStoreConfig) (*Store, error) {
 
 func (s *Store) Put(ctx context.Context, key string, r io.Reader, sizeBytes int64, contentType string) (*attachment.PutResult, error) {
 	if sizeBytes <= 0 {
-		return nil, fmt.Errorf("s3 put %q requires known positive sizeBytes", key)
+		return nil, fmt.Errorf("s3 put %q: %w", key, attachment.ErrInvalidAttachment)
 	}
 
 	cr := &countingReader{r: r}
@@ -70,13 +73,41 @@ func (s *Store) Put(ctx context.Context, key string, r io.Reader, sizeBytes int6
 		},
 	)
 	if err != nil {
+		if errors.Is(err, io.ErrUnexpectedEOF) || cr.shortRead || (cr.sawEOF && cr.n < sizeBytes) {
+			return nil, fmt.Errorf("s3 put %q: %w", key, attachment.ErrContentLengthTooLarge)
+		}
 		return nil, fmt.Errorf("s3 put %q: %w", key, err)
+	}
+
+	if out == nil {
+		s.cleanupObject(ctx, key)
+		return nil, fmt.Errorf("s3 put %q: %w", key, attachment.ErrUploadIncomplete)
+	}
+	if cr.n < sizeBytes {
+		s.cleanupObject(ctx, key)
+		return nil, fmt.Errorf("s3 put %q: %w", key, attachment.ErrContentLengthTooLarge)
+	}
+	if cr.n > sizeBytes {
+		s.cleanupObject(ctx, key)
+		return nil, fmt.Errorf("s3 put %q: %w", key, attachment.ErrContentLengthTooSmall)
+	}
+
+	etag := strings.Trim(aws.ToString(out.ETag), `"`)
+	if etag == "" {
+		s.cleanupObject(ctx, key)
+		return nil, fmt.Errorf("s3 put %q: %w", key, attachment.ErrUploadIncomplete)
 	}
 
 	return &attachment.PutResult{
 		SizeBytes: cr.n,
-		ETag:      strings.Trim(aws.ToString(out.ETag), `"`),
+		ETag:      etag,
 	}, nil
+}
+
+func (s *Store) cleanupObject(ctx context.Context, key string) {
+	cleanupCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+	defer cancel()
+	_ = s.Delete(cleanupCtx, key)
 }
 
 func (s *Store) OpenReaderAt(ctx context.Context, key string, sizeBytes int64) (io.ReaderAt, io.Closer, error) {
@@ -114,12 +145,24 @@ func (s *Store) Delete(ctx context.Context, key string) error {
 }
 
 type countingReader struct {
-	r io.Reader
-	n int64
+	r         io.Reader
+	n         int64
+	sawEOF    bool
+	shortRead bool
 }
 
 func (c *countingReader) Read(p []byte) (int, error) {
 	n, err := c.r.Read(p)
 	c.n += int64(n)
+	if errors.Is(err, io.EOF) {
+		c.sawEOF = true
+	} else if errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, os.ErrDeadlineExceeded) {
+		c.shortRead = true
+	} else if err != nil {
+		var netErr net.Error
+		if errors.As(err, &netErr) && netErr.Timeout() {
+			c.shortRead = true
+		}
+	}
 	return n, err
 }
