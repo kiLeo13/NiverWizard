@@ -26,9 +26,9 @@ export function MemberSidebar({ namespace }: MemberListProps): JSX.Element {
   return (
     <aside className={styles.container}>
       <header className={styles.header}>
-        <h2 className={styles.title}>{t('members.members.title', { count: memberCount })}</h2>
+        <h2 className={styles.title}>{t('members.members.title', { count: memberCount + 1 })}</h2>
       </header>
-      <MemberAddButton />
+      <MemberAddButton members={members?.members || []} />
       <MemberList members={members} />
     </aside>
   )
