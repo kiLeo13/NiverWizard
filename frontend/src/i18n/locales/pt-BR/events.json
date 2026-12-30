@@ -12,7 +12,7 @@
   "members": {
     "members": {
       "add": "Adicionar Convidado",
-      "title": "Convidados ({{count}})"
+      "title": "Integrantes ({{count}})"
     }
   },
   "sidebar": {
