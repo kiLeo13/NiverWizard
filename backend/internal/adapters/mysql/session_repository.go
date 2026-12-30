@@ -47,10 +47,11 @@ func (r *SessionRepository) Create(ctx context.Context, sess *session.Session) (
 }
 
 func (r *SessionRepository) UpdateExpiresAt(ctx context.Context, id int64, expiresAt time.Time) error {
+	expUnix := toUnix(expiresAt)
 	err := r.db.WithContext(ctx).
 		Model(&SessionModel{}).
-		Where("id = ?", id).
-		Update("exp_at", toUnix(expiresAt)).
+		Where("id = ? AND exp_at < ?", id, expUnix).
+		Update("exp_at", expUnix).
 		Error
 	if err != nil {
 		return fmt.Errorf("update session exp_at: %w", err)

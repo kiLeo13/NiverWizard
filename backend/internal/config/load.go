@@ -22,7 +22,7 @@ func Load() (*Config, error) {
 			Expiration:     time.Duration(mapEnv("SESSION_EXP_MINS", strconv.Atoi)) * time.Minute,
 			HardExpiration: time.Duration(mapEnv("SESSION_HARD_EXP_MINS", strconv.Atoi)) * time.Minute,
 			TokenPepper:    []byte(getEnv("SESSION_TOKEN_PEPPER", "")),
-			SlideThreshold: time.Duration(mapEnv("SESSION_SLIDE_THRESHOLD", strconv.Atoi)) * time.Second,
+			SlideThreshold: time.Duration(mapEnv("SESSION_SLIDE_THRESHOLD", strconv.Atoi)) * time.Minute,
 		},
 
 		HTTP: HTTPConfig{

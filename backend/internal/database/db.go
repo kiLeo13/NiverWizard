@@ -23,7 +23,10 @@ func NewSQLDB(cfg config.DatabaseConfig) (*sql.DB, error) {
 			return nil, fmt.Errorf("create sqlite directory: %w", err)
 		}
 		driverName = "sqlite"
-		dsn = fmt.Sprintf("file:%s?_pragma=foreign_keys(1)", cfg.SQLitePath)
+		dsn = fmt.Sprintf(
+			"file:%s?_pragma=foreign_keys(1)&_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)",
+			cfg.SQLitePath,
+		)
 
 	case "mysql":
 		mysqlCfg := mysql.NewConfig()
