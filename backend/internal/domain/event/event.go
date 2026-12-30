@@ -51,8 +51,9 @@ type CreateParams struct {
 }
 
 type UpdateParams struct {
-	ActorID int64
-	EventID int64
+	ActorID    int64
+	Namespace  string
+	LookupSlug string
 
 	Slug          optional.Value[string]
 	Name          optional.Value[string]

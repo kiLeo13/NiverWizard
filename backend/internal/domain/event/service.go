@@ -27,6 +27,12 @@ type GetParams struct {
 	ActorID   int64
 }
 
+type DeleteParams struct {
+	ActorID   int64
+	Namespace string
+	Slug      string
+}
+
 type MemberToggleParams struct {
 	ActorID   int64
 	Namespace string
@@ -89,7 +95,7 @@ func (s *Service) Update(ctx context.Context, params *UpdateParams) (*Event, err
 		return nil, err
 	}
 
-	ev, err := s.findOwnedEvent(ctx, params.ActorID, params.EventID)
+	ev, err := s.findOwnedEvent(ctx, params.ActorID, params.Namespace, params.LookupSlug)
 	if err != nil {
 		return nil, err
 	}
@@ -124,8 +130,8 @@ func validateUpdateParams(params *UpdateParams) error {
 	return nil
 }
 
-func (s *Service) findOwnedEvent(ctx context.Context, actorID, eventID int64) (*Event, error) {
-	ev, err := s.repo.FindByID(ctx, eventID)
+func (s *Service) findOwnedEvent(ctx context.Context, actorID int64, namespace, slug string) (*Event, error) {
+	ev, err := s.repo.FindByNamespaceAndSlug(ctx, namespace, slug)
 	if err != nil {
 		return nil, fmt.Errorf("find event: %w", err)
 	}
@@ -221,12 +227,12 @@ func hasUpdateFields(params *UpdateParams) bool {
 		params.PlaylistURL.IsSet() || params.StartsAt.IsSet() || params.Location.IsSet() || params.Overview.IsSet()
 }
 
-func (s *Service) Delete(ctx context.Context, actorID, eventID int64) error {
-	ev, err := s.repo.FindByID(ctx, eventID)
+func (s *Service) Delete(ctx context.Context, params *DeleteParams) error {
+	ev, err := s.repo.FindByNamespaceAndSlug(ctx, params.Namespace, params.Slug)
 	if err != nil {
 		return fmt.Errorf("find event: %w", err)
 	}
-	if ev.OwnerID != actorID {
+	if ev.OwnerID != params.ActorID {
 		return ErrNotFound
 	}
 

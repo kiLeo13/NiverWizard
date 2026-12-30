@@ -91,7 +91,11 @@ func (h *Handler) Delete(c *echo.Context) error {
 		return err
 	}
 
-	err := h.service.Delete(c.Request().Context(), principal.User.ID, req.EventID)
+	err := h.service.Delete(c.Request().Context(), &event.DeleteParams{
+		ActorID:   principal.User.ID,
+		Namespace: req.Namespace,
+		Slug:      req.Slug,
+	})
 	if err != nil {
 		return err
 	}

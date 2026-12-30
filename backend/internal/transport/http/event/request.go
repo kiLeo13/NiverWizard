@@ -40,7 +40,8 @@ func (e *EventCreateRequest) toDomain(ownerID int64) *event.CreateParams {
 }
 
 type EventUpdateRequest struct {
-	EventID       int64                              `json:"-" param:"event_id" validate:"required"`
+	Namespace     string                             `json:"-" param:"namespace" validate:"required,username"`
+	LookupSlug    string                             `json:"-" param:"slug" validate:"required,eventslug"`
 	Slug          optional.Value[string]             `json:"slug" validate:"notnil,omitnil,eventslug"`
 	Name          optional.Value[string]             `json:"name" validate:"notnil,omitnil,gte=3,lte=64"`
 	IsDraft       optional.Value[bool]               `json:"is_draft" validate:"notnil"`
@@ -54,7 +55,8 @@ type EventUpdateRequest struct {
 func (r *EventUpdateRequest) toDomain(actorID int64) (*event.UpdateParams, error) {
 	params := &event.UpdateParams{
 		ActorID:       actorID,
-		EventID:       r.EventID,
+		Namespace:     r.Namespace,
+		LookupSlug:    r.LookupSlug,
 		Slug:          r.Slug,
 		Name:          r.Name,
 		IsDraft:       r.IsDraft,
@@ -80,7 +82,10 @@ func (r *EventUpdateRequest) toDomain(actorID int64) (*event.UpdateParams, error
 }
 
 func (r *EventUpdateRequest) UnmarshalJSON(data []byte) error {
-	decoded := EventUpdateRequest{EventID: r.EventID}
+	decoded := EventUpdateRequest{
+		Namespace:  r.Namespace,
+		LookupSlug: r.LookupSlug,
+	}
 	if err := optional.UnmarshalObject(data,
 		optional.Field("slug", &decoded.Slug),
 		optional.Field("name", &decoded.Name),
@@ -109,7 +114,8 @@ type eventGetRequest struct {
 }
 
 type eventDeleteRequest struct {
-	EventID int64 `json:"-" param:"event_id" validate:"required"`
+	Namespace string `json:"-" param:"namespace" validate:"required,username"`
+	Slug      string `json:"-" param:"slug" validate:"required,eventslug"`
 }
 
 type eventMemberToggleRequest struct {
