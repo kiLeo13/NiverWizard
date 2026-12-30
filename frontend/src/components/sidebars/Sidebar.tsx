@@ -58,6 +58,7 @@ export function Sidebar({ namespace }: SidebarProps): JSX.Element {
             activeProps={{ className: styles.active }}
             activeOptions={{ exact: true }}
             disabled={!eventData}
+            draggable={false}
           />
 
           <SidebarActionItem
@@ -67,6 +68,7 @@ export function Sidebar({ namespace }: SidebarProps): JSX.Element {
             label={t('sidebar.actions.location')}
             activeProps={{ className: styles.active }}
             disabled={!eventData}
+            draggable={false}
           />
 
           <SidebarActionItem
@@ -76,6 +78,7 @@ export function Sidebar({ namespace }: SidebarProps): JSX.Element {
             label={t('sidebar.actions.gallery')}
             activeProps={{ className: styles.active }}
             disabled={!eventData}
+            draggable={false}
           />
 
           <SidebarActionItem
@@ -85,6 +88,7 @@ export function Sidebar({ namespace }: SidebarProps): JSX.Element {
             label={t('sidebar.actions.playlist')}
             activeProps={{ className: styles.active }}
             disabled={!eventData}
+            draggable={false}
           />
         </div>
       </div>

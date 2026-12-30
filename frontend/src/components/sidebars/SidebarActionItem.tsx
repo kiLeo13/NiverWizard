@@ -13,6 +13,7 @@ type SidebarActionItemProps = CreateLinkProps & {
   label: string
   disabled?: boolean
   className?: string
+  draggable?: boolean
 }
 
 function SidebarActionItemBase({
@@ -20,11 +21,13 @@ function SidebarActionItemBase({
   label,
   disabled,
   className,
+  draggable,
   ...linkProps
 }: SidebarActionItemProps): JSX.Element {
   return (
     <a
       {...(linkProps as React.ComponentPropsWithRef<'a'>)}
+      draggable={draggable}
       className={clsx(styles.item, disabled && styles.disabled, className)}
     >
       {disabled ? <FaLock size={14} /> : icon}
