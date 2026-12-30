@@ -113,8 +113,9 @@ type eventDeleteRequest struct {
 }
 
 type eventMemberToggleRequest struct {
-	EventID  int64 `json:"-" param:"event_id" validate:"required"`
-	MemberID int64 `json:"-" param:"member_id" validate:"required"`
+	Namespace string `json:"-" param:"namespace" validate:"required,username"`
+	Slug      string `json:"-" param:"slug" validate:"required,eventslug"`
+	MemberID  int64  `json:"-" param:"member_id" validate:"required"`
 }
 
 type eventMemberListRequest struct {

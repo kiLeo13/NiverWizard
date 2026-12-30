@@ -166,9 +166,10 @@ func (h *Handler) AddMember(c *echo.Context) error {
 	}
 
 	err := h.service.AddMember(c.Request().Context(), &event.MemberToggleParams{
-		ActorID:  principal.User.ID,
-		EventID:  req.EventID,
-		MemberID: req.MemberID,
+		ActorID:   principal.User.ID,
+		Namespace: req.Namespace,
+		Slug:      req.Slug,
+		MemberID:  req.MemberID,
 	})
 	if err != nil {
 		return err
@@ -191,9 +192,10 @@ func (h *Handler) RemoveMember(c *echo.Context) error {
 	}
 
 	err := h.service.RemoveMember(c.Request().Context(), &event.MemberToggleParams{
-		ActorID:  principal.User.ID,
-		EventID:  req.EventID,
-		MemberID: req.MemberID,
+		ActorID:   principal.User.ID,
+		Namespace: req.Namespace,
+		Slug:      req.Slug,
+		MemberID:  req.MemberID,
 	})
 	if err != nil {
 		return err

@@ -28,9 +28,10 @@ type GetParams struct {
 }
 
 type MemberToggleParams struct {
-	ActorID  int64
-	EventID  int64
-	MemberID int64
+	ActorID   int64
+	Namespace string
+	Slug      string
+	MemberID  int64
 }
 
 type UpdateMemberParams struct {
@@ -287,7 +288,7 @@ func (s *Service) Get(ctx context.Context, params *GetParams) (*Event, error) {
 }
 
 func (s *Service) AddMember(ctx context.Context, params *MemberToggleParams) error {
-	ev, err := s.repo.FindByID(ctx, params.EventID)
+	ev, err := s.repo.FindByNamespaceAndSlug(ctx, params.Namespace, params.Slug)
 	if err != nil {
 		return fmt.Errorf("check event existence: %w", err)
 	}
@@ -319,7 +320,7 @@ func (s *Service) AddMember(ctx context.Context, params *MemberToggleParams) err
 }
 
 func (s *Service) RemoveMember(ctx context.Context, params *MemberToggleParams) error {
-	ev, err := s.repo.FindByID(ctx, params.EventID)
+	ev, err := s.repo.FindByNamespaceAndSlug(ctx, params.Namespace, params.Slug)
 	if err != nil {
 		return fmt.Errorf("check event existence: %w", err)
 	}
@@ -327,7 +328,7 @@ func (s *Service) RemoveMember(ctx context.Context, params *MemberToggleParams) 
 		return ErrNotFound
 	}
 
-	isMember, err := s.repo.ExistsEventMember(ctx, params.EventID, params.MemberID)
+	isMember, err := s.repo.ExistsEventMember(ctx, ev.ID, params.MemberID)
 	if err != nil {
 		return fmt.Errorf("check event membership: %w", err)
 	}
@@ -335,7 +336,7 @@ func (s *Service) RemoveMember(ctx context.Context, params *MemberToggleParams) 
 		return ErrNotFound
 	}
 
-	err = s.repo.DeleteMember(ctx, params.EventID, params.MemberID)
+	err = s.repo.DeleteMember(ctx, ev.ID, params.MemberID)
 	if err != nil {
 		return fmt.Errorf("remove member event: %w", err)
 	}
