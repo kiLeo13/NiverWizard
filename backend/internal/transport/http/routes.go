@@ -35,7 +35,7 @@ func registerRoutes(e *echo.Echo, cfg config.HTTPConfig, deps *Dependencies) {
 	protected.GET("/users/me", userHandler.Me)
 	protected.GET("/users/:id", userHandler.FindByID)
 	protected.PATCH("/users/me", userHandler.UpdateMe, textLimit)
-	protected.GET("/users/search", userHandler.Search)
+	protected.GET("/users", userHandler.Search)
 
 	protected.POST("/events", eventHandler.Create, textLimit)
 	protected.PATCH("/events/:event_id", eventHandler.Update, textLimit)
