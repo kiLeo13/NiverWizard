@@ -3,10 +3,12 @@ import type { UserResponse } from '@/api/schemas/user'
 
 import { GoogleSpinner } from '../../ui/loaders/GoogleSpinner'
 import { TwemojiText } from '@/components/ui/TwemojiText'
+import { InlineEdit } from '@/components/InlineEdit'
 import { useTranslation } from 'react-i18next'
-import { eventQueries } from '@/api/services/event'
+import { eventQueries, useModifyEvent } from '@/api/services/event'
 import { useParams } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
+import { userQueries } from '@/api/services/user'
 
 import styles from './NamespaceHeader.module.css'
 
@@ -18,8 +20,12 @@ type NamespaceHeaderProps = {
 }
 
 export function NamespaceHeader({ ownerData, isOwnerLoading }: NamespaceHeaderProps): JSX.Element {
+  const modifyEvent = useModifyEvent()
+
   const { namespace, eventSlug } = useParams({ strict: false })
   const { t } = useTranslation('namespaces')
+
+  const { data: selfData } = useQuery(userQueries.getSelf())
 
   const {
     data: eventData,
@@ -37,13 +43,26 @@ export function NamespaceHeader({ ownerData, isOwnerLoading }: NamespaceHeaderPr
     hasEvent: !!eventData
   })
 
+  const handleNameChange = async (val: string) => {
+    if (!namespace || !eventSlug) return // :shrug:
+    modifyEvent.mutate({ namespace, slug: eventSlug, changes: { name: val.trim() } })
+  }
+
   return (
     <header className={styles.header}>
       <div className={styles.headerLabel}>
         {currentStep === 'loading' && <GoogleSpinner />}
 
         {currentStep === 'namespace' && <span>{ownerData!.displayName}</span>}
-        {currentStep === 'event' && <TwemojiText text={eventData!.name} />}
+        {currentStep === 'event' && (
+          <>
+            {selfData?.id === eventData?.ownerId ? (
+              <InlineEdit onSave={handleNameChange} value={eventData!.name} />
+            ) : (
+              <TwemojiText text={eventData!.name} />
+            )}
+          </>
+        )}
 
         {currentStep === 'fallback' && <span>{t('root.header.namespaces')}</span>}
       </div>
