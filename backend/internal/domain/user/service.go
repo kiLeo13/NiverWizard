@@ -95,6 +95,14 @@ func (s *Service) FindByID(ctx context.Context, id int64) (*User, error) {
 	return user, nil
 }
 
+func (s *Service) FindByUsername(ctx context.Context, username string) (*User, error) {
+	user, err := s.repo.FindByUsername(ctx, username)
+	if err != nil {
+		return nil, fmt.Errorf("find user by username: %w", err)
+	}
+	return user, nil
+}
+
 func (s *Service) UpdateProfile(ctx context.Context, userID int64, params *UpdateParams) (*User, error) {
 	if params == nil || params.IsEmpty() {
 		return nil, ErrEmptyUpdate

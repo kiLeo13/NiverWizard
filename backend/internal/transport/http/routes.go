@@ -33,8 +33,9 @@ func registerRoutes(e *echo.Echo, cfg config.HTTPConfig, deps *Dependencies) {
 	protected.DELETE("/auth/sessions/all", authHandler.GlobalSignout)
 
 	protected.GET("/users/me", userHandler.Me)
-	protected.GET("/users/:id", userHandler.FindByID)
+	protected.GET("/users/by-username/:username", userHandler.FindByUsername)
 	protected.PATCH("/users/me", userHandler.UpdateMe, textLimit)
+	protected.GET("/users/:id", userHandler.FindByID)
 	protected.GET("/users", userHandler.Search)
 
 	protected.POST("/events", eventHandler.Create, textLimit)

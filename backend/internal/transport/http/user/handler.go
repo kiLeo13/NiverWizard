@@ -57,6 +57,15 @@ func (h *Handler) FindByID(c *echo.Context) error {
 	return c.JSON(http.StatusOK, FromDomain(resp))
 }
 
+func (h *Handler) FindByUsername(c *echo.Context) error {
+	username := strings.TrimSpace(c.Param("username"))
+	u, err := h.service.FindByUsername(c.Request().Context(), username)
+	if err != nil {
+		return err
+	}
+	return c.JSON(http.StatusOK, FromDomain(u))
+}
+
 func (h *Handler) UpdateMe(c *echo.Context) error {
 	principal, ok := middleware.PrincipalFromContext(c)
 	if !ok {
