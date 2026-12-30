@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { slugify, z } from 'zod'
 import { attachmentSchema, exifSchema } from './common'
 import { placeSchema } from './location'
 
@@ -26,6 +26,17 @@ export const eventResponseSchema = z.object({
   location: eventLocationResponseSchema.nullable()
 })
 
+export const eventUpdateRequestSchema = z.object({
+  slug: z.string().optional(),
+  name: z.string().optional(),
+  isDraft: z.boolean().optional(),
+  playlistUrl: z.string().optional(),
+  allowsUploads: z.boolean().optional(),
+  startsAt: z.iso.datetime().optional(),
+  location: placeSchema.optional(),
+  overview: z.json().optional()
+})
+
 export const eventSummaryResponseSchema = eventResponseSchema.pick({
   id: true,
   slug: true,
@@ -50,6 +61,7 @@ export const listEventAttachmentsResponseSchema = z.object({
 
 // ---------- Type Exports ----------
 export type EventResponse = z.infer<typeof eventResponseSchema>
+export type EventUpdateRequest = z.infer<typeof eventUpdateRequestSchema>
 export type EventSummaryResponse = z.infer<typeof eventSummaryResponseSchema>
 export type ListEventsResponse = z.infer<typeof listEventsResponseSchema>
 export type EventAttachment = z.infer<typeof eventAttachmentSchema>

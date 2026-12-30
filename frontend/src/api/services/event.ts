@@ -1,11 +1,12 @@
 import apiClient from '../client'
 
-import { queryOptions } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   eventResponseSchema,
   listEventAttachmentsResponseSchema,
   listEventsResponseSchema,
   type EventResponse,
+  type EventUpdateRequest,
   type ListEventAttachmentsResponse,
   type ListEventsResponse
 } from '../schemas/event'
@@ -15,6 +16,12 @@ type GetGalleryParams = {
   eventSlug: string
   limit?: number
   afterId?: string
+}
+
+type UpdateEventParams = {
+  namespace: string
+  slug: string
+  changes: EventUpdateRequest
 }
 
 export const eventKeys = {
@@ -34,6 +41,11 @@ export const eventService = {
   getEventsByNamespace: async (namespace: string): Promise<ListEventsResponse> => {
     const resp = await apiClient.get(`/namespaces/${namespace}/events`)
     return listEventsResponseSchema.parse(resp.data)
+  },
+
+  modifyEvent: async ({ namespace, slug, changes }: UpdateEventParams): Promise<EventResponse> => {
+    const resp = await apiClient.patch(`/namespaces/${namespace}/events/${slug}`, changes)
+    return eventResponseSchema.parse(resp.data)
   },
 
   getGallery: async (params: GetGalleryParams): Promise<ListEventAttachmentsResponse> => {
@@ -62,4 +74,19 @@ export const eventQueries = {
       queryKey: eventKeys.list(namespace),
       queryFn: () => eventService.getEventsByNamespace(namespace)
     })
+}
+
+export const useModifyEvent = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (params: UpdateEventParams) => eventService.modifyEvent(params),
+    onSuccess: (updatedEvent, vars) => {
+      queryClient.setQueryData(eventKeys.detail(vars.namespace, vars.slug), updatedEvent)
+
+      queryClient.invalidateQueries({
+        queryKey: eventKeys.list(vars.namespace)
+      })
+    }
+  })
 }
