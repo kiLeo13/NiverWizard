@@ -25,13 +25,17 @@ type SelfPatchRequest = {
 }
 
 export const eventMemberService = {
-  addMember: async (eventId: string, memberId: string): Promise<void> => {
-    const resp = await apiClient.put(`/events/${eventId}/members/${memberId}`)
+  addMember: async (namespace: string, eventSlug: string, memberId: string): Promise<void> => {
+    const resp = await apiClient.put(
+      `/namespaces/${namespace}/events/${eventSlug}/members/${memberId}`
+    )
     return voidSchema.parse(resp.data)
   },
 
-  removeMember: async (eventId: string, memberId: string): Promise<void> => {
-    const resp = await apiClient.delete(`/events/${eventId}/members/${memberId}`)
+  removeMember: async (namespace: string, eventSlug: string, memberId: string): Promise<void> => {
+    const resp = await apiClient.delete(
+      `/namespaces/${namespace}/events/${eventSlug}/members/${memberId}`
+    )
     return voidSchema.parse(resp.data)
   },
 
