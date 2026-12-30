@@ -1,0 +1,37 @@
+.input {
+  appearance: none;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  line-height: inherit;
+  background: transparent;
+
+  padding: 4px 8px;
+  border: none;
+  border-radius: 4px;
+  outline: 1px solid transparent;
+  outline-offset: 1px;
+  transition:
+    background-color 250ms,
+    outline 100ms;
+}
+
+.input:read-only {
+  cursor: pointer;
+}
+
+.input:read-only:hover {
+  background-color: #00000033;
+  outline: 1px solid #8282ad4d;
+}
+
+.input:not(:read-only) {
+  cursor: text;
+}
+
+.input:focus-visible {
+  outline: 2px solid #6261b3;
+}
