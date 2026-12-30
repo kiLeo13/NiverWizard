@@ -8,7 +8,7 @@ import { createMockMembers } from './mock-factories'
 export const mockEventMembers: Record<string, ListEventMembersResponse> = {
   // Niver 2026 - Maria
   '2026': {
-    members: createMockMembers(5, 1),
+    members: createMockMembers('1', 5, 1),
     owner: expectDefined(
       mockUsers.find((u) => u.id === '2'),
       'User for ID 2 (owner of event ID 1) was not found'
@@ -17,7 +17,7 @@ export const mockEventMembers: Record<string, ListEventMembersResponse> = {
 
   // Halloween Casita - João
   halloween2025: {
-    members: createMockMembers(18, 20),
+    members: createMockMembers('2', 18, 20),
     owner: expectDefined(
       mockUsers.find((u) => u.id === '1'),
       'User for ID 1 (owner of event ID 2) was not found'
@@ -26,7 +26,7 @@ export const mockEventMembers: Record<string, ListEventMembersResponse> = {
 
   // Méqui 1000 - João
   mequi1000: {
-    members: createMockMembers(3, 50),
+    members: createMockMembers('3', 3, 50),
     owner: expectDefined(
       mockUsers.find((u) => u.id === '1'),
       'User for ID 1 (owner of event ID 3) was not found'
@@ -35,7 +35,7 @@ export const mockEventMembers: Record<string, ListEventMembersResponse> = {
 
   // Les Présidents - Alex
   lespresidents: {
-    members: createMockMembers(12, 60),
+    members: createMockMembers('4', 12, 60),
     owner: expectDefined(
       mockUsers.find((u) => u.id === '4'),
       'User for ID 4 (owner of event ID 4) was not found'
@@ -44,7 +44,7 @@ export const mockEventMembers: Record<string, ListEventMembersResponse> = {
 
   // Nonno Grill - Alex
   nonnogrill: {
-    members: createMockMembers(7, 80),
+    members: createMockMembers('5', 7, 80),
     owner: expectDefined(
       mockUsers.find((u) => u.id === '4'),
       'User for ID 4 (owner of event ID 5) was not found'
@@ -53,7 +53,7 @@ export const mockEventMembers: Record<string, ListEventMembersResponse> = {
 
   // Amazon Bowling - Alex
   amazonbowling: {
-    members: createMockMembers(24, 100),
+    members: createMockMembers('6', 24, 100),
     owner: expectDefined(
       mockUsers.find((u) => u.id === '4'),
       'User for ID 4 (owner of event ID 6) was not found'
@@ -62,7 +62,7 @@ export const mockEventMembers: Record<string, ListEventMembersResponse> = {
 
   // SESC 2026 - Alex
   sesc2026: {
-    members: createMockMembers(9, 130),
+    members: createMockMembers('7', 9, 130),
     owner: expectDefined(
       mockUsers.find((u) => u.id === '4'),
       'User for ID 4 (owner of event ID 7) was not found'
@@ -71,7 +71,7 @@ export const mockEventMembers: Record<string, ListEventMembersResponse> = {
 
   // Shopping Estação - Alex
   shoppingestacao2026: {
-    members: createMockMembers(90, 150),
+    members: createMockMembers('8', 90, 150),
     owner: expectDefined(
       mockUsers.find((u) => u.id === '4'),
       'User for ID 4 (owner of event ID 8) was not found'
@@ -80,7 +80,7 @@ export const mockEventMembers: Record<string, ListEventMembersResponse> = {
 
   // Noite de Truco - Alex
   noitejogos: {
-    members: createMockMembers(4, 250),
+    members: createMockMembers('9', 4, 250),
     owner: expectDefined(
       mockUsers.find((u) => u.id === '4'),
       'User for ID 4 (owner of event ID 9) was not found'

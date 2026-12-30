@@ -1,6 +1,4 @@
 import type { JSX } from 'react/jsx-runtime'
-import type { ReactNode } from 'react'
-import type { PlaylistResponse } from '@/api/schemas/event'
 
 import clsx from 'clsx'
 
@@ -10,10 +8,7 @@ import { SidebarEventSelector } from './SidebarEventSelector'
 import { SidebarEventDetails } from './SidebarEventDetails'
 import { SidebarActionItem } from './SidebarActionItem'
 import { FaLocationDot } from 'react-icons/fa6'
-import { FaDeezer } from 'react-icons/fa'
-import { BsAppleMusic } from 'react-icons/bs'
 import { FaSpotify } from 'react-icons/fa'
-import { RiPlayList2Fill } from 'react-icons/ri'
 import { useTranslation } from 'react-i18next'
 import { useParams } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -86,7 +81,7 @@ export function Sidebar({ namespace }: SidebarProps): JSX.Element {
           <SidebarActionItem
             to="/$namespace/$eventSlug/playlist"
             params={{ namespace, eventSlug: eventSlug! }}
-            icon={getPlaylistProviderIcon(eventData?.playlist)}
+            icon={<FaSpotify />}
             label={t('sidebar.actions.playlist')}
             activeProps={{ className: styles.active }}
             disabled={!eventData}
@@ -95,20 +90,4 @@ export function Sidebar({ namespace }: SidebarProps): JSX.Element {
       </div>
     </aside>
   )
-}
-
-// Returns an icon matching the provider (by react-icon), or a generic one if `pl` is null.
-function getPlaylistProviderIcon(pl: PlaylistResponse | undefined | null): ReactNode {
-  if (!pl) return <RiPlayList2Fill />
-
-  switch (pl.provider) {
-    case 'applemusic':
-      return <BsAppleMusic />
-    case 'deezer':
-      return <FaDeezer />
-    case 'spotify':
-      return <FaSpotify />
-    default:
-      return <RiPlayList2Fill />
-  }
 }

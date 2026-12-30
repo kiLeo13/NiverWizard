@@ -15,7 +15,7 @@ export function MemberAddButton(): JSX.Element {
 
   const handleSearch = async (query: string): Promise<SelectOption[]> => {
     try {
-      const data = await queryClient.fetchQuery(userQueries.search(query))
+      const data = await queryClient.fetchQuery(userQueries.search({ query }))
 
       return data.users.map((u) => ({
         label: u.displayName,

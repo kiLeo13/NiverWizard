@@ -36,7 +36,7 @@ export function SidebarEventDetails({ event }: SidebarEventDetailsProps): JSX.El
     enabled: !!event && selfData?.id !== event.ownerId
   })
 
-  const isSelfOwner = event?.userRole === 'owner'
+  const isSelfOwner = selfData?.id === ownerData?.id
   const ownerName = isSelfOwner ? t('common:you') : ownerData?.displayName
   const isPast = isDatePast(event?.startsAt)
   const startTime = fmtStarTime(t, event?.startsAt)

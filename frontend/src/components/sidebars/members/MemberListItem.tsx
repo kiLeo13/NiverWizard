@@ -1,6 +1,6 @@
 import type { JSX } from 'react/jsx-runtime'
 import type { UserResponse } from '@/api/schemas/user'
-import type { EventMemberResponse } from '@/api/schemas/event-member'
+import type { EventMemberView } from '@/api/schemas/event-member'
 
 import { FaUser } from 'react-icons/fa'
 import { TwemojiText } from '@/components/ui/TwemojiText'
@@ -8,7 +8,7 @@ import { TwemojiText } from '@/components/ui/TwemojiText'
 import styles from './MemberListItem.module.css'
 
 type MemberProps = {
-  member: EventMemberResponse | undefined
+  member: EventMemberView | undefined
   isOwner: false
 }
 

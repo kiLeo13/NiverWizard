@@ -16,10 +16,10 @@ function NamespaceIndexPage(): JSX.Element {
   const { data: events } = useQuery(eventQueries.listByNamespace(namespace))
 
   useEffect(() => {
-    if (events && events.partialEvents.length > 0) {
+    if (events && events.events.length > 0) {
       navigate({
         to: '/$namespace/$eventSlug',
-        params: { namespace, eventSlug: findUpcoming(events.partialEvents).slug },
+        params: { namespace, eventSlug: findUpcoming(events.events).slug },
         replace: true
       })
     }

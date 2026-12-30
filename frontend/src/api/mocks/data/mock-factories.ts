@@ -1,4 +1,4 @@
-import type { EventMemberResponse, EventRole } from '@/api/schemas/event-member'
+import type { EventMemberView, EventRole } from '@/api/schemas/event-member'
 
 const firstNames = [
   'Josh',
@@ -90,7 +90,7 @@ const rsvpStatuses = [
  * Generated members can have the `member`, `organizer`, or `viewer` roles.
  * The `owner` role is excluded because event ownership is represented by another field.
  */
-export function createMockMembers(count: number, seed: number): EventMemberResponse[] {
+export function createMockMembers(eventId: string, count: number, seed: number): EventMemberView[] {
   return Array.from({ length: count }, (_, index) => {
     const number = seed + index
 
@@ -101,11 +101,10 @@ export function createMockMembers(count: number, seed: number): EventMemberRespo
     let role: EventRole = 'member'
     if (index % 13 === 0 && index !== 0) {
       role = 'viewer'
-    } else if (index % 9 === 0 && index !== 0) {
-      role = 'organizer'
     }
 
     const createdAt = new Date(2025, 0, 1 + (number % 300), 10, 0, 0).toISOString()
+    const userId = String(1000 + number)
     const addedAt = new Date(
       2026,
       10,
@@ -116,17 +115,20 @@ export function createMockMembers(count: number, seed: number): EventMemberRespo
     ).toISOString()
 
     return {
-      addedAt,
-      role,
+      eventId: eventId,
+      userId: userId,
+      addedAt: addedAt,
+      role: role,
       rsvpStatus: rsvpStatuses[number % rsvpStatuses.length],
       user: {
-        id: String(1000 + number),
-        username,
+        id: userId,
+        username: username,
         displayName: `${firstName} ${lastName}`,
         bio: bios[number % bios.length],
         createdAt,
         updatedAt: createdAt
-      }
+      },
+      updatedAt: addedAt
     }
   })
 }

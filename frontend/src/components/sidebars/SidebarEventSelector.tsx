@@ -22,9 +22,9 @@ export function SidebarEventSelector({
   const navigate = useNavigate()
   const { t } = useTranslation('events')
   const { data: events } = useQuery(eventQueries.listByNamespace(namespace))
-  const hasEvents = events?.partialEvents.length !== 0
+  const hasEvents = events?.events.length !== 0
 
-  const opts = events?.partialEvents.map((e) => ({
+  const opts = events?.events.map((e) => ({
     label: e.name,
     value: e.slug
   }))
