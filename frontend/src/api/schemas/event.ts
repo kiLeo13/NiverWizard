@@ -23,7 +23,7 @@ export const eventResponseSchema = z.object({
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 
-  location: eventLocationResponseSchema
+  location: eventLocationResponseSchema.nullable()
 })
 
 export const eventSummaryResponseSchema = eventResponseSchema.pick({
