@@ -9,6 +9,7 @@ import (
 func registerMiddleware(e *echo.Echo, logger *slog.Logger) {
 	e.Use(middleware.RequestID())
 	e.Use(middleware.Recover())
+	e.Use(middleware.CORS("*"))
 	e.Use(middleware.RequestLoggerWithConfig(middleware.RequestLoggerConfig{
 		LogLatency:      true,
 		LogMethod:       true,
