@@ -66,9 +66,10 @@ export function Sidebar({ namespace }: SidebarProps): JSX.Element {
             to="/$namespace/$eventSlug/location"
             params={{ namespace, eventSlug: eventSlug! }}
             icon={<FaLocationDot />}
-            label={t('sidebar.actions.location')}
+            label={t('sidebar.actions.location.title')}
             activeProps={{ className: styles.active }}
-            disabled={!eventData}
+            disabled={!eventData || !eventData.location}
+            disabledText={t('sidebar.actions.location.disabled')}
             draggable={false}
           />
 

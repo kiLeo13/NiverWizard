@@ -39,7 +39,10 @@
       "title": "Interações",
       "gallery": "Galeria",
       "overview": "Visão Geral",
-      "location": "Localização",
+      "location": {
+        "title": "Localização",
+        "disabled": "Nenhuma localização informada"
+      },
       "playlist": {
         "title": "Playlist",
         "disabled": "Nenhuma playlist informada"
