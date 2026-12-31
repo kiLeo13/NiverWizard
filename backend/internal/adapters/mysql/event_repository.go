@@ -322,6 +322,7 @@ func (r *EventRepository) FindByNamespaceAndSlug(ctx context.Context, namespace,
 	err := r.db.WithContext(ctx).
 		Model(&eventModel{}).
 		Select("events.*").
+		Preload("Location").
 		Joins("INNER JOIN users u ON u.id = events.owner_id").
 		Where("u.username = ? AND events.slug = ? AND u.deleted_at IS NULL", namespace, slug).
 		Take(&model).Error
