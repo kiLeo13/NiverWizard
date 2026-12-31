@@ -15,9 +15,9 @@ import (
 	"niverwizard/internal/adapters/mysql"
 	"niverwizard/internal/adapters/sqlite"
 	"niverwizard/internal/adapters/viacep"
+	"niverwizard/internal/app/appevent"
 	appatt "niverwizard/internal/app/attachment"
 	"niverwizard/internal/app/auth"
-	"niverwizard/internal/app/event"
 	"niverwizard/internal/app/location"
 	"niverwizard/internal/config"
 	"niverwizard/internal/domain/attachment"
@@ -141,15 +141,15 @@ func buildHTTPDeps(
 		Auth:     &auth.UseCases{Login: auth.NewLoginUseCase(userService, sessService)},
 		Sessions: sessService,
 		Event:    eventService,
-		Events: &event.UseCases{
-			Create:           event.NewCreateUseCase(eventService, eventRepo),
-			Update:           event.NewUpdateUseCase(eventService),
-			List:             event.NewListUseCase(eventService, userRepo),
-			ListMembers:      event.NewListMembersUseCase(eventRepo, eventRepo, userRepo),
-			Upload:           event.NewUploadUseCase(eventRepo, attachmentService, logger),
-			DeleteAttachment: event.NewDeleteAttachmentUseCase(eventRepo, attachmentService),
-			ListAttachments:  event.NewListAttachmentsUseCase(eventRepo, userRepo, attachmentRepo),
-			Get:              event.NewGetUseCase(eventService, userRepo, eventRepo),
+		Events: &appevent.UseCases{
+			Create:           appevent.NewCreateUseCase(eventService, eventRepo),
+			Update:           appevent.NewUpdateUseCase(eventService),
+			List:             appevent.NewListUseCase(eventService, userRepo),
+			ListMembers:      appevent.NewListMembersUseCase(eventRepo, eventRepo, userRepo),
+			Upload:           appevent.NewUploadUseCase(eventRepo, attachmentService, logger),
+			DeleteAttachment: appevent.NewDeleteAttachmentUseCase(eventRepo, attachmentService),
+			ListAttachments:  appevent.NewListAttachmentsUseCase(eventRepo, userRepo, attachmentRepo),
+			Get:              appevent.NewGetUseCase(eventService, userRepo, eventRepo),
 		},
 		Location: &location.UseCases{
 			PlaceSearch: location.NewSearchPlacesUseCase(searcher),

@@ -8,7 +8,7 @@ import (
 
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
-	appevent "niverwizard/internal/app/event"
+	appevent "niverwizard/internal/app/appevent"
 	"niverwizard/internal/domain/event"
 )
 

@@ -3,8 +3,8 @@ package http
 import (
 	"github.com/labstack/echo/v5"
 	"log/slog"
+	appevent "niverwizard/internal/app/appevent"
 	"niverwizard/internal/app/auth"
-	appevent "niverwizard/internal/app/event"
 	"niverwizard/internal/app/location"
 	"niverwizard/internal/config"
 	"niverwizard/internal/domain/event"

@@ -3,7 +3,7 @@ package httpevent
 import (
 	"github.com/labstack/echo/v5"
 	"net/http"
-	appevent "niverwizard/internal/app/event"
+	appevent "niverwizard/internal/app/appevent"
 	"niverwizard/internal/domain/event"
 	"niverwizard/internal/transport/http/middleware"
 	"strconv"

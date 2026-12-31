@@ -1,4 +1,4 @@
-package event
+package appevent
 
 type UseCases struct {
 	Create           *CreateUseCase

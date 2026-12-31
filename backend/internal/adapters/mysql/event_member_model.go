@@ -5,7 +5,7 @@ import (
 	"niverwizard/internal/domain/user"
 	"time"
 
-	appevent "niverwizard/internal/app/event"
+	appevent "niverwizard/internal/app/appevent"
 	"niverwizard/internal/domain/event"
 )
 
