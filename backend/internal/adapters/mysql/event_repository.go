@@ -184,6 +184,27 @@ func (r *EventRepository) CountGalleryAttachments(ctx context.Context, eventID i
 	return int(count), nil
 }
 
+func (r *EventRepository) GalleryStats(ctx context.Context, eventID int64) (*event.GalleryStats, error) {
+	var row struct {
+		Count     int   `gorm:"column:count"`
+		UsedBytes int64 `gorm:"column:used_bytes"`
+	}
+
+	err := r.db.WithContext(ctx).
+		Table("event_attachments ea").
+		Select("COUNT(*) as count, COALESCE(SUM(a.size_bytes), 0) AS used_bytes").
+		Joins("INNER JOIN attachments a ON a.id = ea.attachment_id").
+		Where("ea.event_id = ?", eventID).
+		Scan(&row).Error
+	if err != nil {
+		return nil, fmt.Errorf("get gallery stats for event %d: %w", eventID, err)
+	}
+	return &event.GalleryStats{
+		Count:     row.Count,
+		UsedBytes: row.UsedBytes,
+	}, nil
+}
+
 func (r *EventRepository) ListPresent(ctx context.Context, ownerID, memberID, afterID int64, limit int, includeDrafts bool) ([]*event.Event, error) {
 	isMemberSubquery := r.db.
 		Table("event_members em").
