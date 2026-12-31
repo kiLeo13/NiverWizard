@@ -59,7 +59,7 @@ func fromEventDomain(e *event.Event) *EventResponse {
 }
 
 func fromEventView(e *appevent.EventView) *EventResponse {
-	if e == nil {
+	if e == nil || e.Event != nil {
 		return nil
 	}
 
