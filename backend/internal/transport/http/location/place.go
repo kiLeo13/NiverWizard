@@ -22,7 +22,7 @@ func (p *Place) ToDomain() *event.Location {
 
 	return &event.Location{
 		Name:        p.Name,
-		IsSensitive: p.IsSensitive,
+		IsSensitive: p.IsSensitive != nil && *p.IsSensitive,
 		Address:     addr,
 		Latitude:    p.Latitude,
 		Longitude:   p.Longitude,
@@ -36,7 +36,7 @@ func FromPlaceDomain(l *event.Location) *Place {
 
 	return &Place{
 		Name:        l.Name,
-		IsSensitive: l.IsSensitive,
+		IsSensitive: &l.IsSensitive,
 		Address:     FromAddressDomain(l.Address),
 		Latitude:    l.Latitude,
 		Longitude:   l.Longitude,

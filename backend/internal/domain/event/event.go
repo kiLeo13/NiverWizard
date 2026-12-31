@@ -23,8 +23,8 @@ type Event struct {
 	Name            string
 	Overview        *richtext.Document
 	PlaylistURL     *string
-	IsDraft         *bool
-	MaxStorageBytes *int64
+	IsDraft         bool
+	MaxStorageBytes int64
 	AllowsUploads   bool
 	StartsAt        time.Time
 	CreatedAt       time.Time
@@ -78,7 +78,7 @@ func (p *CreateParams) Sanitize() {
 
 type Location struct {
 	Name        string
-	IsSensitive *bool
+	IsSensitive bool
 	Address     *Address
 	Latitude    *float64
 	Longitude   *float64

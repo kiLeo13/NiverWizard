@@ -20,6 +20,7 @@ type GalleryStatus struct {
 type EventView struct {
 	Event   *domainevent.Event
 	Gallery *GalleryStatus
+	IsOwner bool
 }
 
 type GetUseCase struct {
@@ -44,18 +45,14 @@ func (uc *GetUseCase) Execute(ctx context.Context, in *domainevent.GetParams) (*
 
 	var storage *GalleryStorage
 	if ev.AllowsUploads || ev.OwnerID == in.ActorID {
-		var maxBytes int64
-		if ev.MaxStorageBytes != nil {
-			maxBytes = *ev.MaxStorageBytes
-		}
-
 		storage = &GalleryStorage{
 			UsedBytes: stats.UsedBytes,
-			MaxBytes:  maxBytes,
+			MaxBytes:  ev.MaxStorageBytes,
 		}
 	}
 	return &EventView{
-		Event: ev,
+		Event:   ev,
+		IsOwner: ev.OwnerID == in.ActorID,
 		Gallery: &GalleryStatus{
 			Count:   stats.Count,
 			Storage: storage,

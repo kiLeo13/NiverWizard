@@ -73,7 +73,7 @@ func (h *Handler) Update(c *echo.Context) error {
 	if err != nil {
 		return err
 	}
-	return c.JSON(http.StatusOK, fromEventDomain(updated))
+	return c.JSON(http.StatusOK, fromOwnerEventDomain(updated))
 }
 
 func (h *Handler) Delete(c *echo.Context) error {

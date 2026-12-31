@@ -57,11 +57,7 @@ func (uc *UploadUseCase) Execute(ctx context.Context, in *UploadInput) (*attachm
 		return nil, fmt.Errorf("get used event storage: %w", err)
 	}
 
-	maxBytes := int64(0)
-	if ev.MaxStorageBytes != nil {
-		maxBytes = *ev.MaxStorageBytes
-	}
-	if usedBytes > maxBytes || in.SizeBytes > maxBytes-usedBytes { // avoid overflows
+	if usedBytes > ev.MaxStorageBytes || in.SizeBytes > ev.MaxStorageBytes-usedBytes { // avoid overflows
 		return nil, ErrStorageLimitExceeded
 	}
 

@@ -19,6 +19,7 @@ type ListParams struct {
 type ListResult struct {
 	Events  []*Event
 	HasMore bool
+	IsOwner bool
 }
 
 type GetParams struct {
@@ -74,8 +75,8 @@ func (s *Service) Create(ctx context.Context, in *CreateParams) (*Event, error) 
 		Name:            in.Name,
 		Overview:        nil,
 		PlaylistURL:     in.PlaylistURL,
-		IsDraft:         &in.IsDraft,
-		MaxStorageBytes: &maxStorage,
+		IsDraft:         in.IsDraft,
+		MaxStorageBytes: maxStorage,
 		AllowsUploads:   in.AllowsUploads,
 		StartsAt:        in.StartsAt,
 		CreatedAt:       now,
@@ -146,7 +147,7 @@ func (s *Service) applySlug(ctx context.Context, ev *Event, field optional.Value
 	if !ok || slug == ev.Slug {
 		return nil
 	}
-	if !eventIsDraft(ev) {
+	if ev.IsDraft {
 		return ErrSlugRequiresDraft
 	}
 
@@ -166,11 +167,11 @@ func applyDraftState(ev *Event, field optional.Value[bool]) error {
 	if !ok {
 		return nil
 	}
-	if !eventIsDraft(ev) && draft {
+	if !ev.IsDraft && draft {
 		return ErrCannotRedraft
 	}
 
-	ev.IsDraft = &draft
+	ev.IsDraft = draft
 	return nil
 }
 
@@ -218,10 +219,6 @@ func (s *Service) persistUpdate(ctx context.Context, ev *Event) (*Event, error) 
 	return ev, nil
 }
 
-func eventIsDraft(ev *Event) bool {
-	return ev.IsDraft != nil && *ev.IsDraft
-}
-
 func hasUpdateFields(params *UpdateParams) bool {
 	return params.Slug.IsSet() || params.Name.IsSet() || params.IsDraft.IsNil() ||
 		params.PlaylistURL.IsSet() || params.StartsAt.IsSet() || params.Location.IsSet() || params.Overview.IsSet()
@@ -251,12 +248,6 @@ func (s *Service) List(ctx context.Context, params *ListParams) (*ListResult, er
 		return nil, fmt.Errorf("fetch event list: %w", err)
 	}
 
-	for _, e := range list {
-		if e.OwnerID != params.RequesterID {
-			s.obfuscateFields(e)
-		}
-	}
-
 	hasMore := len(list) > params.Limit
 	if hasMore {
 		list = list[:params.Limit]
@@ -264,6 +255,7 @@ func (s *Service) List(ctx context.Context, params *ListParams) (*ListResult, er
 	return &ListResult{
 		Events:  list,
 		HasMore: hasMore,
+		IsOwner: params.OwnerID == params.RequesterID,
 	}, nil
 }
 
@@ -285,11 +277,9 @@ func (s *Service) Get(ctx context.Context, params *GetParams) (*Event, error) {
 		return nil, ErrNotFound
 	}
 
-	if ev.IsDraft != nil && *ev.IsDraft {
+	if ev.IsDraft {
 		return nil, ErrNotFound
 	}
-
-	s.obfuscateFields(ev)
 	return ev, nil
 }
 
@@ -302,7 +292,7 @@ func (s *Service) AddMember(ctx context.Context, params *MemberToggleParams) err
 		return ErrNotFound
 	}
 
-	if ev.IsDraft != nil && *ev.IsDraft {
+	if ev.IsDraft {
 		return ErrEventIsDraft
 	}
 
@@ -386,17 +376,4 @@ func (s *Service) resolveRole(isPast bool) Role {
 		return RoleViewer
 	}
 	return RoleMember
-}
-
-func (s *Service) obfuscateFields(ev *Event) {
-	if ev.Location != nil {
-		ev.Location.IsSensitive = nil
-	}
-
-	// If normal members can upload files to the gallery,
-	// then we allow them to see the storage status.
-	if !ev.AllowsUploads {
-		ev.MaxStorageBytes = nil
-	}
-	ev.IsDraft = nil
 }

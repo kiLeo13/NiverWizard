@@ -53,8 +53,8 @@ func (e *eventModel) toDomain() (*event.Event, error) {
 		Name:            e.Name,
 		Overview:        overview,
 		PlaylistURL:     e.PlaylistURL,
-		IsDraft:         &e.IsDraft,
-		MaxStorageBytes: &e.MaxStorageBytes,
+		IsDraft:         e.IsDraft,
+		MaxStorageBytes: e.MaxStorageBytes,
 		AllowsUploads:   e.AllowsUploads,
 		StartsAt:        time.UnixMilli(e.StartsAt),
 		CreatedAt:       time.UnixMilli(e.CreatedAt),
@@ -78,16 +78,6 @@ func fromEventDomain(ev *event.Event) (*eventModel, error) {
 		overview = raw
 	}
 
-	draft := false
-	if ev.IsDraft != nil {
-		draft = *ev.IsDraft
-	}
-
-	var maxStorage int64
-	if ev.MaxStorageBytes != nil {
-		maxStorage = *ev.MaxStorageBytes
-	}
-
 	return &eventModel{
 		ID:              ev.ID,
 		OwnerID:         ev.OwnerID,
@@ -95,8 +85,8 @@ func fromEventDomain(ev *event.Event) (*eventModel, error) {
 		Name:            ev.Name,
 		Overview:        overview,
 		PlaylistURL:     ev.PlaylistURL,
-		IsDraft:         draft,
-		MaxStorageBytes: maxStorage,
+		IsDraft:         ev.IsDraft,
+		MaxStorageBytes: ev.MaxStorageBytes,
 		AllowsUploads:   ev.AllowsUploads,
 		StartsAt:        ev.StartsAt.UTC().UnixMilli(),
 		CreatedAt:       ev.CreatedAt.UTC().UnixMilli(),
@@ -128,7 +118,7 @@ func (*eventLocationModel) TableName() string {
 func (l *eventLocationModel) toDomain() *event.Location {
 	return &event.Location{
 		Name:        l.Name,
-		IsSensitive: &l.IsSensitive,
+		IsSensitive: l.IsSensitive,
 		Latitude:    l.Latitude,
 		Longitude:   l.Longitude,
 		Address: &event.Address{
@@ -148,17 +138,13 @@ func fromEventLocationDomain(ev *event.Event) *eventLocationModel {
 	}
 
 	loc := ev.Location
-	sensitive := false
-	if loc.IsSensitive != nil && *loc.IsSensitive {
-		sensitive = true
-	}
 
 	return &eventLocationModel{
 		EventID:      ev.ID,
 		Name:         loc.Name,
-		IsSensitive:  sensitive,
 		Latitude:     loc.Latitude,
 		Longitude:    loc.Longitude,
+		IsSensitive:  ev.Location.IsSensitive,
 		City:         ev.Location.Address.City,
 		State:        ev.Location.Address.State,
 		Street:       ev.Location.Address.Street,

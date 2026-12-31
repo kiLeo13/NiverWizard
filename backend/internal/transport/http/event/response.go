@@ -36,9 +36,18 @@ type EventResponse struct {
 	Location *LocationResponse `json:"location"`
 }
 
-func fromEventDomain(e *event.Event) *EventResponse {
+func fromOwnerEventDomain(e *event.Event) *EventResponse {
+	return fromEventDomain(e, true)
+}
+
+func fromEventDomain(e *event.Event, isOwner bool) *EventResponse {
 	if e == nil {
 		return nil
+	}
+
+	var isDraft *bool
+	if isOwner {
+		isDraft = &e.IsDraft
 	}
 
 	return &EventResponse{
@@ -48,23 +57,23 @@ func fromEventDomain(e *event.Event) *EventResponse {
 		Name:          e.Name,
 		Overview:      e.Overview,
 		PlaylistURL:   e.PlaylistURL,
-		IsDraft:       e.IsDraft,
+		IsDraft:       isDraft,
 		AllowsUploads: e.AllowsUploads,
 		StartsAt:      e.StartsAt.UTC().Format(time.RFC3339),
 		CreatedAt:     e.CreatedAt.UTC().Format(time.RFC3339),
 		UpdatedAt:     e.UpdatedAt.UTC().Format(time.RFC3339),
 
-		Location: fromLocationDomain(e.Location),
+		Location: fromLocationDomain(e.Location, isOwner),
 	}
 }
 
-func fromEventView(e *appevent.EventView) *EventResponse {
-	if e == nil || e.Event == nil {
+func fromEventView(v *appevent.EventView) *EventResponse {
+	if v == nil || v.Event == nil {
 		return nil
 	}
 
-	ev := fromEventDomain(e.Event)
-	ev.GalleryStatus = fromGalleryStatus(e.Gallery)
+	ev := fromEventDomain(v.Event, v.IsOwner)
+	ev.GalleryStatus = fromGalleryStatus(v.Gallery)
 	return ev
 }
 
@@ -105,16 +114,21 @@ type eventSummaryResponse struct {
 	StartsAt string `json:"starts_at"`
 }
 
-func fromEventSummaryDomain(e *event.Event) *eventSummaryResponse {
+func fromEventSummaryDomain(e *event.Event, isOwner bool) *eventSummaryResponse {
 	if e == nil {
 		return nil
+	}
+
+	var isDraft *bool
+	if isOwner {
+		isDraft = &e.IsDraft
 	}
 
 	return &eventSummaryResponse{
 		ID:       strconv.FormatInt(e.ID, 10),
 		Slug:     e.Slug,
 		Name:     e.Name,
-		IsDraft:  e.IsDraft,
+		IsDraft:  isDraft,
 		StartsAt: e.StartsAt.UTC().Format(time.RFC3339),
 	}
 }
@@ -131,7 +145,7 @@ func fromListResultDomain(l *event.ListResult) *eventListResponse {
 
 	events := make([]*eventSummaryResponse, len(l.Events))
 	for i, e := range l.Events {
-		events[i] = fromEventSummaryDomain(e)
+		events[i] = fromEventSummaryDomain(e, l.IsOwner)
 	}
 	return &eventListResponse{
 		Events:  events,
@@ -145,13 +159,18 @@ type LocationResponse struct {
 	*httplocation.Place
 }
 
-func fromLocationDomain(l *event.Location) *LocationResponse {
+func fromLocationDomain(l *event.Location, isOwner bool) *LocationResponse {
 	if l == nil {
 		return nil
 	}
 
+	place := httplocation.FromPlaceDomain(l)
+	if !isOwner {
+		place.IsSensitive = nil
+	}
+
 	return &LocationResponse{
-		Place:    httplocation.FromPlaceDomain(l),
+		Place:    place,
 		EmbedURL: buildEmbedURL(l),
 		MapsURL:  buildMapsURL(l),
 	}

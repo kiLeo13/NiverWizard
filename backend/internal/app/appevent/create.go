@@ -38,12 +38,13 @@ func (uc *CreateUseCase) Execute(ctx context.Context, in *event.CreateParams) (*
 		return nil, fmt.Errorf("create event: %w", err)
 	}
 	return &EventView{
-		Event: ev,
+		Event:   ev,
+		IsOwner: true,
 		Gallery: &GalleryStatus{
 			Count: 0,
 			Storage: &GalleryStorage{
 				UsedBytes: 0,
-				MaxBytes:  *ev.MaxStorageBytes,
+				MaxBytes:  ev.MaxStorageBytes,
 			},
 		},
 	}, nil
