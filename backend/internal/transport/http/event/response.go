@@ -63,30 +63,80 @@ func fromEventView(e *appevent.EventView) *EventResponse {
 		return nil
 	}
 
-	var storage *galleryStorageResponse
-	if e.Gallery.Storage != nil {
-		storage = &galleryStorageResponse{
-			UsedBytes: e.Gallery.Storage.UsedBytes,
-			MaxBytes:  e.Gallery.Storage.MaxBytes,
-		}
-	}
-
 	ev := fromEventDomain(e.Event)
-	ev.GalleryStatus = &galleryStatusResponse{
-		Count:   e.Gallery.Count,
-		Storage: storage,
-	}
+	ev.GalleryStatus = fromGalleryStatus(e.Gallery)
 	return ev
 }
 
 type galleryStatusResponse struct {
 	Count   int                     `json:"count"`
-	Storage *galleryStorageResponse `json:"storage"`
+	Storage *galleryStorageResponse `json:"storage,omitempty"`
 }
 
 type galleryStorageResponse struct {
-	UsedBytes int64
-	MaxBytes  int64
+	UsedBytes int64 `json:"used_bytes"`
+	MaxBytes  int64 `json:"max_bytes"`
+}
+
+func fromGalleryStatus(s *appevent.GalleryStatus) *galleryStatusResponse {
+	if s == nil {
+		return nil
+	}
+
+	var storage *galleryStorageResponse
+	if s.Storage != nil {
+		storage = &galleryStorageResponse{
+			UsedBytes: s.Storage.UsedBytes,
+			MaxBytes:  s.Storage.MaxBytes,
+		}
+	}
+
+	return &galleryStatusResponse{
+		Count:   s.Count,
+		Storage: storage,
+	}
+}
+
+type eventSummaryResponse struct {
+	ID       string `json:"id"`
+	Slug     string `json:"slug"`
+	Name     string `json:"name"`
+	IsDraft  *bool  `json:"is_draft,omitempty"`
+	StartsAt string `json:"starts_at"`
+}
+
+func fromEventSummaryDomain(e *event.Event) *eventSummaryResponse {
+	if e == nil {
+		return nil
+	}
+
+	return &eventSummaryResponse{
+		ID:       strconv.FormatInt(e.ID, 10),
+		Slug:     e.Slug,
+		Name:     e.Name,
+		IsDraft:  e.IsDraft,
+		StartsAt: e.StartsAt.UTC().Format(time.RFC3339),
+	}
+}
+
+type eventListResponse struct {
+	Events  []*eventSummaryResponse `json:"events"`
+	HasMore bool                    `json:"has_more"`
+}
+
+func fromListResultDomain(l *event.ListResult) *eventListResponse {
+	if l == nil {
+		return nil
+	}
+
+	events := make([]*eventSummaryResponse, len(l.Events))
+	for i, e := range l.Events {
+		events[i] = fromEventSummaryDomain(e)
+	}
+	return &eventListResponse{
+		Events:  events,
+		HasMore: l.HasMore,
+	}
 }
 
 type LocationResponse struct {
@@ -104,26 +154,6 @@ func fromLocationDomain(l *event.Location) *LocationResponse {
 		Place:    httplocation.FromPlaceDomain(l),
 		EmbedURL: buildEmbedURL(l),
 		MapsURL:  buildMapsURL(l),
-	}
-}
-
-type eventListResponse struct {
-	Events  []*EventResponse `json:"events"`
-	HasMore bool             `json:"has_more"`
-}
-
-func fromListResultDomain(l *event.ListResult) *eventListResponse {
-	if l == nil {
-		return nil
-	}
-
-	events := make([]*EventResponse, len(l.Events))
-	for i, e := range l.Events {
-		events[i] = fromEventDomain(e)
-	}
-	return &eventListResponse{
-		Events:  events,
-		HasMore: l.HasMore,
 	}
 }
 
