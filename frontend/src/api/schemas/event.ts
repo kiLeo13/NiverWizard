@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { attachmentSchema, exifSchema } from './common'
+import { attachmentSchema, exifSchema, richTextDocSchema } from './common'
 import { placeSchema } from './location'
 
 // ---------- API Contracts ----------
@@ -25,7 +25,7 @@ export const eventResponseSchema = z.object({
   ownerId: z.string(),
   slug: z.string(),
   name: z.string(),
-  overview: z.json(),
+  overview: richTextDocSchema.nullable(),
   playlistUrl: z.string().nullable(),
   isDraft: z.boolean().optional(),
   allowsUploads: z.boolean(),
@@ -48,7 +48,7 @@ export const eventUpdateRequestSchema = z.object({
   allowsUploads: z.boolean().optional(),
   startsAt: z.iso.datetime().optional(),
   location: placeSchema.optional(),
-  overview: z.json().optional()
+  overview: richTextDocSchema.nullable().optional()
 })
 
 export const eventSummaryResponseSchema = eventResponseSchema.pick({
