@@ -57,5 +57,6 @@ export function MemberAddButton({ members }: MemberAddButtonProps): JSX.Element 
 }
 
 function filterMembers(u: UserResponse, namespace: string, members: EventMemberView[]): boolean {
-  return members.some((m) => m.userId !== u.id) && u.username !== namespace
+  console.log('aaaaaaa')
+  return !members.some((m) => m.userId === u.id) && u.username !== namespace
 }
