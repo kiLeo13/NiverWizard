@@ -2,6 +2,7 @@ import type { JSX } from 'react/jsx-dev-runtime'
 import type { UserResponse } from '@/api/schemas/user'
 
 import { GoogleSpinner } from '../../ui/loaders/GoogleSpinner'
+import { GiBalloonDog } from 'react-icons/gi'
 import { TwemojiText } from '@/components/ui/TwemojiText'
 import { InlineEdit } from '@/components/InlineEdit'
 import { useTranslation } from 'react-i18next'
@@ -23,7 +24,7 @@ export function NamespaceHeader({ ownerData, isOwnerLoading }: NamespaceHeaderPr
   const modifyEvent = useModifyEvent()
 
   const { namespace, eventSlug } = useParams({ strict: false })
-  const { t } = useTranslation('namespaces')
+  const { t } = useTranslation(['namespaces', 'events'])
 
   const { data: selfData } = useQuery(userQueries.getSelf())
 
@@ -50,21 +51,33 @@ export function NamespaceHeader({ ownerData, isOwnerLoading }: NamespaceHeaderPr
 
   return (
     <header className={styles.header}>
-      <div className={styles.headerLabel}>
-        {currentStep === 'loading' && <GoogleSpinner />}
+      <div className={styles.left}>
+        <div className={styles.labelWrapper}>
+          {currentStep === 'loading' && <GoogleSpinner />}
 
-        {currentStep === 'namespace' && <span>{ownerData!.displayName}</span>}
-        {currentStep === 'event' && (
-          <>
-            {selfData?.id === eventData?.ownerId ? (
-              <InlineEdit onSave={handleNameChange} value={eventData!.name} />
-            ) : (
-              <TwemojiText text={eventData!.name} />
-            )}
-          </>
-        )}
+          {currentStep === 'namespace' && <span>{ownerData!.displayName}</span>}
+          {currentStep === 'event' && (
+            <>
+              {selfData?.id === eventData?.ownerId ? (
+                <InlineEdit
+                  className={styles.input}
+                  onSave={handleNameChange}
+                  value={eventData!.name}
+                />
+              ) : (
+                <TwemojiText text={eventData!.name} />
+              )}
+            </>
+          )}
 
-        {currentStep === 'fallback' && <span>{t('root.header.namespaces')}</span>}
+          {currentStep === 'fallback' && <span>{t('namespaces:root.header.namespaces')}</span>}
+        </div>
+      </div>
+      <div className={styles.corner}>
+        <button className={styles.create}>
+          <span>{t('events:buttons.create')}</span>
+          <GiBalloonDog className={styles.createIcon} size={18} />
+        </button>
       </div>
     </header>
   )

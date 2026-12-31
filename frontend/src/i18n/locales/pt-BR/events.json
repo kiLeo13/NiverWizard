@@ -1,4 +1,7 @@
 {
+  "buttons": {
+    "create": "Novo"
+  },
   "roles": {
     "viewer": "Espectador",
     "member": "Convidado",
