@@ -172,6 +172,18 @@ func (r *EventRepository) ExistsEventMember(ctx context.Context, eventID, userID
 	return exists == 1, nil
 }
 
+func (r *EventRepository) CountGalleryAttachments(ctx context.Context, eventID int64) (int, error) {
+	var count int64
+	err := r.db.WithContext(ctx).
+		Model(&eventAttachmentModel{}).
+		Where("event_id = ?", eventID).
+		Count(&count).Error
+	if err != nil {
+		return 0, fmt.Errorf("count gallery attachments: %w", err)
+	}
+	return int(count), nil
+}
+
 func (r *EventRepository) ListPresent(ctx context.Context, ownerID, memberID, afterID int64, limit int, includeDrafts bool) ([]*event.Event, error) {
 	isMemberSubquery := r.db.
 		Table("event_members em").

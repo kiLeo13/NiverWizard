@@ -36,7 +36,7 @@ type EventResponse struct {
 	Location *LocationResponse `json:"location"`
 }
 
-func fromEventDomain(e *event.Event, usedBytes *int64) *EventResponse {
+func fromEventDomain(e *event.Event) *EventResponse {
 	if e == nil {
 		return nil
 	}
@@ -49,7 +49,6 @@ func fromEventDomain(e *event.Event, usedBytes *int64) *EventResponse {
 		Overview:      e.Overview,
 		PlaylistURL:   e.PlaylistURL,
 		IsDraft:       e.IsDraft,
-		GalleryStatus: fromGalleryStatusDomain(e, usedBytes),
 		AllowsUploads: e.AllowsUploads,
 		StartsAt:      e.StartsAt.UTC().Format(time.RFC3339),
 		CreatedAt:     e.CreatedAt.UTC().Format(time.RFC3339),
@@ -59,20 +58,35 @@ func fromEventDomain(e *event.Event, usedBytes *int64) *EventResponse {
 	}
 }
 
-type galleryStatusResponse struct {
-	UsedBytes int64 `json:"used_bytes,omitempty"`
-	MaxBytes  int64 `json:"max_bytes,omitempty"`
-}
-
-func fromGalleryStatusDomain(e *event.Event, usedBytes *int64) *galleryStatusResponse {
-	if e == nil || e.MaxStorageBytes == nil || usedBytes == nil {
+func fromEventView(e *appevent.EventView) *EventResponse {
+	if e == nil {
 		return nil
 	}
 
-	return &galleryStatusResponse{
-		UsedBytes: *usedBytes,
-		MaxBytes:  *e.MaxStorageBytes,
+	var storage *galleryStorageResponse
+	if e.Gallery.Storage != nil {
+		storage = &galleryStorageResponse{
+			UsedBytes: e.Gallery.Storage.UsedBytes,
+			MaxBytes:  e.Gallery.Storage.MaxBytes,
+		}
 	}
+
+	ev := fromEventDomain(e.Event)
+	ev.GalleryStatus = &galleryStatusResponse{
+		Count:   e.Gallery.Count,
+		Storage: storage,
+	}
+	return ev
+}
+
+type galleryStatusResponse struct {
+	Count   int                     `json:"count"`
+	Storage *galleryStorageResponse `json:"storage"`
+}
+
+type galleryStorageResponse struct {
+	UsedBytes int64
+	MaxBytes  int64
 }
 
 type LocationResponse struct {
@@ -105,7 +119,7 @@ func fromListResultDomain(l *event.ListResult) *eventListResponse {
 
 	events := make([]*EventResponse, len(l.Events))
 	for i, e := range l.Events {
-		events[i] = fromEventDomain(e, nil)
+		events[i] = fromEventDomain(e)
 	}
 	return &eventListResponse{
 		Events:  events,
