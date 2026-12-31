@@ -44,6 +44,8 @@ export type WizardAsyncDropdownProps = DropdownTriggerProps &
     renderOption?: (option: SelectOption, isSelected: boolean) => React.ReactNode
   }
 
+const EMPTY_OPTIONS: SelectOption[] = []
+
 export const WizardAsyncDropdown = forwardRef<HTMLButtonElement, WizardAsyncDropdownProps>(
   (
     {
@@ -52,8 +54,8 @@ export const WizardAsyncDropdown = forwardRef<HTMLButtonElement, WizardAsyncDrop
       onChange,
       children,
       debounceMs = 300,
-      minSearchLength = 0,
-      initialOptions = [],
+      minSearchLength = 2,
+      initialOptions = EMPTY_OPTIONS,
       selectedOption: controlledSelectedOption,
       placeholder,
       hasSearch = true,
@@ -150,9 +152,11 @@ export const WizardAsyncDropdown = forwardRef<HTMLButtonElement, WizardAsyncDrop
       }
     }, [debouncedFetch])
 
-    // Handle search term typing
     useEffect(() => {
-      if (!isOpen) return
+      if (!isOpen) {
+        hasFetchedInitialRef.current = false
+        return
+      }
 
       if (searchTerm.length < minSearchLength) {
         debouncedFetch.cancel()
@@ -163,16 +167,15 @@ export const WizardAsyncDropdown = forwardRef<HTMLButtonElement, WizardAsyncDrop
         return
       }
 
-      debouncedFetch(searchTerm)
-    }, [searchTerm, minSearchLength, debouncedFetch, isOpen, initialOptions])
-
-    // Initial fetch when opened if options are empty and minSearchLength is 0
-    useEffect(() => {
-      if (isOpen && !hasFetchedInitialRef.current && minSearchLength === 0) {
+      if (!hasFetchedInitialRef.current && minSearchLength === 0) {
         hasFetchedInitialRef.current = true
+        debouncedFetch.cancel()
         fetchResults(searchTerm)
+        return
       }
-    }, [isOpen, minSearchLength, fetchResults, searchTerm])
+
+      debouncedFetch(searchTerm)
+    }, [searchTerm, minSearchLength, debouncedFetch, fetchResults, isOpen, initialOptions])
 
     const handleOpenChange = (newOpen: boolean) => {
       if (open === undefined) {
