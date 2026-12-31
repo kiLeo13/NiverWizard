@@ -16,7 +16,7 @@ func NewCreateUseCase(events *event.Service, repo event.Repository) *CreateUseCa
 	return &CreateUseCase{events: events, repo: repo}
 }
 
-func (uc *CreateUseCase) Execute(ctx context.Context, in *event.CreateParams) (*event.Event, error) {
+func (uc *CreateUseCase) Execute(ctx context.Context, in *event.CreateParams) (*EventView, error) {
 	exists, err := uc.repo.HasEventWithSlug(ctx, in.OwnerID, in.Slug)
 	if err != nil {
 		return nil, fmt.Errorf("check slug usage: %w", err)
@@ -37,5 +37,14 @@ func (uc *CreateUseCase) Execute(ctx context.Context, in *event.CreateParams) (*
 	if err != nil {
 		return nil, fmt.Errorf("create event: %w", err)
 	}
-	return ev, nil
+	return &EventView{
+		Event: ev,
+		Gallery: &GalleryStatus{
+			Count: 0,
+			Storage: &GalleryStorage{
+				UsedBytes: 0,
+				MaxBytes:  *ev.MaxStorageBytes,
+			},
+		},
+	}, nil
 }
