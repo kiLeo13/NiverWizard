@@ -365,7 +365,12 @@ func isAny(err error, targets ...error) bool {
 }
 
 func isNotFound(err error) bool {
-	return isAny(err, location.ErrNotFound, user.ErrNotFound, domainevent.ErrNotFound, attachment.ErrNotFound)
+	return isAny(err,
+		location.ErrNotFound,
+		user.ErrNotFound,
+		domainevent.ErrNotFound,
+		attachment.ErrNotFound,
+	)
 }
 
 func isConflict(err error) bool {
@@ -375,6 +380,7 @@ func isConflict(err error) bool {
 		appevent.ErrSlugUsed,
 		domainevent.ErrEventIsDraft,
 		attachment.ErrAlreadyReady,
+		domainevent.ErrSelfAdd,
 	)
 }
 

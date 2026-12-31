@@ -284,6 +284,10 @@ func (s *Service) Get(ctx context.Context, params *GetParams) (*Event, error) {
 }
 
 func (s *Service) AddMember(ctx context.Context, params *MemberToggleParams) error {
+	if params.MemberID == params.ActorID {
+		return ErrSelfAdd // ???
+	}
+
 	ev, err := s.repo.FindByNamespaceAndSlug(ctx, params.Namespace, params.Slug)
 	if err != nil {
 		return fmt.Errorf("check event existence: %w", err)
