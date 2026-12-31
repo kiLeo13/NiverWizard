@@ -1,4 +1,4 @@
-import { slugify, z } from 'zod'
+import { z } from 'zod'
 import { attachmentSchema, exifSchema } from './common'
 import { placeSchema } from './location'
 
@@ -10,6 +10,16 @@ export const eventLocationResponseSchema = placeSchema.extend({
   mapsUrl: z.string()
 })
 
+export const galleryStorageSchema = z.object({
+  usedBytes: z.coerce.bigint(),
+  maxBytes: z.coerce.bigint()
+})
+
+export const galleryStatusSchema = z.object({
+  count: z.int(),
+  storage: galleryStorageSchema.optional()
+})
+
 export const eventResponseSchema = z.object({
   id: z.string(),
   ownerId: z.string(),
@@ -18,12 +28,16 @@ export const eventResponseSchema = z.object({
   overview: z.json(),
   playlistUrl: z.string().nullable(),
   isDraft: z.boolean().optional(),
-  maxStorageBytes: z.bigint().optional(),
+  allowsUploads: z.boolean(),
   startsAt: z.iso.datetime(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 
   location: eventLocationResponseSchema.nullable()
+})
+
+export const eventViewSchema = eventResponseSchema.extend({
+  galleryStatus: galleryStatusSchema
 })
 
 export const eventUpdateRequestSchema = z.object({
@@ -61,6 +75,9 @@ export const listEventAttachmentsResponseSchema = z.object({
 
 // ---------- Type Exports ----------
 export type EventResponse = z.infer<typeof eventResponseSchema>
+export type EventView = z.infer<typeof eventViewSchema>
+export type GalleryStorage = z.infer<typeof galleryStorageSchema>
+export type GalleryStatus = z.infer<typeof galleryStatusSchema>
 export type EventUpdateRequest = z.infer<typeof eventUpdateRequestSchema>
 export type EventSummaryResponse = z.infer<typeof eventSummaryResponseSchema>
 export type ListEventsResponse = z.infer<typeof listEventsResponseSchema>

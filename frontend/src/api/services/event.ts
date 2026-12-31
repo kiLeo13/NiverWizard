@@ -3,10 +3,12 @@ import apiClient from '../client'
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   eventResponseSchema,
+  eventViewSchema,
   listEventAttachmentsResponseSchema,
   listEventsResponseSchema,
   type EventResponse,
   type EventUpdateRequest,
+  type EventView,
   type ListEventAttachmentsResponse,
   type ListEventsResponse
 } from '../schemas/event'
@@ -33,9 +35,9 @@ export const eventKeys = {
 }
 
 export const eventService = {
-  getEvent: async (namespace: string, eventSlug: string): Promise<EventResponse> => {
+  getEvent: async (namespace: string, eventSlug: string): Promise<EventView> => {
     const resp = await apiClient.get(`/namespaces/${namespace}/events/${eventSlug}`)
-    return eventResponseSchema.parse(resp.data)
+    return eventViewSchema.parse(resp.data)
   },
 
   getEventsByNamespace: async (namespace: string): Promise<ListEventsResponse> => {
