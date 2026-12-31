@@ -66,7 +66,7 @@ func (s *Service) Create(ctx context.Context, in *CreateParams) (*Event, error) 
 
 	id := s.ids.NewID()
 	now := time.Now().UTC()
-	maxStorage := maxStorageBytes
+	maxStorage := MaxGalleryStorageBytes
 	e := &Event{
 		ID:              int64(id),
 		OwnerID:         in.OwnerID,

@@ -10,11 +10,6 @@ import (
 
 const (
 	spotifyBaseURLPlaylists = "https://open.spotify.com/playlist/"
-
-	// maxStorageBytes is the initial storage limit (500 MiB).
-	// When validating storage, other packages should use Event.MaxStorageBytes
-	// loaded from the database instead.
-	maxStorageBytes int64 = 500 * 1024 * 1024
 )
 
 var spotifyPlaylistRegex = regexp.MustCompile(

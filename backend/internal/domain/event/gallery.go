@@ -1,4 +1,6 @@
 package event
 
-// MaxStorageBytes is the initial storage limit for all standard events (500 MiB).
-const MaxStorageBytes = 500 * 1024 * 1024
+// MaxGalleryStorageBytes is the initial storage limit (500 MiB).
+// When validating storage, other packages should use Event.MaxStorageBytes
+// loaded from the database instead.
+const MaxGalleryStorageBytes int64 = 500 * 1024 * 1024
