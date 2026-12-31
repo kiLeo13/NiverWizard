@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"time"
 
-	appevent "niverwizard/internal/app/appevent"
+	"niverwizard/internal/app/appevent"
 	"niverwizard/internal/domain/event"
 	"niverwizard/internal/richtext"
 	httplocation "niverwizard/internal/transport/http/location"
