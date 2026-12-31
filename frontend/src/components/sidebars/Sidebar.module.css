@@ -39,3 +39,8 @@
   background-color: rgb(52, 49, 59);
   cursor: default !important;
 }
+
+.galleryCount {
+  font-size: 12px;
+  color: rgba(231, 224, 255, 0.3);
+}

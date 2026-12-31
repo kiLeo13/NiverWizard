@@ -40,7 +40,10 @@
       "gallery": "Galeria",
       "overview": "Visão Geral",
       "location": "Localização",
-      "playlist": "Playlist"
+      "playlist": {
+        "title": "Playlist",
+        "disabled": "Nenhuma playlist informada"
+      }
     }
   }
 }

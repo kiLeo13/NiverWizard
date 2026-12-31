@@ -1,4 +1,5 @@
 import type { JSX } from 'react/jsx-runtime'
+import type { GalleryStatus } from '@/api/schemas/event'
 
 import clsx from 'clsx'
 
@@ -79,19 +80,32 @@ export function Sidebar({ namespace }: SidebarProps): JSX.Element {
             activeProps={{ className: styles.active }}
             disabled={!eventData}
             draggable={false}
-          />
+          >
+            <GalleryStats gallery={eventData?.galleryStatus} />
+          </SidebarActionItem>
 
           <SidebarActionItem
             to="/$namespace/$eventSlug/playlist"
             params={{ namespace, eventSlug: eventSlug! }}
             icon={<FaSpotify />}
-            label={t('sidebar.actions.playlist')}
+            label={t('sidebar.actions.playlist.title')}
             activeProps={{ className: styles.active }}
-            disabled={!eventData}
+            disabled={!eventData || !eventData.playlistUrl}
+            disabledText={t('sidebar.actions.playlist.disabled')}
             draggable={false}
           />
         </div>
       </div>
     </aside>
   )
+}
+
+type GalleryStatsProps = {
+  gallery: GalleryStatus | undefined
+}
+
+function GalleryStats({ gallery }: GalleryStatsProps): JSX.Element | null {
+  if (!gallery) return null
+
+  return <span className={styles.galleryCount}>{gallery.count}</span>
 }
