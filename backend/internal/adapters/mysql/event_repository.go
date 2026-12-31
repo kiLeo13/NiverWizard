@@ -172,18 +172,6 @@ func (r *EventRepository) ExistsEventMember(ctx context.Context, eventID, userID
 	return exists == 1, nil
 }
 
-func (r *EventRepository) CountGalleryAttachments(ctx context.Context, eventID int64) (int, error) {
-	var count int64
-	err := r.db.WithContext(ctx).
-		Model(&eventAttachmentModel{}).
-		Where("event_id = ?", eventID).
-		Count(&count).Error
-	if err != nil {
-		return 0, fmt.Errorf("count gallery attachments: %w", err)
-	}
-	return int(count), nil
-}
-
 func (r *EventRepository) GalleryStats(ctx context.Context, eventID int64) (*event.GalleryStats, error) {
 	var row struct {
 		Count     int   `gorm:"column:count"`

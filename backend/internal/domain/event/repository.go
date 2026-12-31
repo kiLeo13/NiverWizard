@@ -9,7 +9,6 @@ type Repository interface {
 	Create(ctx context.Context, event *Event) (*Event, error)
 	Update(ctx context.Context, event *Event) error
 	UpdateMember(ctx context.Context, member *Member) error
-	CountGalleryAttachments(ctx context.Context, eventID int64) (int, error)
 	GalleryStats(ctx context.Context, eventID int64) (*GalleryStats, error)
 	HasEventsWithinWindow(ctx context.Context, ownerID int64, startsAt time.Time, window time.Duration) (bool, error)
 	HasEventWithSlug(ctx context.Context, ownerID int64, slug string) (bool, error)
