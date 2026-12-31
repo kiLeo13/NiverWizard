@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	domainevent "niverwizard/internal/domain/event"
-	"niverwizard/internal/domain/user"
 )
 
 type GalleryStorage struct {
@@ -25,12 +24,11 @@ type EventView struct {
 
 type GetUseCase struct {
 	events    *domainevent.Service
-	userRepo  user.Repository
 	eventRepo domainevent.Repository
 }
 
-func NewGetUseCase(events *domainevent.Service, userRepo user.Repository, eventRepo domainevent.Repository) *GetUseCase {
-	return &GetUseCase{events: events, userRepo: userRepo, eventRepo: eventRepo}
+func NewGetUseCase(events *domainevent.Service, eventRepo domainevent.Repository) *GetUseCase {
+	return &GetUseCase{events: events, eventRepo: eventRepo}
 }
 
 func (uc *GetUseCase) Execute(ctx context.Context, in *domainevent.GetParams) (*EventView, error) {
