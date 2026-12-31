@@ -1,6 +1,10 @@
+import type { JSONContent } from '@tiptap/core'
+
 import { z } from 'zod'
 
 export const exifStatusSchema = z.enum(['unavailable', 'pending', 'done', 'failed'])
+
+export const richTextDocSchema = z.custom<JSONContent>()
 
 export const voidSchema = z
   .undefined()
