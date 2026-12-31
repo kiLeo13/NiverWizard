@@ -81,8 +81,17 @@ export const useModifyEvent = () => {
 
   return useMutation({
     mutationFn: (params: UpdateEventParams) => eventService.modifyEvent(params),
-    onSuccess: (updatedEvent, vars) => {
-      queryClient.setQueryData(eventKeys.detail(vars.namespace, vars.slug), updatedEvent)
+    onSuccess: (upd, vars) => {
+      if (upd.slug !== vars.slug) {
+        // User edited the slug itself... WHY?
+        queryClient.removeQueries({
+          queryKey: eventKeys.detail(vars.namespace, vars.slug)
+        })
+      } else {
+        queryClient.invalidateQueries({
+          queryKey: eventKeys.detail(vars.namespace, vars.slug)
+        })
+      }
 
       queryClient.invalidateQueries({
         queryKey: eventKeys.list(vars.namespace)
