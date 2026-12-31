@@ -37,31 +37,27 @@ func (uc *GetUseCase) Execute(ctx context.Context, in *domainevent.GetParams) (*
 		return nil, fmt.Errorf("get event by slug %s: %w", in.Slug, err)
 	}
 
-	count, err := uc.eventRepo.CountGalleryAttachments(ctx, ev.ID)
+	stats, err := uc.eventRepo.GalleryStats(ctx, ev.ID)
 	if err != nil {
 		return nil, fmt.Errorf("count gallery attachments: %w", err)
 	}
 
 	var storage *GalleryStorage
 	if ev.AllowsUploads || ev.OwnerID == in.ActorID {
-		bytes, err := uc.eventRepo.UsedStorageBytes(ctx, ev.ID)
-		if err != nil {
-			return nil, fmt.Errorf("calculate used bytes: %w", err)
-		}
 		var maxBytes int64
 		if ev.MaxStorageBytes != nil {
 			maxBytes = *ev.MaxStorageBytes
 		}
 
 		storage = &GalleryStorage{
-			UsedBytes: bytes,
+			UsedBytes: stats.UsedBytes,
 			MaxBytes:  maxBytes,
 		}
 	}
 	return &EventView{
 		Event: ev,
 		Gallery: &GalleryStatus{
-			Count:   count,
+			Count:   stats.Count,
 			Storage: storage,
 		},
 	}, nil
