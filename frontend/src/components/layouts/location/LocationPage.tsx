@@ -1,0 +1,57 @@
+import type { JSX } from 'react/jsx-runtime'
+import type { EventLocationResponse } from '@/api/schemas/event'
+import type { Address } from '@/api/schemas/location'
+
+import { TwemojiText } from '@/components/ui/TwemojiText'
+import { VisitMapsButton } from './VisitMapsButton'
+import { useTranslation } from 'react-i18next'
+
+import styles from './LocationPage.module.css'
+
+type LocationPageProps = {
+  location: EventLocationResponse
+}
+
+export function LocationPage({ location }: LocationPageProps): JSX.Element {
+  const { t } = useTranslation('events')
+
+  return (
+    <div className={styles.wrapper}>
+      <header className={styles.header}>
+        <h2 className={styles.title}>
+          <TwemojiText text={location.name} />
+        </h2>
+        <div className={styles.subtitle}>
+          <VisitMapsButton location={location} />
+          <span>{fmtAddress(location.address)}</span>
+        </div>
+      </header>
+      <div className={styles.embedWrapper}>
+        <iframe
+          src={location.embedUrl}
+          title={t('sidebar.actions.location.embedTitle')}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          allowFullScreen
+          className={styles.embed}
+        />
+      </div>
+    </div>
+  )
+}
+
+function fmtAddress(addr: Address): string {
+  const fields = [
+    addr.street,
+    addr.number,
+    addr.neighborhood,
+    `${addr.city} - ${addr.state}`,
+    formatZipCode(addr.zipCode)
+  ]
+
+  return fields.filter((s) => !!s.trim()).join(', ')
+}
+
+function formatZipCode(zipCode: string): string {
+  return zipCode.length === 8 ? `${zipCode.slice(0, 5)}-${zipCode.slice(5)}` : zipCode
+}
