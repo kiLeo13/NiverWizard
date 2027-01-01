@@ -6,11 +6,12 @@ export const mockEvents: EventResponse[] = [
     ownerId: '2',
     slug: '2026',
     name: 'Niver 2026',
-    overview: 'Vai ser meu aniversário em 01/12!!!',
+    overview: null,
     playlistUrl: 'https://open.spotify.com/playlist/086ph5MEzxyORHaF4F7zE0',
     startsAt: new Date(2026, 11, 1, 18, 0, 0).toISOString(),
     createdAt: new Date(2026, 10, 10, 15, 54, 18).toISOString(),
     updatedAt: new Date(2026, 10, 10, 15, 54, 18).toISOString(),
+    allowsUploads: true,
     location: {
       name: 'Shopping Eldourado',
       address: {
@@ -36,6 +37,7 @@ export const mockEvents: EventResponse[] = [
     startsAt: new Date(2025, 9, 31, 20, 0, 0).toISOString(),
     createdAt: new Date(2025, 9, 3, 13, 35, 27).toISOString(),
     updatedAt: new Date(2025, 9, 3, 13, 35, 27).toISOString(),
+    allowsUploads: true,
     location: {
       name: 'Bosque Ribeirão',
       address: {
@@ -56,11 +58,12 @@ export const mockEvents: EventResponse[] = [
     ownerId: '1',
     slug: 'mequi1000',
     name: '🍔 Méqui 1000',
-    overview: 'Nadaki',
+    overview: null,
     playlistUrl: null,
     startsAt: new Date(2027, 0, 5, 16, 0, 0).toISOString(),
     createdAt: new Date(2026, 10, 24, 14, 50, 0).toISOString(),
     updatedAt: new Date(2026, 10, 24, 14, 50, 0).toISOString(),
+    allowsUploads: true,
     location: {
       name: 'Méqui 1000',
       address: {
@@ -81,11 +84,12 @@ export const mockEvents: EventResponse[] = [
     ownerId: '4',
     slug: 'lespresidents',
     name: '🍽 Les Présidents',
-    overview: 'Vamos comer no restaurante do Jacquin.',
+    overview: null,
     playlistUrl: null,
     startsAt: new Date(2027, 1, 20, 20, 0, 0).toISOString(),
     createdAt: new Date(2026, 10, 24, 18, 48, 0).toISOString(),
     updatedAt: new Date(2026, 10, 24, 18, 48, 0).toISOString(),
+    allowsUploads: true,
     location: {
       name: 'Les Présidents',
       address: {
@@ -106,11 +110,12 @@ export const mockEvents: EventResponse[] = [
     ownerId: '4',
     slug: 'nonnogrill',
     name: '🍖 Churrascaria Nonno Grill',
-    overview: 'Não sei mais o que colocar nessa descrição, sinceramente.',
+    overview: null,
     playlistUrl: null,
     startsAt: new Date(2027, 3, 10, 19, 0, 0).toISOString(),
     createdAt: new Date(2026, 10, 25, 1, 55, 0).toISOString(),
     updatedAt: new Date(2026, 10, 25, 1, 55, 0).toISOString(),
+    allowsUploads: true,
     location: {
       name: 'NONNO GRILL CHURRASCARIA FRANCA SP',
       address: {
@@ -131,11 +136,12 @@ export const mockEvents: EventResponse[] = [
     ownerId: '4',
     slug: 'amazonbowling',
     name: '🎳 Amazon Bowling (Boliche)',
-    overview: '🎳 Vamos  conhecer como é jogar um pouco de boliche?',
+    overview: null,
     playlistUrl: null,
     startsAt: new Date(2026, 11, 20, 19, 0, 0).toISOString(),
     createdAt: new Date(2026, 10, 25, 2, 5, 0).toISOString(),
     updatedAt: new Date(2026, 10, 25, 2, 5, 0).toISOString(),
+    allowsUploads: true,
     location: {
       name: 'Amazon Bowling - Adrianópolis (Boliche)',
       address: {
@@ -156,11 +162,12 @@ export const mockEvents: EventResponse[] = [
     ownerId: '4',
     slug: 'sesc2026',
     name: '🍴 Passear no SESC',
-    overview: '🍴 Passear e comer cositas no SESC?',
+    overview: null,
     playlistUrl: null,
     startsAt: new Date(2026, 10, 28, 13, 0, 0).toISOString(),
     createdAt: new Date(2026, 10, 25, 2, 11, 0).toISOString(),
     updatedAt: new Date(2026, 10, 25, 2, 11, 0).toISOString(),
+    allowsUploads: true,
     location: {
       name: 'SESC Franca',
       address: {
@@ -181,11 +188,12 @@ export const mockEvents: EventResponse[] = [
     ownerId: '4',
     slug: 'shoppingestacao2026',
     name: '🛍 Shopping Estação',
-    overview: 'Fazer compritas e conhecer o shopping temático 💞',
+    overview: null,
     playlistUrl: null,
     startsAt: new Date(2026, 5, 20, 19, 0, 0).toISOString(),
     createdAt: new Date(2026, 5, 1, 2, 19, 0).toISOString(),
     updatedAt: new Date(2026, 5, 1, 2, 19, 0).toISOString(),
+    allowsUploads: true,
     location: {
       name: 'Shopping Estação',
       address: {
@@ -206,11 +214,12 @@ export const mockEvents: EventResponse[] = [
     ownerId: '4',
     slug: 'noitejogos',
     name: '🃏 Noite de Truco',
-    overview: 'Vamos jogar Truco, ou Uno, ou... bingo',
+    overview: null,
     playlistUrl: null,
     startsAt: new Date(2026, 10, 29, 14, 0, 0).toISOString(),
     createdAt: new Date(2026, 10, 28, 1, 42, 0).toISOString(),
     updatedAt: new Date(2026, 10, 28, 1, 42, 0).toISOString(),
+    allowsUploads: true,
     location: {
       name: 'Minha Casa',
       address: {
