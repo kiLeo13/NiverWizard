@@ -80,6 +80,7 @@ export type GalleryStorage = z.infer<typeof galleryStorageSchema>
 export type GalleryStatus = z.infer<typeof galleryStatusSchema>
 export type EventUpdateRequest = z.infer<typeof eventUpdateRequestSchema>
 export type EventSummaryResponse = z.infer<typeof eventSummaryResponseSchema>
+export type EventLocationResponse = z.infer<typeof eventLocationResponseSchema>
 export type ListEventsResponse = z.infer<typeof listEventsResponseSchema>
 export type EventAttachment = z.infer<typeof eventAttachmentSchema>
 export type ListEventAttachmentsResponse = z.infer<typeof listEventAttachmentsResponseSchema>
