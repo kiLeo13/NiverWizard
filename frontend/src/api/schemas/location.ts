@@ -14,6 +14,8 @@ export const placeSchema = z.object({
   address: addressSchema,
   latitude: z.float64().optional(),
   longitude: z.float64().optional(),
+  placeId: z.string().optional(),
+  mapsCid: z.string().optional(),
   isSensitive: z.boolean().optional()
 })
 
