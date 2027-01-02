@@ -103,6 +103,8 @@ type eventLocationModel struct {
 	IsSensitive  bool     `gorm:"column:is_sensitive"`
 	Latitude     *float64 `gorm:"column:latitude"`
 	Longitude    *float64 `gorm:"column:longitude"`
+	PlaceID      *string  `gorm:"column:place_id"`
+	MapsCID      *string  `gorm:"column:maps_cid"`
 	City         string   `gorm:"column:city"`
 	State        string   `gorm:"column:state"`
 	Street       string   `gorm:"column:street"`
@@ -121,6 +123,8 @@ func (l *eventLocationModel) toDomain() *event.Location {
 		IsSensitive: l.IsSensitive,
 		Latitude:    l.Latitude,
 		Longitude:   l.Longitude,
+		PlaceID:     l.PlaceID,
+		MapsCID:     l.MapsCID,
 		Address: &event.Address{
 			City:         l.City,
 			State:        l.State,
@@ -144,6 +148,8 @@ func fromEventLocationDomain(ev *event.Event) *eventLocationModel {
 		Name:         loc.Name,
 		Latitude:     loc.Latitude,
 		Longitude:    loc.Longitude,
+		PlaceID:      loc.PlaceID,
+		MapsCID:      loc.MapsCID,
 		IsSensitive:  ev.Location.IsSensitive,
 		City:         ev.Location.Address.City,
 		State:        ev.Location.Address.State,

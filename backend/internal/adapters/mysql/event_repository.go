@@ -73,7 +73,7 @@ func (r *EventRepository) Update(ctx context.Context, e *event.Event) error {
 		if err := tx.Clauses(clause.OnConflict{
 			Columns: []clause.Column{{Name: "event_id"}},
 			DoUpdates: clause.AssignmentColumns([]string{
-				"is_sensitive", "name", "city", "state", "street", "neighborhood", "number", "zip_code", "latitude", "longitude",
+				"is_sensitive", "name", "city", "state", "street", "neighborhood", "number", "zip_code", "latitude", "longitude", "place_id", "maps_cid",
 			}),
 		}).Create(model.Location).Error; err != nil {
 			return fmt.Errorf("persist event location: %w", err)
