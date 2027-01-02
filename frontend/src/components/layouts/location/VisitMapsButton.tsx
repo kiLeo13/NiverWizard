@@ -15,7 +15,13 @@ export function VisitMapsButton({ location }: VisitMapsButtonProps): JSX.Element
   const { t } = useTranslation('events')
 
   return (
-    <a className={styles.button} href={location.mapsUrl} target="_blank" rel="noopener noreferrer">
+    <a
+      className={styles.button}
+      href={location.mapsUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      draggable={false}
+    >
       <GoogleMapsIcon size={17} />
       {t('sidebar.actions.location.maps')}
       <TbExternalLink className={styles.link} size={16} />
