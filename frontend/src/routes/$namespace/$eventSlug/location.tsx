@@ -28,5 +28,5 @@ function LocationView(): JSX.Element | null {
 
   if (!eventData?.location) return null
 
-  return <>{eventData?.location && <LocationPage location={eventData.location} />}</>
+  return <LocationPage location={eventData.location} />
 }
