@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/url"
 	"strconv"
+	"strings"
 	"time"
 
 	"niverwizard/internal/app/appevent"
@@ -14,9 +15,11 @@ import (
 )
 
 const (
-	mapsEmbedURLTemplate  = "https://maps.google.com/maps?q=%s&z=16&output=embed"
-	mapsSearchURLTemplate = "https://www.google.com/maps/search/?api=1&query=%s"
-	addressQueryTemplate  = "%s, %s - %s, %s - %s, %s"
+	mapsEmbedQueryURLTemplate = "https://maps.google.com/maps?q=%s&z=16&output=embed"
+	mapsEmbedCIDURLTemplate   = "https://maps.google.com/maps?cid=%s&z=16&output=embed"
+	mapsSearchURLTemplate     = "https://www.google.com/maps/search/?api=1&query=%s"
+	mapsPlaceURLTemplate      = "https://www.google.com/maps/search/?api=1&query=%s&query_place_id=%s"
+	addressQueryTemplate      = "%s, %s - %s, %s - %s, %s"
 )
 
 type EventResponse struct {
@@ -257,29 +260,58 @@ func fromGalleryListDomain(o *appevent.ListAttachmentsOutput, baseURL string) *e
 }
 
 func buildEmbedURL(l *event.Location) string {
+	if l == nil {
+		return ""
+	}
+	if cid := trimOptional(l.MapsCID); cid != "" {
+		return fmt.Sprintf(mapsEmbedCIDURLTemplate, url.QueryEscape(cid))
+	}
 	q := buildLocationQuery(l)
 	if q == "" {
 		return ""
 	}
-	return fmt.Sprintf(mapsEmbedURLTemplate, q)
+	return fmt.Sprintf(mapsEmbedQueryURLTemplate, q)
 }
 
 func buildMapsURL(l *event.Location) string {
+	if l == nil {
+		return ""
+	}
 	q := buildLocationQuery(l)
 	if q == "" {
 		return ""
+	}
+	if placeID := trimOptional(l.PlaceID); placeID != "" {
+		return fmt.Sprintf(mapsPlaceURLTemplate, q, url.QueryEscape(placeID))
 	}
 	return fmt.Sprintf(mapsSearchURLTemplate, q)
 }
 
 func buildLocationQuery(l *event.Location) string {
-	if l.Latitude != nil && l.Longitude != nil {
-		return fmt.Sprintf("%.6f,%.6f", *l.Latitude, *l.Longitude)
-	}
+	name := strings.TrimSpace(l.Name)
+	var address string
 	if l.Address != nil {
 		a := l.Address
-		raw := fmt.Sprintf(addressQueryTemplate, a.Street, a.Number, a.Neighborhood, a.City, a.State, a.ZipCode)
-		return url.QueryEscape(raw)
+		address = strings.TrimSpace(fmt.Sprintf(addressQueryTemplate, a.Street, a.Number, a.Neighborhood, a.City, a.State, a.ZipCode))
 	}
-	return ""
+
+	switch {
+	case name != "" && address != "":
+		return url.QueryEscape(name + ", " + address)
+	case name != "":
+		return url.QueryEscape(name)
+	case address != "":
+		return url.QueryEscape(address)
+	case l.Latitude != nil && l.Longitude != nil:
+		return fmt.Sprintf("%.6f,%.6f", *l.Latitude, *l.Longitude)
+	default:
+		return ""
+	}
+}
+
+func trimOptional(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return strings.TrimSpace(*s)
 }
