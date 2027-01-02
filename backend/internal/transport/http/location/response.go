@@ -28,6 +28,8 @@ func fromPlaceCandidate(p *location.PlaceCandidate) *Place {
 		Name:      p.Name,
 		Latitude:  p.Latitude,
 		Longitude: p.Longitude,
+		PlaceID:   optionalString(p.ID),
+		MapsCID:   optionalString(p.MapsCID),
 		Address: &Address{
 			City:         p.City,
 			State:        p.State,
@@ -37,6 +39,13 @@ func fromPlaceCandidate(p *location.PlaceCandidate) *Place {
 			ZipCode:      p.PostalCode,
 		},
 	}
+}
+
+func optionalString(s string) *string {
+	if s == "" {
+		return nil
+	}
+	return &s
 }
 
 type searchResponse struct {
