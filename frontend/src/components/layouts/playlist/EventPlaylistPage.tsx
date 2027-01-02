@@ -1,5 +1,7 @@
 import type { JSX } from 'react/jsx-runtime'
 
+import { SpotifyIcon } from '@/components/icons/SpotifyIcon'
+import { RedirectButton } from '@/components/buttons/RedirectButton'
 import { useTranslation } from 'react-i18next'
 
 import styles from './EventPlaylistPage.module.css'
@@ -13,8 +15,13 @@ export function EventPlaylistPage({ playlist }: EventPlaylistPageProps): JSX.Ele
 
   return (
     <div className={styles.container}>
-      <header>
+      <header className={styles.header}>
         <h2 className={styles.title}>{t('sidebar.actions.playlist.pageTitle')}</h2>
+        <RedirectButton
+          href={playlist}
+          label={t('sidebar.actions.playlist.redirect')}
+          icon={<SpotifyIcon size={16} color="#1ed760" />}
+        />
       </header>
       <div className={styles.contents}>
         <iframe
