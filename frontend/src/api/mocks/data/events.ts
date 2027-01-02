@@ -33,7 +33,7 @@ export const mockEvents: EventResponse[] = [
     slug: 'halloween2025',
     name: '🎃 Halloween Casita',
     overview: null,
-    playlistUrl: 'https://www.deezer.com/mx/playlist/13211475023',
+    playlistUrl: null,
     startsAt: new Date(2025, 9, 31, 20, 0, 0).toISOString(),
     createdAt: new Date(2025, 9, 3, 13, 35, 27).toISOString(),
     updatedAt: new Date(2025, 9, 3, 13, 35, 27).toISOString(),
