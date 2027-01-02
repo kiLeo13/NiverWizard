@@ -82,6 +82,8 @@ type Location struct {
 	Address     *Address
 	Latitude    *float64
 	Longitude   *float64
+	PlaceID     *string
+	MapsCID     *string
 }
 
 type Address struct {
