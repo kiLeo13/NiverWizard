@@ -50,6 +50,7 @@
       },
       "playlist": {
         "title": "Playlist",
+        "pageTitle": "Spotify Playlist",
         "disabled": "Nenhuma playlist informada"
       }
     }
