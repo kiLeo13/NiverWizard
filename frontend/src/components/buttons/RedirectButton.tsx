@@ -1,17 +1,18 @@
 import type { JSX } from 'react/jsx-runtime'
 import type { EventLocationResponse } from '@/api/schemas/event'
+import type { ReactElement } from 'react'
 
-import { GoogleMapsIcon } from '@/components/icons/GoogleMapsIcon'
 import { TbExternalLink } from 'react-icons/tb'
 import { useTranslation } from 'react-i18next'
 
-import styles from './VisitMapsButton.module.css'
+import styles from './RedirectButton.module.css'
 
-type VisitMapsButtonProps = {
+type RedirectButtonProps = {
   location: EventLocationResponse
+  icon?: ReactElement
 }
 
-export function VisitMapsButton({ location }: VisitMapsButtonProps): JSX.Element {
+export function RedirectButton({ location, icon }: RedirectButtonProps): JSX.Element {
   const { t } = useTranslation('events')
 
   return (
@@ -22,7 +23,7 @@ export function VisitMapsButton({ location }: VisitMapsButtonProps): JSX.Element
       rel="noopener noreferrer"
       draggable={false}
     >
-      <GoogleMapsIcon size={17} />
+      {icon}
       {t('sidebar.actions.location.maps')}
       <TbExternalLink className={styles.link} size={16} />
     </a>

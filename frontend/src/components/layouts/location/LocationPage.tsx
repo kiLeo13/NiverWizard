@@ -2,8 +2,9 @@ import type { JSX } from 'react/jsx-runtime'
 import type { EventLocationResponse } from '@/api/schemas/event'
 import type { Address } from '@/api/schemas/location'
 
+import { GoogleMapsIcon } from '@/components/icons/GoogleMapsIcon'
 import { TwemojiText } from '@/components/ui/TwemojiText'
-import { VisitMapsButton } from './VisitMapsButton'
+import { RedirectButton } from '../../buttons/RedirectButton'
 import { useTranslation } from 'react-i18next'
 
 import styles from './LocationPage.module.css'
@@ -22,7 +23,7 @@ export function LocationPage({ location }: LocationPageProps): JSX.Element {
           <TwemojiText text={location.name} />
         </h2>
         <div className={styles.subtitle}>
-          <VisitMapsButton location={location} />
+          <RedirectButton location={location} icon={<GoogleMapsIcon size={17} />} />
           <span>{fmtAddress(location.address)}</span>
         </div>
       </header>
