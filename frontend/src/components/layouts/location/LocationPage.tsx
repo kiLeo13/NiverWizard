@@ -23,7 +23,11 @@ export function LocationPage({ location }: LocationPageProps): JSX.Element {
           <TwemojiText text={location.name} />
         </h2>
         <div className={styles.subtitle}>
-          <RedirectButton location={location} icon={<GoogleMapsIcon size={17} />} />
+          <RedirectButton
+            href={location.mapsUrl}
+            label={t('sidebar.actions.location.maps')}
+            icon={<GoogleMapsIcon size={17} />}
+          />
           <span>{fmtAddress(location.address)}</span>
         </div>
       </header>
