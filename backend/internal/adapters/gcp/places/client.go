@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"google.golang.org/api/option"
 	"google.golang.org/grpc/metadata"
+	"net/url"
 	"niverwizard/internal/app/location"
 	"niverwizard/internal/config"
 	"strings"
@@ -21,6 +22,7 @@ var searchFieldMask = strings.Join([]string{
 	"places.displayName",
 	"places.location",
 	"places.addressComponents",
+	"places.googleMapsUri",
 }, ",")
 
 type Client struct {
@@ -73,7 +75,9 @@ func (c *Client) SearchText(ctx context.Context, query string, limit int) ([]*lo
 
 func toCandidate(p *placespb.Place) *location.PlaceCandidate {
 	c := &location.PlaceCandidate{
-		Name: p.GetDisplayName().GetText(),
+		ID:      strings.TrimSpace(p.GetId()),
+		Name:    p.GetDisplayName().GetText(),
+		MapsCID: extractMapsCID(p.GetGoogleMapsUri()),
 	}
 
 	if loc := p.GetLocation(); loc != nil {
@@ -116,6 +120,33 @@ func toCandidate(p *placespb.Place) *location.PlaceCandidate {
 	}
 
 	return c
+}
+
+func extractMapsCID(rawURL string) string {
+	if rawURL == "" {
+		return ""
+	}
+	u, err := url.Parse(rawURL)
+	if err != nil {
+		return ""
+	}
+	cid := strings.TrimSpace(u.Query().Get("cid"))
+	if !isASCIIUint(cid) {
+		return ""
+	}
+	return cid
+}
+
+func isASCIIUint(s string) bool {
+	if s == "" {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		if s[i] < '0' || s[i] > '9' {
+			return false
+		}
+	}
+	return true
 }
 
 func normalizePostalCode(s string) string {
