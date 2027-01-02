@@ -87,6 +87,8 @@ CREATE TABLE event_locations (
 
     latitude  REAL NULL,
     longitude REAL NULL,
+    place_id  TEXT NULL,
+    maps_cid  TEXT NULL,
 
     UNIQUE (event_id),
     FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE
