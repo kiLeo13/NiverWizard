@@ -16,6 +16,7 @@ type PlaceSearcher interface {
 }
 
 type PlaceCandidate struct {
+	ID           string
 	Name         string
 	Street       string
 	Number       string
@@ -25,6 +26,7 @@ type PlaceCandidate struct {
 	PostalCode   string
 	Latitude     *float64
 	Longitude    *float64
+	MapsCID      string
 }
 
 type SearchPlacesInput struct {
